@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
 import { AppShell } from "./components/AppShell";
@@ -13,6 +13,30 @@ import DashboardPage from "./pages/DashboardPage";
 import AccountsPage from "./pages/AccountsPage";
 import HeroesPage from "./pages/HeroesPage";
 import { ChangeLogPage, PlaceholderPage, SettingsPage, SnapshotsPage, SyncPage } from "./pages/SystemPages";
+
+const rootRoute = createRootRoute({ component: AppShell });
+const routeTree = rootRoute.addChildren([
+ createRoute({getParentRoute:()=>rootRoute,path:"/",component:DashboardPage}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/accounts",component:AccountsPage}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/heroes",component:HeroesPage}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/hero-gear",component:()=> <PlaceholderPage title="Hero Gear"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/governor-gear",component:()=> <PlaceholderPage title="Governor Gear"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/charms",component:()=> <PlaceholderPage title="Charms"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/pets",component:()=> <PlaceholderPage title="Pets"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/buildings",component:()=> <PlaceholderPage title="Buildings"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/research",component:()=> <PlaceholderPage title="Research"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/troops",component:()=> <PlaceholderPage title="Troops"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/resources",component:()=> <PlaceholderPage title="Resources"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/formations",component:()=> <PlaceholderPage title="Formations"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/mystery-trials",component:()=> <PlaceholderPage title="Mystery Trials"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/upgrade-planner",component:()=> <PlaceholderPage title="Upgrade Planner"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/snapshots",component:SnapshotsPage}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/change-log",component:ChangeLogPage}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/sync",component:SyncPage}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/settings",component:()=> <SettingsPage onLanguageChange={(l)=>{localStorage.setItem("kcl_language",l);document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";}}/>}),
+]);
+const router=createRouter({routeTree});
+declare module "@tanstack/react-router" { interface Register { router: typeof router } }
 
 export default function App() {
  const [session,setSession]=useState<Session|null>(null);
@@ -44,33 +68,9 @@ export default function App() {
  useEffect(()=>{document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";},[language]);
  const value=useMemo(()=>({user:user?{id:user.id,email:user.email}:null,accounts,activeAccount,setActiveAccountId,language,setLanguage,t:(key:TranslationKey)=>translations[language][key]}),[user,accounts,activeAccount,activeId,language]);
  if(!authReady)return <div className="grid min-h-screen place-items-center text-sm text-muted">Loading secure workspace…</div>;
- if(!user)return <AppContext.Provider value={value}><Routes><Route path="*" element={<AuthPage/>}/></Routes></AppContext.Provider>;
+ if(!user)return <AppContext.Provider value={value}><AuthPage/></AppContext.Provider>;
  if(accountsQuery.isLoading)return <div className="grid min-h-screen place-items-center text-sm text-muted">Loading your accounts…</div>;
  if(accountsQuery.error)return <div className="grid min-h-screen place-items-center p-6 text-sm text-red-300">{accountsQuery.error.message}</div>;
  if(accounts.length===0)return <AppContext.Provider value={value}><OnboardingPage/></AppContext.Provider>;
- return <AppContext.Provider value={value}>
-  <Routes>
-   <Route element={<AppShell/>}>
-    <Route index element={<DashboardPage/>}/>
-    <Route path="/accounts" element={<AccountsPage/>}/>
-    <Route path="/heroes" element={<HeroesPage/>}/>
-    <Route path="/hero-gear" element={<PlaceholderPage title={translations[language].heroGear}/>}/>
-    <Route path="/governor-gear" element={<PlaceholderPage title={translations[language].governorGear}/>}/>
-    <Route path="/charms" element={<PlaceholderPage title={translations[language].charms}/>}/>
-    <Route path="/pets" element={<PlaceholderPage title={translations[language].pets}/>}/>
-    <Route path="/buildings" element={<PlaceholderPage title={translations[language].buildings}/>}/>
-    <Route path="/research" element={<PlaceholderPage title={translations[language].research}/>}/>
-    <Route path="/troops" element={<PlaceholderPage title={translations[language].troops}/>}/>
-    <Route path="/resources" element={<PlaceholderPage title={translations[language].resources}/>}/>
-    <Route path="/formations" element={<PlaceholderPage title={translations[language].formations}/>}/>
-    <Route path="/mystery-trials" element={<PlaceholderPage title={translations[language].trials}/>}/>
-    <Route path="/upgrade-planner" element={<PlaceholderPage title={translations[language].planner}/>}/>
-    <Route path="/snapshots" element={<SnapshotsPage/>}/>
-    <Route path="/change-log" element={<ChangeLogPage/>}/>
-    <Route path="/sync" element={<SyncPage/>}/>
-    <Route path="/settings" element={<SettingsPage onLanguageChange={setLanguage}/>}/>
-    <Route path="*" element={<Navigate to="/" replace/>}/>
-   </Route>
-  </Routes>
- </AppContext.Provider>;
+ return <AppContext.Provider value={value}><RouterProvider router={router}/></AppContext.Provider>;
 }
