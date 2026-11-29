@@ -3,7 +3,7 @@ import { createRootRoute, createRoute, createRouter, RouterProvider } from "@tan
 import { useQuery } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
 import { AppShell } from "./components/AppShell";
-import { AppContext } from "./lib/app-context";
+import { AppContext, useAppContext } from "./lib/app-context";
 import { browserLanguage, translations, type Language, type TranslationKey } from "./lib/i18n";
 import { supabase } from "./lib/supabase";
 import type { PlayerAccount } from "./lib/types";
@@ -19,21 +19,21 @@ const routeTree = rootRoute.addChildren([
  createRoute({getParentRoute:()=>rootRoute,path:"/",component:DashboardPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/accounts",component:AccountsPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/heroes",component:HeroesPage}),
- createRoute({getParentRoute:()=>rootRoute,path:"/hero-gear",component:()=> <PlaceholderPage title="Hero Gear"/>}),
- createRoute({getParentRoute:()=>rootRoute,path:"/governor-gear",component:()=> <PlaceholderPage title="Governor Gear"/>}),
- createRoute({getParentRoute:()=>rootRoute,path:"/charms",component:()=> <PlaceholderPage title="Charms"/>}),
- createRoute({getParentRoute:()=>rootRoute,path:"/pets",component:()=> <PlaceholderPage title="Pets"/>}),
- createRoute({getParentRoute:()=>rootRoute,path:"/buildings",component:()=> <PlaceholderPage title="Buildings"/>}),
- createRoute({getParentRoute:()=>rootRoute,path:"/research",component:()=> <PlaceholderPage title="Research"/>}),
- createRoute({getParentRoute:()=>rootRoute,path:"/troops",component:()=> <PlaceholderPage title="Troops"/>}),
- createRoute({getParentRoute:()=>rootRoute,path:"/resources",component:()=> <PlaceholderPage title="Resources"/>}),
- createRoute({getParentRoute:()=>rootRoute,path:"/formations",component:()=> <PlaceholderPage title="Formations"/>}),
- createRoute({getParentRoute:()=>rootRoute,path:"/mystery-trials",component:()=> <PlaceholderPage title="Mystery Trials"/>}),
- createRoute({getParentRoute:()=>rootRoute,path:"/upgrade-planner",component:()=> <PlaceholderPage title="Upgrade Planner"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/hero-gear",component:()=> <PlaceholderPage titleKey="heroGear"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/governor-gear",component:()=> <PlaceholderPage titleKey="governorGear"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/charms",component:()=> <PlaceholderPage titleKey="charms"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/pets",component:()=> <PlaceholderPage titleKey="pets"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/buildings",component:()=> <PlaceholderPage titleKey="buildings"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/research",component:()=> <PlaceholderPage titleKey="research"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/troops",component:()=> <PlaceholderPage titleKey="troops"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/resources",component:()=> <PlaceholderPage titleKey="resources"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/formations",component:()=> <PlaceholderPage titleKey="formations"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/mystery-trials",component:()=> <PlaceholderPage titleKey="trials"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/upgrade-planner",component:()=> <PlaceholderPage titleKey="planner"/>}),
  createRoute({getParentRoute:()=>rootRoute,path:"/snapshots",component:SnapshotsPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/change-log",component:ChangeLogPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/sync",component:SyncPage}),
- createRoute({getParentRoute:()=>rootRoute,path:"/settings",component:()=> <SettingsPage onLanguageChange={(l)=>{localStorage.setItem("kcl_language",l);document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";}}/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/settings",component:SettingsRoute}),
 ]);
 const router=createRouter({routeTree});
 declare module "@tanstack/react-router" { interface Register { router: typeof router } }
@@ -74,3 +74,4 @@ export default function App() {
  if(accounts.length===0)return <AppContext.Provider value={value}><OnboardingPage/></AppContext.Provider>;
  return <AppContext.Provider value={value}><RouterProvider router={router}/></AppContext.Provider>;
 }
+function SettingsRoute(){ const {setLanguage}=useAppContext(); return <SettingsPage onLanguageChange={setLanguage}/>; }
