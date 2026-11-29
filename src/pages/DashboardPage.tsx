@@ -28,7 +28,7 @@ export default function DashboardPage() {
       return (data??[]) as ChangeLogEntry[];
     },
   });
-  if(!accounts.length) return <EmptyState title={t("noAccounts")} detail="Add your first Kingshot account to start tracking verified data."/>;
+  if(!accounts.length) return <EmptyState title={t("noAccounts")} detail=t("firstAccountHint")/>;
   const counts = Object.entries((records.data??[]).reduce<Record<string,number>>((acc,r)=>{acc[r.category]=(acc[r.category]??0)+1;return acc;},{})).map(([name,count])=>({name,count}));
   return <div className="space-y-5">
     <section className="hero-panel">
@@ -38,7 +38,7 @@ export default function DashboardPage() {
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <Metric icon={Globe2} label={t("kingdom")} value={activeAccount?.kingdom??"—"} detail={t("accountProfile")}/>
       <Metric icon={Activity} label={t("totalPower")} value={activeAccount?.total_power?.toLocaleString()??"—"} detail={t("savedValue")}/>
-      <Metric icon={Database} label={t("savedRecords")} value={records.data?.length??"—"} detail="Across all modules"/>
+      <Metric icon={Database} label={t("savedRecords")} value={records.data?.length??"—"} detail={t("acrossModules")}/>
       <Metric icon={ShieldCheck} label={t("provider")} value={t("notConnected")} detail={t("manualOnly")}/>
     </div>
     <div className="grid gap-4 xl:grid-cols-[1.2fr_.8fr]">
