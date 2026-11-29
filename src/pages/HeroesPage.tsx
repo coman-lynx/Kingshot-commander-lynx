@@ -32,10 +32,10 @@ export default function HeroesPage() {
    const result=id?await supabase.from("account_records").update(payload).eq("id",id):await supabase.from("account_records").insert({account_id:activeAccount!.id,category:"heroes",...payload});
    if(result.error)throw result.error;
   },
-  onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"heroes"]});await qc.invalidateQueries({queryKey:["dashboard-records",activeAccount?.id]});toast.success("Hero saved.");setOpen(false);},
+  onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"heroes"]});await qc.invalidateQueries({queryKey:["dashboard-records",activeAccount?.id]});toast.success(t("heroSaved"));setOpen(false);},
   onError:e=>toast.error(e.message),
  });
- const remove=async(r:AccountRecord)=>{if(!window.confirm(t("confirmDelete")))return;const {error}=await supabase.from("account_records").delete().eq("id",r.id);if(error){toast.error(error.message);return;}await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"heroes"]});await qc.invalidateQueries({queryKey:["dashboard-records",activeAccount?.id]});toast.success("Hero deleted.");};
+ const remove=async(r:AccountRecord)=>{if(!window.confirm(t("confirmDelete")))return;const {error}=await supabase.from("account_records").delete().eq("id",r.id);if(error){toast.error(error.message);return;}await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"heroes"]});await qc.invalidateQueries({queryKey:["dashboard-records",activeAccount?.id]});toast.success(t("heroDeleted"));};
  const filtered=useMemo(()=>query.data?.filter(r=>(r.record_name+" "+JSON.stringify(r.data)).toLowerCase().includes(search.toLowerCase()))??[],[query.data,search]);
  const start=(r?:AccountRecord)=>{setEditing(r??null);setDraft(r?fromRecord(r):blank);setOpen(true);};
  const set=(key:keyof HeroDraft,value:string)=>setDraft(p=>({...p,[key]:value}));
@@ -53,12 +53,12 @@ export default function HeroesPage() {
    exclusive_weapon_level:optionalNumber(draft.exclusive_weapon_level),
    notes:draft.notes,
   };
-  if(Object.values(skills).some(Number.isNaN)||[data.generation,data.stars,data.level,data.exclusive_weapon_level].some(Number.isNaN)){toast.error(t("onlyKnown"));return;}
+  if(Object.values(skills).some(Number.isNaN)||[data.generation,data.stars,data.level,data.exclusive_weapon_level].some(Number.isNaN)){toast.error(t("numericFieldHint"));return;}
   const parsed=heroSchema.safeParse(data);
   if(!parsed.success){toast.error(parsed.error.issues[0]?.message??t("error"));return;}
   mutation.mutate({id:editing?.id,payload:{record_name:parsed.data.hero_name,data:parsed.data as Record<string,unknown>}});
  };
- if(!activeAccount)return <EmptyState title="Select or create a game account first."/>;
+ if(!activeAccount)return <EmptyState title=t("selectAccountFirst")/>;
  return <div className="space-y-4">
   <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">{t("heroes")}</h2><p className="mt-1 text-sm text-muted">{activeAccount.account_name} · {t("heroVerifiedOnly")}</p></div><Button variant="primary" onClick={()=>start()}><Plus size={16}/>{t("addHero")}</Button></div>
   <Card className="p-4"><div className="relative"><Search size={16} className="absolute start-3 top-3 text-muted"/><Input className="ps-9" placeholder={t("search")} value={search} onChange={e=>setSearch(e.target.value)}/></div></Card>
