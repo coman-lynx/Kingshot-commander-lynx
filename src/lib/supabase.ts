@@ -1,20 +1,14 @@
 import { createClient } from "@supabase/supabase-js";
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+// This is the project's public publishable key, not a secret.
+// Environment values may override it for local or preview builds.
+const url = import.meta.env.VITE_SUPABASE_URL || "https://eqsfjshkljvmlcvnwgco.supabase.co";
+const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_uJZqX6h9O5V-dWfvwWIftA_JMOtjX9l";
 
-if (!url || !publishableKey) {
-  console.warn("Supabase environment variables are missing. Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.");
-}
-
-export const supabase = createClient(
-  url || "https://example.supabase.co",
-  publishableKey || "missing-publishable-key",
-  {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
-    },
+export const supabase = createClient(url, publishableKey, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
   },
-);
+});
