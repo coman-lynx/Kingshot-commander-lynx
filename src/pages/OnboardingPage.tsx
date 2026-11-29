@@ -22,7 +22,7 @@ export default function OnboardingPage() {
       account_name:name, player_name:governor.trim() || null, kingdom:k, total_power:p,
       external_player_id:playerId.trim() || null, notes:"", primary:true,
     });
-    if (!parsed.success || Number.isNaN(k) || Number.isNaN(p)) { toast.error(parsed.success ? "Enter valid numeric values." : parsed.error.issues[0]?.message ?? t("error")); return; }
+    if (!parsed.success || Number.isNaN(k) || Number.isNaN(p)) { toast.error(parsed.success ? t("numericInvalid") : parsed.error.issues[0]?.message ?? t("error")); return; }
     setBusy(true);
     try {
       const { error } = await supabase.from("player_accounts").insert({
