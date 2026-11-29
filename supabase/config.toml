@@ -1,0 +1,5 @@
+project_id = "eqsfjshkljvmlcvnwgco"
+
+[functions.command-center-web]
+verify_jwt = false
+static_files = ["./functions/command-center-web/public/**"]
