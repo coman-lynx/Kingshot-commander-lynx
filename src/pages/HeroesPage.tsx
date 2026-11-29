@@ -5,7 +5,6 @@ import { Pencil, Plus, Search, Swords, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, Badge, Card, Dialog, EmptyState, Field, Input } from "../components/ui";
 import { useAppContext } from "../lib/app-context";
-import { supabase } from "../lib/supabase";
 import { heroSchema, optionalNumber, type HeroInput } from "../lib/validation";
 import { deleteAccountRecord, listAccountRecords, saveValidatedRecord } from "../lib/record-store";
 import type { AccountRecord } from "../lib/types";
