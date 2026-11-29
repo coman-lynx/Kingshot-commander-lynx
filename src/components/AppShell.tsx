@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useAppContext } from "../lib/app-context";
 import { supabase } from "../lib/supabase";
 import { Badge, Button } from "./ui";
@@ -32,7 +32,6 @@ const nav = [
 
 export function AppShell() {
   const { t, language, setLanguage, accounts, activeAccount, setActiveAccountId, user } = useAppContext();
-  const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenu, setMobileMenu] = useState(false);
   const titleKey = nav.find(n => n.to === location.pathname)?.key ?? "dashboard";
@@ -42,12 +41,14 @@ export function AppShell() {
     document.documentElement.dir = next === "ar" ? "rtl" : "ltr";
     setLanguage(next);
   };
-  const signOut = async () => { await supabase.auth.signOut(); navigate("/auth"); };
+  const signOut = async () => { await supabase.auth.signOut(); };
   const links = nav.map(({ to, key, icon: Icon }) => (
-    <NavLink key={to} to={to} end={to === "/"} onClick={() => setMobileMenu(false)}
-      className={({ isActive }) => `nav-link ${isActive ? "nav-link-active" : ""}`}>
+    <Link key={to} to={to} activeOptions={{exact:to==="/"}}
+      activeProps={{className:"nav-link nav-link-active"}}
+      inactiveProps={{className:"nav-link"}}
+      onClick={() => setMobileMenu(false)}>
       <Icon size={17} strokeWidth={1.8}/><span>{t(key)}</span>
-    </NavLink>
+    </Link>
   ));
   return <div className="min-h-screen">
     <aside className="sidebar hidden lg:flex">
@@ -89,15 +90,15 @@ export function AppShell() {
           {accounts.map(a => <option key={a.id} value={a.id}>{a.account_name}{a.metadata?.primary ? " ★" : ""}</option>)}
         </select>
       </div>}
-      <div className="mx-auto max-w-[1500px] px-4 pb-28 pt-6 sm:px-7 lg:pb-10">
-        <Outlet/>
-      </div>
+      <div className="mx-auto max-w-[1500px] px-4 pb-28 pt-6 sm:px-7 lg:pb-10"><Outlet/></div>
     </main>
     <nav className="mobile-tabs lg:hidden">
       {nav.filter(n => ["/", "/accounts", "/heroes", "/snapshots", "/settings"].includes(n.to)).map(({to,key,icon:Icon}) =>
-        <NavLink key={to} to={to} end={to === "/"} className={({isActive}) => `mobile-tab ${isActive ? "mobile-tab-active" : ""}`}>
+        <Link key={to} to={to} activeOptions={{exact:to==="/"}}
+          activeProps={{className:"mobile-tab mobile-tab-active"}}
+          inactiveProps={{className:"mobile-tab"}}>
           <Icon size={18}/><span>{t(key)}</span>
-        </NavLink>)}
+        </Link>)}
     </nav>
   </div>;
 }
