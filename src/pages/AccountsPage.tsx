@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Star, Trash2, UserRound } from "lucide-react";
 import { toast } from "sonner";
@@ -24,7 +24,7 @@ export default function AccountsPage() {
     notes:String(a.metadata?.notes??""),primary:Boolean(a.metadata?.primary),
   }:emptyDraft);setOpen(true)};
   const update=(k:keyof Draft,v:string|boolean)=>setDraft(p=>({...p,[k]:v}));
-  const save=async(e:React.FormEvent)=> {
+  const save=async(e:FormEvent)=> {
     e.preventDefault();
     const kingdom=optionalNumber(draft.kingdom),power=optionalNumber(draft.total_power);
     const parsed=accountSchema.safeParse({account_name:draft.account_name,player_name:draft.player_name.trim()||null,kingdom,total_power:power,external_player_id:draft.external_player_id.trim()||null,notes:draft.notes,primary:draft.primary});
