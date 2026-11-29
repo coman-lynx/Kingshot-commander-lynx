@@ -10,7 +10,7 @@ import type { Language, TranslationKey } from "../lib/i18n";
 
 export function PlaceholderPage({titleKey}:{titleKey:TranslationKey}) {
  const {t}=useAppContext();
- const title=t(titleKey);
+ const title={t(titleKey);
  return <Card className="mx-auto max-w-3xl py-12 text-center">
   <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-panel2 text-gold"><AlertCircle size={24}/></div>
   <Badge>{t("coming")}</Badge><h2 className="mt-4 text-xl font-bold">{title}</h2><p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-muted">{t("comingText")}</p>
@@ -37,9 +37,9 @@ export function SnapshotsPage() {
   onSuccess:async()=>{await qc.invalidateQueries({queryKey:["snapshots",activeAccount?.id]});toast.success(t("snapshotCreated"));},
   onError:e=>toast.error(e.message),
  });
- if(!activeAccount)return <EmptyState title=t("selectAccountFirst")/>;
+ if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
  return <div className="space-y-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">{t("snapshots")}</h2><p className="mt-1 text-sm text-muted">{t("snapshotDescription")}</p></div><Button variant="primary" onClick={()=>create.mutate()} disabled={create.isPending}><Camera size={16}/>{create.isPending?t("loading"):t("createSnapshot")}</Button></div>
-  {q.isLoading?<p className="text-sm text-muted">{t("loading")}</p>:q.data?.length?<div className="space-y-3">{q.data.map(s=><Card key={s.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div><p className="font-semibold">{s.snapshot_date}</p><p className="mt-1 text-xs text-muted">{new Date(s.captured_at).toLocaleString()} · {s.source}</p></div><div className="flex items-center gap-2"><Badge>{s.completeness}</Badge><span className="text-xs text-muted">{Array.isArray(s.data.records)?s.data.records.length:0} records</span></div></Card>)}</div>:<EmptyState title={t("noSnapshots")} detail=t("snapshotEmptyDetail")/>}
+  {q.isLoading?<p className="text-sm text-muted">{t("loading")}</p>:q.data?.length?<div className="space-y-3">{q.data.map(s=><Card key={s.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div><p className="font-semibold">{s.snapshot_date}</p><p className="mt-1 text-xs text-muted">{new Date(s.captured_at).toLocaleString()} · {s.source}</p></div><div className="flex items-center gap-2"><Badge>{s.completeness}</Badge><span className="text-xs text-muted">{Array.isArray(s.data.records)?s.data.records.length:0} records</span></div></Card>)}</div>:<EmptyState title={t("noSnapshots")} detail={t("snapshotEmptyDetail")}/>}
  </div>;
 }
 
@@ -68,7 +68,7 @@ export function SyncPage() {
   queryFn:async()=>{const {data,error}=await supabase.from("account_sync_runs").select("*").eq("account_id",activeAccount!.id).order("started_at",{ascending:false}).limit(50);if(error)throw error;return (data??[]) as SyncRun[];},
  });
  return <div className="space-y-4"><Card><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-xl bg-panel2 text-gold"><RefreshCw size={20}/></div><div><Badge>{t("providerStatus")}</Badge><h2 className="mt-2 text-lg font-bold">{t("manualOnly")}</h2></div></div><span className="text-xs text-muted">{t("phaseOneShort")}</span></div><p className="mt-4 text-sm leading-6 text-muted">{t("gameProviderWarning")} {t("syncDescription")}</p></Card>
-  <div><h3 className="mb-3 font-bold">{t("syncHistory")}</h3>{q.isLoading?<p className="text-sm text-muted">{t("loading")}</p>:q.data?.length?<div className="space-y-2">{q.data.map(r=><Card key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div><p className="font-semibold">{r.source}</p><p className="mt-1 text-xs text-muted">{new Date(r.started_at).toLocaleString()}</p></div><div className="flex items-center gap-3"><span className="text-xs text-muted">{r.records_received} {t("records")}</span><Badge>{r.status}</Badge></div>{r.error_message&&<p className="w-full text-xs text-red-300">{r.error_message}</p>}</Card>)}</div>:<EmptyState title=t("noSyncRuns") detail=t("noSyncSynthetic")/>}</div>
+  <div><h3 className="mb-3 font-bold">{t("syncHistory")}</h3>{q.isLoading?<p className="text-sm text-muted">{t("loading")}</p>:q.data?.length?<div className="space-y-2">{q.data.map(r=><Card key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div><p className="font-semibold">{r.source}</p><p className="mt-1 text-xs text-muted">{new Date(r.started_at).toLocaleString()}</p></div><div className="flex items-center gap-3"><span className="text-xs text-muted">{r.records_received} {t("records")}</span><Badge>{r.status}</Badge></div>{r.error_message&&<p className="w-full text-xs text-red-300">{r.error_message}</p>}</Card>)}</div>:<EmptyState title={t("noSyncRuns") detail={t("noSyncSynthetic")}/>}</div>
  </div>;
 }
 
