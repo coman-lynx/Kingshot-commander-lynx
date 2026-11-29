@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { Button, Card, Field, Input } from "../components/ui";
 import { useAppContext } from "../lib/app-context";
@@ -12,7 +11,6 @@ export default function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const navigate = useNavigate();
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setBusy(true);
     try {
@@ -22,7 +20,7 @@ export default function AuthPage() {
       if (result.error) throw result.error;
       if (mode === "signup" && !result.data.session) {
         toast.success("Check your email to confirm your account.");
-      } else navigate("/");
+      }
     } catch (error) { toast.error(error instanceof Error ? error.message : t("error")); }
     finally { setBusy(false); }
   };
