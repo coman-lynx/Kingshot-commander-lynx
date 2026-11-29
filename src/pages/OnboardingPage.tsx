@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -17,7 +17,7 @@ export default function OnboardingPage() {
   const [busy,setBusy] = useState(false);
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const submit = async (e: React.FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const k = optionalNumber(kingdom), p = optionalNumber(power);
     const parsed = accountSchema.safeParse({
