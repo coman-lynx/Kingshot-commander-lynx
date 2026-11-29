@@ -39,7 +39,7 @@ export default function AccountsPage() {
       const result=editing?await supabase.from("player_accounts").update(payload).eq("id",editing.id):await supabase.from("player_accounts").insert(payload);
       if(result.error)throw result.error;
       await qc.invalidateQueries({queryKey:["accounts"]});
-      toast.success("Account saved.");setOpen(false);
+      toast.success(t("accountSaved"));setOpen(false);
     } catch(err){toast.error(err instanceof Error?err.message:t("error"));}
     finally{setBusy(false);}
   };
@@ -48,7 +48,7 @@ export default function AccountsPage() {
     const {error}=await supabase.from("player_accounts").delete().eq("id",a.id);
     if(error){toast.error(error.message);return;}
     await qc.invalidateQueries({queryKey:["accounts"]});
-    toast.success("Account deleted.");
+    toast.success(t("accountDeleted"));
   };
   return <div className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">{t("accounts")}</h2><p className="mt-1 text-sm text-muted">{t("accountsPrivate")}</p></div><Button variant="primary" onClick={()=>start()}><Plus size={16}/>{t("addAccount")}</Button></div>
