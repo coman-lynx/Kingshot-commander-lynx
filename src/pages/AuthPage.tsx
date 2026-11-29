@@ -19,7 +19,7 @@ export default function AuthPage() {
         : await supabase.auth.signUp({ email: email.trim(), password });
       if (result.error) throw result.error;
       if (mode === "signup" && !result.data.session) {
-        toast.success("Check your email to confirm your account.");
+        toast.success(t("emailConfirm"));
       }
     } catch (error) { toast.error(error instanceof Error ? error.message : t("error")); }
     finally { setBusy(false); }
