@@ -6,14 +6,15 @@ import { Badge, Button, Card, EmptyState, Field, Input } from "../components/ui"
 import { useAppContext } from "../lib/app-context";
 import { supabase } from "../lib/supabase";
 import type { ChangeLogEntry, Snapshot, SyncRun } from "../lib/types";
-import type { Language } from "../lib/i18n";
+import type { Language, TranslationKey } from "../lib/i18n";
 
-export function PlaceholderPage({title}:{title:string}) {
+export function PlaceholderPage({titleKey}:{titleKey:TranslationKey}) {
  const {t}=useAppContext();
+ const title=t(titleKey);
  return <Card className="mx-auto max-w-3xl py-12 text-center">
   <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-panel2 text-gold"><AlertCircle size={24}/></div>
   <Badge>{t("coming")}</Badge><h2 className="mt-4 text-xl font-bold">{title}</h2><p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-muted">{t("comingText")}</p>
-  <p className="mt-5 text-xs text-muted">{t("phaseOne")} · No fake records or estimated game values are shown.</p>
+  <p className="mt-5 text-xs text-muted">{t("phaseOne")} · {t("noGameSync")}</p>
  </Card>;
 }
 
@@ -53,7 +54,7 @@ export function ChangeLogPage() {
  });
  const categories=useMemo(()=>Array.from(new Set((q.data??[]).map(x=>x.category).filter(Boolean))) as string[],[q.data]);
  const rows=(q.data??[]).filter(x=>(action==="all"||x.action===action)&&(category==="all"||x.category===category)&&(x.description+" "+(x.category??"")+" "+(x.source??"")).toLowerCase().includes(search.toLowerCase()));
- if(!activeAccount)return <EmptyState title="Select an account first."/>;
+ if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
  return <div className="space-y-4"><div><h2 className="text-xl font-bold">{t("changeLog")}</h2><p className="mt-1 text-sm text-muted">{t("readOnly")} · {t("changeLogDescription")}</p></div>
   <Card className="grid gap-3 sm:grid-cols-3"><Field label={t("search")}><Input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t("search")}/></Field><Field label={t("action")}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3 text-sm" value={action} onChange={e=>setAction(e.target.value)}><option value="all">{t("all")}</option>{["create","update","delete","snapshot","sync","settings"].map(x=><option key={x}>{x}</option>)}</select></Field><Field label={t("category")}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3 text-sm" value={category} onChange={e=>setCategory(e.target.value)}><option value="all">{t("all")}</option>{categories.map(x=><option key={x}>{x}</option>)}</select></Field></Card>
   {q.isLoading?<p className="text-sm text-muted">{t("loading")}</p>:rows.length?<div className="space-y-2">{rows.map(x=><Card key={x.id} className="p-4"><div className="flex flex-wrap items-start justify-between gap-2"><p className="text-sm font-medium">{x.description}</p><Badge>{x.action??"event"}</Badge></div><p className="mt-2 text-xs text-muted">{x.category??"—"} · {x.source} · {new Date(x.created_at).toLocaleString()}</p></Card>)}</div>:<EmptyState title={t("noResults")}/>}
