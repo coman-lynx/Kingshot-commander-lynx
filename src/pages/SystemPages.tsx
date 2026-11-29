@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Badge, Button, Card, EmptyState, Field, Input } from "../components/ui";
 import { useAppContext } from "../lib/app-context";
 import { supabase } from "../lib/supabase";
-import type { ChangeLogEntry, Snapshot, SyncRun, AccountRecord } from "../lib/types";
+import type { ChangeLogEntry, Snapshot, SyncRun } from "../lib/types";
 import type { Language } from "../lib/i18n";
 
 export function PlaceholderPage({title}:{title:string}) {
