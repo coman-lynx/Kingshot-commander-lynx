@@ -1,0 +1,110 @@
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useAppContext } from "../lib/app-context";
+import { supabase } from "../lib/supabase";
+import { Badge, Button } from "./ui";
+import {
+  LayoutDashboard, Users, Swords, Shield, Gem, PawPrint, Building2, FlaskConical,
+  Footprints, Package, Waypoints, Trophy, Calculator, Camera, History, RefreshCw,
+  Settings, LogOut, Languages, ChevronDown, Menu, X
+} from "lucide-react";
+import { useState } from "react";
+
+const nav = [
+  { to: "/", key: "dashboard", icon: LayoutDashboard },
+  { to: "/accounts", key: "accounts", icon: Users },
+  { to: "/heroes", key: "heroes", icon: Swords },
+  { to: "/hero-gear", key: "heroGear", icon: Shield },
+  { to: "/governor-gear", key: "governorGear", icon: Shield },
+  { to: "/charms", key: "charms", icon: Gem },
+  { to: "/pets", key: "pets", icon: PawPrint },
+  { to: "/buildings", key: "buildings", icon: Building2 },
+  { to: "/research", key: "research", icon: FlaskConical },
+  { to: "/troops", key: "troops", icon: Footprints },
+  { to: "/resources", key: "resources", icon: Package },
+  { to: "/formations", key: "formations", icon: Waypoints },
+  { to: "/mystery-trials", key: "trials", icon: Trophy },
+  { to: "/upgrade-planner", key: "planner", icon: Calculator },
+  { to: "/snapshots", key: "snapshots", icon: Camera },
+  { to: "/change-log", key: "changeLog", icon: History },
+  { to: "/sync", key: "sync", icon: RefreshCw },
+  { to: "/settings", key: "settings", icon: Settings },
+] as const;
+
+export function AppShell() {
+  const { t, language, setLanguage, accounts, activeAccount, setActiveAccountId, user } = useAppContext();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const titleKey = nav.find(n => n.to === location.pathname)?.key ?? "dashboard";
+  const switchLang = () => {
+    const next = language === "en" ? "ar" : "en";
+    document.documentElement.lang = next;
+    document.documentElement.dir = next === "ar" ? "rtl" : "ltr";
+    setLanguage(next);
+  };
+  const signOut = async () => { await supabase.auth.signOut(); navigate("/auth"); };
+  const links = nav.map(({ to, key, icon: Icon }) => (
+    <NavLink key={to} to={to} end={to === "/"} onClick={() => setMobileMenu(false)}
+      className={({ isActive }) => `nav-link ${isActive ? "nav-link-active" : ""}`}>
+      <Icon size={17} strokeWidth={1.8}/><span>{t(key)}</span>
+    </NavLink>
+  ));
+  return <div className="min-h-screen">
+    <aside className="sidebar hidden lg:flex">
+      <Brand/>
+      <div className="px-3 pb-2 pt-5 text-[10px] font-bold uppercase tracking-[.2em] text-muted">{t("workspace")}</div>
+      <nav className="flex-1 space-y-1 overflow-y-auto">{links}</nav>
+      <div className="mt-4 border-t border-line px-3 pt-4">
+        <div className="truncate text-xs text-muted">{user?.email}</div>
+        <Button variant="ghost" className="mt-2 w-full justify-start" onClick={signOut}><LogOut size={16}/>{t("signOut")}</Button>
+      </div>
+    </aside>
+    {mobileMenu && <div className="fixed inset-0 z-50 bg-black/70 lg:hidden" onClick={() => setMobileMenu(false)}>
+      <aside className="flex h-full w-[min(86vw,330px)] flex-col border-e border-line bg-[#0b1220] p-3" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-between"><Brand/><Button size="icon" variant="ghost" onClick={() => setMobileMenu(false)}><X/></Button></div>
+        <nav className="mt-4 flex-1 space-y-1 overflow-y-auto">{links}</nav>
+        <Button variant="ghost" onClick={signOut}><LogOut size={16}/>{t("signOut")}</Button>
+      </aside>
+    </div>}
+    <main className="lg:ps-[268px]">
+      <header className="sticky top-0 z-30 border-b border-line/80 bg-bg/90 px-4 py-3 backdrop-blur-xl sm:px-7">
+        <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <Button size="icon" variant="ghost" className="lg:hidden" onClick={() => setMobileMenu(true)} aria-label="Open navigation"><Menu/></Button>
+            <div className="min-w-0"><div className="text-[10px] font-bold uppercase tracking-[.2em] text-gold">LYNX INTELLIGENCE</div><h1 className="truncate text-lg font-bold sm:text-xl">{t(titleKey)}</h1></div>
+          </div>
+          <div className="flex items-center gap-2">
+            {accounts.length > 0 && <div className="relative hidden sm:block">
+              <select value={activeAccount?.id ?? ""} onChange={e => setActiveAccountId(e.target.value)} className="h-10 max-w-[190px] appearance-none rounded-xl border border-line bg-panel px-3 pe-8 text-xs text-ink">
+                {accounts.map(a => <option key={a.id} value={a.id}>{a.account_name}{a.metadata?.primary ? " ★" : ""}</option>)}
+              </select><ChevronDown className="pointer-events-none absolute end-2 top-3 text-muted" size={14}/>
+            </div>}
+            <Button size="icon" variant="secondary" onClick={switchLang} aria-label="Switch language"><Languages size={17}/></Button>
+            <div className="hidden md:block"><Badge>{language === "ar" ? "العربية" : "ENGLISH"}</Badge></div>
+          </div>
+        </div>
+      </header>
+      {accounts.length > 0 && <div className="border-b border-line/70 px-4 py-2 sm:hidden">
+        <select value={activeAccount?.id ?? ""} onChange={e => setActiveAccountId(e.target.value)} className="h-10 w-full rounded-xl border border-line bg-panel px-3 text-sm">
+          {accounts.map(a => <option key={a.id} value={a.id}>{a.account_name}{a.metadata?.primary ? " ★" : ""}</option>)}
+        </select>
+      </div>}
+      <div className="mx-auto max-w-[1500px] px-4 pb-28 pt-6 sm:px-7 lg:pb-10">
+        <Outlet/>
+      </div>
+    </main>
+    <nav className="mobile-tabs lg:hidden">
+      {nav.filter(n => ["/", "/accounts", "/heroes", "/snapshots", "/settings"].includes(n.to)).map(({to,key,icon:Icon}) =>
+        <NavLink key={to} to={to} end={to === "/"} className={({isActive}) => `mobile-tab ${isActive ? "mobile-tab-active" : ""}`}>
+          <Icon size={18}/><span>{t(key)}</span>
+        </NavLink>)}
+    </nav>
+  </div>;
+}
+
+function Brand() {
+  return <div className="flex items-center gap-3 px-2 py-2">
+    <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#f0d38a] to-[#8b672a] text-xl font-black text-[#15110a] shadow-lg">♧</div>
+    <div><div className="text-[12px] font-black tracking-[.12em] text-ink">KINGSHOT</div><div className="text-[10px] tracking-[.16em] text-gold">COMMANDER LYNX</div></div>
+  </div>;
+}
