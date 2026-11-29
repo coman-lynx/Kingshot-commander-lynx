@@ -57,7 +57,7 @@ export default function HeroesPage() {
   if(!parsed.success){toast.error(parsed.error.issues[0]?.message??t("error"));return;}
   mutation.mutate({id:editing?.id,payload:{record_name:parsed.data.hero_name,data:parsed.data as Record<string,unknown>}});
  };
- if(!activeAccount)return <EmptyState title=t("selectAccountFirst")/>;
+ if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
  return <div className="space-y-4">
   <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">{t("heroes")}</h2><p className="mt-1 text-sm text-muted">{activeAccount.account_name} · {t("heroVerifiedOnly")}</p></div><Button variant="primary" onClick={()=>start()}><Plus size={16}/>{t("addHero")}</Button></div>
   <Card className="p-4"><div className="relative"><Search size={16} className="absolute start-3 top-3 text-muted"/><Input className="ps-9" placeholder={t("search")} value={search} onChange={e=>setSearch(e.target.value)}/></div></Card>
