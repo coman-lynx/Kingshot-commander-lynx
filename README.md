@@ -60,7 +60,7 @@ supabase/
       index.ts
 ```
 
-The Vite/React frontend is now scaffolded in the repository. The existing Supabase Edge Function deployment remains the previously deployed single-file HTML version until the React app can be installed, built, type-checked and deployed. It has **not** been replaced by this source yet.
+The Vite/React frontend is now scaffolded in the repository with TypeScript, Tailwind CSS, Radix/shadcn-style primitives, TanStack Query, TanStack Router, Supabase JS, Zod and Recharts. The Heroes module uses a reusable Zod-validated account-record data layer. The existing Supabase Edge Function deployment remains the previously deployed single-file HTML version until the React app can be installed, built, type-checked and deployed. It has **not** been replaced by this source yet.
 
 ## Local development
 
