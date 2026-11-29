@@ -34,16 +34,16 @@ export default function OnboardingPage() {
       });
       if (error) throw error;
       await qc.invalidateQueries({queryKey:["accounts"]});
-      toast.success("Your first account is ready.");
+      toast.success(t("firstAccountReady"));
       navigate("/");
     } catch (err) { toast.error(err instanceof Error ? err.message : t("error")); }
     finally { setBusy(false); }
   };
   return <div className="mx-auto grid min-h-[72vh] max-w-2xl place-items-center">
     <Card className="w-full p-6 sm:p-8">
-      <div className="mb-2 text-xs font-bold uppercase tracking-[.18em] text-gold">FIRST-TIME SETUP</div>
+      <div className="mb-2 text-xs font-bold uppercase tracking-[.18em] text-gold">{t("firstTimeSetup")}</div>
       <h2 className="text-2xl font-bold">{t("onboarding")}</h2>
-      <p className="mb-6 mt-2 text-sm text-muted">Only enter values you know. Leave unknown fields empty.</p>
+      <p className="mb-6 mt-2 text-sm text-muted">{t("onlyKnown")}</p>
       <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
         <Field label={t("accountName")}><Input required value={name} onChange={e=>setName(e.target.value)} maxLength={80}/></Field>
         <Field label={t("governorName")}><Input value={governor} onChange={e=>setGovernor(e.target.value)}/></Field>
