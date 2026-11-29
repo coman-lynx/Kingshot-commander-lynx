@@ -7,6 +7,7 @@ import { Button, Badge, Card, Dialog, EmptyState, Field, Input } from "../compon
 import { useAppContext } from "../lib/app-context";
 import { supabase } from "../lib/supabase";
 import { heroSchema, optionalNumber, type HeroInput } from "../lib/validation";
+import { deleteAccountRecord, listAccountRecords, saveValidatedRecord } from "../lib/record-store";
 import type { AccountRecord } from "../lib/types";
 
 type HeroDraft={hero_name:string;troop_type:string;generation:string;rarity:string;stars:string;level:string;skill_1:string;skill_2:string;skill_3:string;skill_4:string;exclusive_weapon_level:string;notes:string};
@@ -25,17 +26,16 @@ export default function HeroesPage() {
  const query=useQuery({
   queryKey:["records",activeAccount?.id,"heroes"],
   enabled:!!activeAccount,
-  queryFn:async()=>{const {data,error}=await supabase.from("account_records").select("*").eq("account_id",activeAccount!.id).eq("category","heroes").order("updated_at",{ascending:false});if(error)throw error;return (data??[]) as AccountRecord[];},
+  queryFn:()=>listAccountRecords(activeAccount!.id,"heroes"),
  });
  const mutation=useMutation({
   mutationFn:async({id,payload}:{id?:string;payload:{record_name:string;data:Record<string,unknown>}})=>{
-   const result=id?await supabase.from("account_records").update(payload).eq("id",id):await supabase.from("account_records").insert({account_id:activeAccount!.id,category:"heroes",...payload});
-   if(result.error)throw result.error;
+   await saveValidatedRecord({accountId:activeAccount!.id,category:"heroes",recordId:id,recordName:payload.record_name,data:payload.data,schema:heroSchema});
   },
   onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"heroes"]});await qc.invalidateQueries({queryKey:["dashboard-records",activeAccount?.id]});toast.success(t("heroSaved"));setOpen(false);},
   onError:e=>toast.error(e.message),
  });
- const remove=async(r:AccountRecord)=>{if(!window.confirm(t("confirmDelete")))return;const {error}=await supabase.from("account_records").delete().eq("id",r.id);if(error){toast.error(error.message);return;}await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"heroes"]});await qc.invalidateQueries({queryKey:["dashboard-records",activeAccount?.id]});toast.success(t("heroDeleted"));};
+ const remove=async(r:AccountRecord)=>{if(!window.confirm(t("confirmDelete")))return;try{await deleteAccountRecord({accountId:activeAccount!.id,category:"heroes",recordId:r.id});}catch(e){toast.error(e instanceof Error?e.message:t("error"));return;}await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"heroes"]});await qc.invalidateQueries({queryKey:["dashboard-records",activeAccount?.id]});toast.success(t("heroDeleted"));};
  const filtered=useMemo(()=>query.data?.filter(r=>(r.record_name+" "+JSON.stringify(r.data)).toLowerCase().includes(search.toLowerCase()))??[],[query.data,search]);
  const start=(r?:AccountRecord)=>{setEditing(r??null);setDraft(r?fromRecord(r):blank);setOpen(true);};
  const set=(key:keyof HeroDraft,value:string)=>setDraft(p=>({...p,[key]:value}));
