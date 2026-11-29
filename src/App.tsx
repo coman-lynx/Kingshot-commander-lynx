@@ -68,9 +68,9 @@ export default function App() {
  useEffect(()=>{document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";},[language]);
  useEffect(()=>{const saved=session?.user.user_metadata?.language;if(saved==="ar"||saved==="en"){setLanguageState(saved);localStorage.setItem("kcl_language",saved);}},[session?.user.id]);
  const value=useMemo(()=>({user:user?{id:user.id,email:user.email}:null,accounts,activeAccount,setActiveAccountId,language,setLanguage,t:(key:TranslationKey)=>translations[language][key]}),[user,accounts,activeAccount,activeId,language]);
- if(!authReady)return <div className="grid min-h-screen place-items-center text-sm text-muted">Loading secure workspace…</div>;
+ if(!authReady)return <div className="grid min-h-screen place-items-center text-sm text-muted">{translations[language].loadingWorkspace}</div>;
  if(!user)return <AppContext.Provider value={value}><AuthPage/></AppContext.Provider>;
- if(accountsQuery.isLoading)return <div className="grid min-h-screen place-items-center text-sm text-muted">Loading your accounts…</div>;
+ if(accountsQuery.isLoading)return <div className="grid min-h-screen place-items-center text-sm text-muted">{translations[language].loadingAccounts}</div>;
  if(accountsQuery.error)return <div className="grid min-h-screen place-items-center p-6 text-sm text-red-300">{accountsQuery.error.message}</div>;
  if(accounts.length===0)return <AppContext.Provider value={value}><OnboardingPage/></AppContext.Provider>;
  return <AppContext.Provider value={value}><RouterProvider router={router}/></AppContext.Provider>;
