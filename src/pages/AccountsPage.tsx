@@ -28,7 +28,7 @@ export default function AccountsPage() {
     e.preventDefault();
     const kingdom=optionalNumber(draft.kingdom),power=optionalNumber(draft.total_power);
     const parsed=accountSchema.safeParse({account_name:draft.account_name,player_name:draft.player_name.trim()||null,kingdom,total_power:power,external_player_id:draft.external_player_id.trim()||null,notes:draft.notes,primary:draft.primary});
-    if(!parsed.success||Number.isNaN(kingdom)||Number.isNaN(power)){toast.error(parsed.success?"Enter valid whole numbers.":parsed.error.issues[0]?.message??t("error"));return;}
+    if(!parsed.success||Number.isNaN(kingdom)||Number.isNaN(power)){toast.error(parsed.success?t("enterValidNumbers"):parsed.error.issues[0]?.message??t("error"));return;}
     setBusy(true);
     try {
       if(parsed.data.primary) for(const a of accounts.filter(x=>x.id!==editing?.id&&x.metadata?.primary)) {
@@ -51,12 +51,12 @@ export default function AccountsPage() {
     toast.success("Account deleted.");
   };
   return <div className="space-y-4">
-    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">{t("accounts")}</h2><p className="mt-1 text-sm text-muted">Accounts are private to your signed-in user.</p></div><Button variant="primary" onClick={()=>start()}><Plus size={16}/>{t("addAccount")}</Button></div>
+    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">{t("accounts")}</h2><p className="mt-1 text-sm text-muted">{t("accountsPrivate")}</p></div><Button variant="primary" onClick={()=>start()}><Plus size={16}/>{t("addAccount")}</Button></div>
     {accounts.length? <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{accounts.map(a=><Card key={a.id} className={activeAccount?.id===a.id?"border-gold/50":""}>
-      <div className="flex items-start justify-between gap-3"><div className="flex min-w-0 items-center gap-3"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-panel2 text-gold"><UserRound size={18}/></div><div className="min-w-0"><h3 className="truncate font-bold">{a.account_name}</h3><p className="truncate text-xs text-muted">{a.player_name||"Governor not set"}</p></div></div>{a.metadata?.primary&&<span className="text-gold"><Star size={17} fill="currentColor"/></span>}</div>
+      <div className="flex items-start justify-between gap-3"><div className="flex min-w-0 items-center gap-3"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-panel2 text-gold"><UserRound size={18}/></div><div className="min-w-0"><h3 className="truncate font-bold">{a.account_name}</h3><p className="truncate text-xs text-muted">{a.player_name||t("governorNotSet")}</p></div></div>{a.metadata?.primary&&<span className="text-gold"><Star size={17} fill="currentColor"/></span>}</div>
       <div className="mt-4 grid grid-cols-2 gap-3"><div><p className="text-[11px] text-muted">{t("kingdom")}</p><p className="font-semibold">{a.kingdom??"—"}</p></div><div><p className="text-[11px] text-muted">{t("totalPower")}</p><p className="font-semibold tabular-nums">{a.total_power?.toLocaleString()??"—"}</p></div></div>
-      <div className="mt-4 flex flex-wrap gap-2"><Button size="sm" variant={activeAccount?.id===a.id?"primary":"secondary"} onClick={()=>setActiveAccountId(a.id)}>{activeAccount?.id===a.id?"Active":"Select"}</Button><Button size="sm" variant="secondary" onClick={()=>start(a)}><Pencil size={14}/>{t("edit")}</Button><Button size="sm" variant="danger" onClick={()=>remove(a)}><Trash2 size={14}/></Button></div>
-    </Card>)}</div>:<EmptyState title={t("noAccounts")} detail="Create a game account to begin."/ >}
+      <div className="mt-4 flex flex-wrap gap-2"><Button size="sm" variant={activeAccount?.id===a.id?"primary":"secondary"} onClick={()=>setActiveAccountId(a.id)}>{activeAccount?.id===a.id?t("active"):t("select")}</Button><Button size="sm" variant="secondary" onClick={()=>start(a)}><Pencil size={14}/>{t("edit")}</Button><Button size="sm" variant="danger" onClick={()=>remove(a)}><Trash2 size={14}/></Button></div>
+    </Card>)}</div>:<EmptyState title={t("noAccounts")} detail={t("createGameAccount")}/ >}
     <Dialog open={open} onOpenChange={setOpen} title={editing?t("edit"):t("addAccount")}>
       <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
         <Field label={t("accountName")}><Input required maxLength={80} value={draft.account_name} onChange={e=>update("account_name",e.target.value)}/></Field>
