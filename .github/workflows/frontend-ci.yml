@@ -12,6 +12,8 @@ permissions:
 jobs:
   verify-and-deploy:
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,14 +37,10 @@ jobs:
         uses: supabase/setup-cli@v1
         with:
           version: 3.0.0
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
 
       - name: Deploy React app to the existing Supabase project
         if: github.event_name == 'push' && github.ref == 'refs/heads/Main' && env.SUPABASE_ACCESS_TOKEN != ''
         run: supabase functions deploy command-center-web --remote=eqsfjshkljvmlcvnwgco --yes
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
 
       - name: Explain skipped deployment
         if: github.event_name == 'push' && github.ref == 'refs/heads/Main' && env.SUPABASE_ACCESS_TOKEN == ''
