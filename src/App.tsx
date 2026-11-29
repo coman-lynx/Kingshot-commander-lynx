@@ -66,6 +66,7 @@ export default function App() {
  const setActiveAccountId=(id:string)=>{setActiveId(id);localStorage.setItem("kcl_active_account",id);};
  const setLanguage=(l:Language)=>{setLanguageState(l);localStorage.setItem("kcl_language",l);};
  useEffect(()=>{document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";},[language]);
+ useEffect(()=>{const saved=session?.user.user_metadata?.language;if(saved==="ar"||saved==="en"){setLanguageState(saved);localStorage.setItem("kcl_language",saved);}},[session?.user.id]);
  const value=useMemo(()=>({user:user?{id:user.id,email:user.email}:null,accounts,activeAccount,setActiveAccountId,language,setLanguage,t:(key:TranslationKey)=>translations[language][key]}),[user,accounts,activeAccount,activeId,language]);
  if(!authReady)return <div className="grid min-h-screen place-items-center text-sm text-muted">Loading secure workspace…</div>;
  if(!user)return <AppContext.Provider value={value}><AuthPage/></AppContext.Provider>;
