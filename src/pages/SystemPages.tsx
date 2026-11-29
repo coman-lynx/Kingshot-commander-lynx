@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Camera, History, RefreshCw, Settings2, AlertCircle } from "lucide-react";
+import { Download, Camera, RefreshCw, Settings2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Badge, Button, Card, EmptyState, Field, Input } from "../components/ui";
 import { useAppContext } from "../lib/app-context";
