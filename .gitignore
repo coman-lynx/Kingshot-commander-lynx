@@ -1,0 +1,13 @@
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local tooling
+.DS_Store
+node_modules/
+dist/
+coverage/
+.supabase/
