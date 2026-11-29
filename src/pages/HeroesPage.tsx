@@ -1,3 +1,4 @@
+import type { FormEvent } from "react";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Search, Swords, Trash2 } from "lucide-react";
@@ -38,7 +39,7 @@ export default function HeroesPage() {
  const filtered=useMemo(()=>query.data?.filter(r=>(r.record_name+" "+JSON.stringify(r.data)).toLowerCase().includes(search.toLowerCase()))??[],[query.data,search]);
  const start=(r?:AccountRecord)=>{setEditing(r??null);setDraft(r?fromRecord(r):blank);setOpen(true);};
  const set=(key:keyof HeroDraft,value:string)=>setDraft(p=>({...p,[key]:value}));
- const save=(e:React.FormEvent)=>{
+ const save=(e:FormEvent)=>{
   e.preventDefault();
   const skills={skill_1:optionalNumber(draft.skill_1),skill_2:optionalNumber(draft.skill_2),skill_3:optionalNumber(draft.skill_3),skill_4:optionalNumber(draft.skill_4)};
   const data={
