@@ -28,7 +28,7 @@ export default function DashboardPage() {
       return (data??[]) as ChangeLogEntry[];
     },
   });
-  if(!accounts.length) return <EmptyState title={t("noAccounts")} detail=t("firstAccountHint")/>;
+  if(!accounts.length) return <EmptyState title={t("noAccounts")} detail={t("firstAccountHint")}/>;
   const counts = Object.entries((records.data??[]).reduce<Record<string,number>>((acc,r)=>{acc[r.category]=(acc[r.category]??0)+1;return acc;},{})).map(([name,count])=>({name,count}));
   return <div className="space-y-5">
     <section className="hero-panel">
