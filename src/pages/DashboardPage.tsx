@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Activity, Database, Globe2, ShieldCheck, ArrowUpRight } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Link } from "react-router-dom";
+import { Link } from "@tanstack/react-router";
 import { Card, Badge, EmptyState, Button } from "../components/ui";
 import { useAppContext } from "../lib/app-context";
 import { supabase } from "../lib/supabase";
