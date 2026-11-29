@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { accountSchema, optionalNumber } from "../lib/validation";
@@ -15,7 +14,6 @@ export default function OnboardingPage() {
   const [power,setPower] = useState("");
   const [playerId,setPlayerId] = useState("");
   const [busy,setBusy] = useState(false);
-  const navigate = useNavigate();
   const qc = useQueryClient();
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -35,7 +33,7 @@ export default function OnboardingPage() {
       if (error) throw error;
       await qc.invalidateQueries({queryKey:["accounts"]});
       toast.success(t("firstAccountReady"));
-      navigate("/");
+
     } catch (err) { toast.error(err instanceof Error ? err.message : t("error")); }
     finally { setBusy(false); }
   };
