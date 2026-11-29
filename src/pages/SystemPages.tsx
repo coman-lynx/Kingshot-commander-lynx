@@ -76,7 +76,7 @@ export function SettingsPage({onLanguageChange}:{onLanguageChange:(l:Language)=>
  const [busy,setBusy]=useState(false);
  const saveLanguage=async(l:Language)=>{
   onLanguageChange(l);setBusy(true);
-  const {error}=await supabase.auth.updateUser({data:{...(user as object),language:l}});
+  const {error}=await supabase.auth.updateUser({data:{language:l}});
   if(error)toast.error(error.message);else toast.success("Language preference saved.");
   setBusy(false);
  };
