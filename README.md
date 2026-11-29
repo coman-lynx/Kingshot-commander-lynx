@@ -70,7 +70,7 @@ The Vite/React frontend is now scaffolded in the repository with TypeScript, Tai
    - `VITE_SUPABASE_PUBLISHABLE_KEY=<your project's publishable key>`
 3. Install pinned dependencies with `npm install`.
 4. Run `npm run dev`.
-5. Run `npm run typecheck` and `npm run build` before deployment.
+5. Run `npm run typecheck` and `npm run build` before deployment. GitHub Actions also runs these checks for pushes and pull requests to `Main`.
 
 The dependency versions are pinned in `package.json`. Generate and commit `package-lock.json` after a successful `npm install` in an environment with registry access.
 
@@ -78,5 +78,5 @@ The dependency versions are pinned in `package.json`. Generate and commit `packa
 
 - Existing Edge Function `command-center-web`: deployed and active (the current live version is still the legacy HTML UI).
 - React/Vite source: committed to the `Main` branch; not yet built or deployed.
-- Browser end-to-end tests: pending.
+- Browser end-to-end tests: pending.\n- CI workflow: added; first hosted run will validate the current source.
 - Database schema and RLS: inspected; unchanged by this work.
