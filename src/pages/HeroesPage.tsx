@@ -1,0 +1,88 @@
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Pencil, Plus, Search, Swords, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button, Badge, Card, Dialog, EmptyState, Field, Input } from "../components/ui";
+import { useAppContext } from "../lib/app-context";
+import { supabase } from "../lib/supabase";
+import { heroSchema, optionalNumber, type HeroInput } from "../lib/validation";
+import type { AccountRecord } from "../lib/types";
+
+type HeroDraft={hero_name:string;troop_type:string;generation:string;rarity:string;stars:string;level:string;skill_1:string;skill_2:string;skill_3:string;skill_4:string;exclusive_weapon_level:string;notes:string};
+const blank:HeroDraft={hero_name:"",troop_type:"",generation:"",rarity:"",stars:"",level:"",skill_1:"",skill_2:"",skill_3:"",skill_4:"",exclusive_weapon_level:"",notes:""};
+function fromRecord(r?:AccountRecord):HeroDraft {
+ const d=(r?.data??{}) as Partial<HeroInput>;
+ return {hero_name:String(d.hero_name??r?.record_name??""),troop_type:String(d.troop_type??""),generation:d.generation?.toString()??"",rarity:String(d.rarity??""),stars:d.stars?.toString()??"",level:d.level?.toString()??"",skill_1:d.skills?.skill_1?.toString()??"",skill_2:d.skills?.skill_2?.toString()??"",skill_3:d.skills?.skill_3?.toString()??"",skill_4:d.skills?.skill_4?.toString()??"",exclusive_weapon_level:d.exclusive_weapon_level?.toString()??"",notes:String(d.notes??"")};
+}
+export default function HeroesPage() {
+ const {activeAccount,t,language}=useAppContext();
+ const qc=useQueryClient();
+ const [search,setSearch]=useState("");
+ const [open,setOpen]=useState(false);
+ const [editing,setEditing]=useState<AccountRecord|null>(null);
+ const [draft,setDraft]=useState<HeroDraft>(blank);
+ const query=useQuery({
+  queryKey:["records",activeAccount?.id,"heroes"],
+  enabled:!!activeAccount,
+  queryFn:async()=>{const {data,error}=await supabase.from("account_records").select("*").eq("account_id",activeAccount!.id).eq("category","heroes").order("updated_at",{ascending:false});if(error)throw error;return (data??[]) as AccountRecord[];},
+ });
+ const mutation=useMutation({
+  mutationFn:async({id,payload}:{id?:string;payload:{record_name:string;data:Record<string,unknown>}})=>{
+   const result=id?await supabase.from("account_records").update(payload).eq("id",id):await supabase.from("account_records").insert({account_id:activeAccount!.id,category:"heroes",...payload});
+   if(result.error)throw result.error;
+  },
+  onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"heroes"]});await qc.invalidateQueries({queryKey:["dashboard-records",activeAccount?.id]});toast.success("Hero saved.");setOpen(false);},
+  onError:e=>toast.error(e.message),
+ });
+ const remove=async(r:AccountRecord)=>{if(!window.confirm(t("confirmDelete")))return;const {error}=await supabase.from("account_records").delete().eq("id",r.id);if(error){toast.error(error.message);return;}await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"heroes"]});await qc.invalidateQueries({queryKey:["dashboard-records",activeAccount?.id]});toast.success("Hero deleted.");};
+ const filtered=useMemo(()=>query.data?.filter(r=>(r.record_name+" "+JSON.stringify(r.data)).toLowerCase().includes(search.toLowerCase()))??[],[query.data,search]);
+ const start=(r?:AccountRecord)=>{setEditing(r??null);setDraft(r?fromRecord(r):blank);setOpen(true);};
+ const set=(key:keyof HeroDraft,value:string)=>setDraft(p=>({...p,[key]:value}));
+ const save=(e:React.FormEvent)=>{
+  e.preventDefault();
+  const skills={skill_1:optionalNumber(draft.skill_1),skill_2:optionalNumber(draft.skill_2),skill_3:optionalNumber(draft.skill_3),skill_4:optionalNumber(draft.skill_4)};
+  const data={
+   hero_name:draft.hero_name.trim(),
+   troop_type:draft.troop_type||null,
+   generation:optionalNumber(draft.generation),
+   rarity:draft.rarity.trim()||null,
+   stars:optionalNumber(draft.stars),
+   level:optionalNumber(draft.level),
+   skills,
+   exclusive_weapon_level:optionalNumber(draft.exclusive_weapon_level),
+   notes:draft.notes,
+  };
+  if(Object.values(skills).some(Number.isNaN)||[data.generation,data.stars,data.level,data.exclusive_weapon_level].some(Number.isNaN)){toast.error("Check numeric fields. Leave unknown values blank.");return;}
+  const parsed=heroSchema.safeParse(data);
+  if(!parsed.success){toast.error(parsed.error.issues[0]?.message??t("error"));return;}
+  mutation.mutate({id:editing?.id,payload:{record_name:parsed.data.hero_name,data:parsed.data as Record<string,unknown>}});
+ };
+ if(!activeAccount)return <EmptyState title="Select or create a game account first."/>;
+ return <div className="space-y-4">
+  <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">{t("heroes")}</h2><p className="mt-1 text-sm text-muted">{activeAccount.account_name} · Validated hero records</p></div><Button variant="primary" onClick={()=>start()}><Plus size={16}/>{t("addHero")}</Button></div>
+  <Card className="p-4"><div className="relative"><Search size={16} className="absolute start-3 top-3 text-muted"/><Input className="ps-9" placeholder={t("search")} value={search} onChange={e=>setSearch(e.target.value)}/></div></Card>
+  {query.isLoading?<p className="py-10 text-center text-sm text-muted">{t("loading")}</p>:query.error?<EmptyState title={t("error")} detail={query.error.message}/>:filtered.length?<div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{filtered.map(r=>{
+   const d=r.data as Partial<HeroInput>;
+   return <Card key={r.id}>
+    <div className="flex items-start justify-between gap-3"><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-xl bg-panel2 text-gold"><Swords size={20}/></div><div><h3 className="font-bold">{r.record_name}</h3><p className="text-xs text-muted">{d.troop_type? t(d.troop_type as "infantry"|"cavalry"|"archers"):t("unknown")}{d.generation ? " · Gen " + d.generation : ""}</p></div></div><Badge>{d.stars==null?"—":String(d.stars)+" ★"}</Badge></div>
+    <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-panel2/70 p-3"><Stat label={t("level")} value={d.level??"—"}/><Stat label={t("rarity")} value={d.rarity??"—"}/><Stat label={t("weaponLevel")} value={d.exclusive_weapon_level??"—"}/></div>
+    <div className="mt-3 flex items-center justify-between gap-2"><span className="text-[11px] text-muted">{t("updated")} {new Date(r.updated_at).toLocaleDateString(language)}</span><div className="flex gap-1"><Button size="icon" variant="ghost" onClick={()=>start(r)} aria-label={t("edit")}><Pencil size={15}/></Button><Button size="icon" variant="ghost" onClick={()=>remove(r)} aria-label={t("delete")}><Trash2 size={15}/></Button></div></div>
+   </Card>;
+  })}</div>:<EmptyState title={t("noHeroes")} detail={search?t("noResults"):"Add a hero only when you have verified its values."}/>}
+  <Dialog open={open} onOpenChange={setOpen} title={editing?t("edit"):t("addHero")}>
+   <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
+    <div className="sm:col-span-2"><Field label={t("heroName")}><Input required value={draft.hero_name} onChange={e=>set("hero_name",e.target.value)}/></Field></div>
+    <Field label={t("troopType")}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3 text-sm" value={draft.troop_type} onChange={e=>set("troop_type",e.target.value)}><option value="">—</option><option value="infantry">{t("infantry")}</option><option value="cavalry">{t("cavalry")}</option><option value="archers">{t("archers")}</option></select></Field>
+    <Field label={t("generation")}><Input inputMode="numeric" value={draft.generation} onChange={e=>set("generation",e.target.value)} placeholder="—"/></Field>
+    <Field label={t("rarity")}><Input value={draft.rarity} onChange={e=>set("rarity",e.target.value)} placeholder="—"/></Field>
+    <Field label={t("stars")}><Input inputMode="numeric" value={draft.stars} onChange={e=>set("stars",e.target.value)} placeholder="0–5"/></Field>
+    <Field label={t("level")}><Input inputMode="numeric" value={draft.level} onChange={e=>set("level",e.target.value)} placeholder="—"/></Field>
+    <Field label={t("weaponLevel")}><Input inputMode="numeric" value={draft.exclusive_weapon_level} onChange={e=>set("exclusive_weapon_level",e.target.value)} placeholder="—"/></Field>
+    <div className="sm:col-span-2"><p className="mb-2 text-xs font-semibold text-muted">{t("skills")} (0–5; blank = unknown)</p><div className="grid grid-cols-4 gap-2">{(["skill_1","skill_2","skill_3","skill_4"] as const).map((key,i)=><Field key={key} label={"#"+(i+1)}><Input inputMode="numeric" value={draft[key]} onChange={e=>set(key,e.target.value)} placeholder="—"/></Field>)}</div></div>
+    <div className="sm:col-span-2"><Field label={t("notes")}><textarea className="min-h-20 w-full rounded-xl border border-line bg-[#0b1422] p-3 text-sm outline-none focus:border-gold/70" value={draft.notes} onChange={e=>set("notes",e.target.value)}/></Field></div>
+    <div className="flex justify-end gap-2 sm:col-span-2"><Button type="button" onClick={()=>setOpen(false)}>{t("cancel")}</Button><Button type="submit" variant="primary" disabled={mutation.isPending}>{mutation.isPending?t("loading"):t("saveHero")}</Button></div>
+   </form>
+  </Dialog>
+ </div>;
+}
+function Stat({label,value}:{label:string;value:unknown}){return <div><p className="text-[10px] text-muted">{label}</p><p className="mt-1 truncate text-sm font-bold">{String(value)}</p></div>;}
