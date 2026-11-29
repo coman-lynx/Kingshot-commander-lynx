@@ -5,6 +5,7 @@ on:
     branches: [Main]
   pull_request:
     branches: [Main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -33,15 +34,15 @@ jobs:
         run: npm run build
 
       - name: Set up Supabase CLI
-        if: github.event_name == 'push' && github.ref == 'refs/heads/Main' && env.SUPABASE_ACCESS_TOKEN != ''
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/Main' && env.SUPABASE_ACCESS_TOKEN != ''
         uses: supabase/setup-cli@v1
         with:
           version: 3.0.0
 
       - name: Deploy React app to the existing Supabase project
-        if: github.event_name == 'push' && github.ref == 'refs/heads/Main' && env.SUPABASE_ACCESS_TOKEN != ''
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/Main' && env.SUPABASE_ACCESS_TOKEN != ''
         run: supabase functions deploy command-center-web --remote=eqsfjshkljvmlcvnwgco --yes
 
       - name: Explain skipped deployment
-        if: github.event_name == 'push' && github.ref == 'refs/heads/Main' && env.SUPABASE_ACCESS_TOKEN == ''
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/Main' && env.SUPABASE_ACCESS_TOKEN == ''
         run: echo "Build passed. Deployment skipped because the repository secret SUPABASE_ACCESS_TOKEN is not configured."
