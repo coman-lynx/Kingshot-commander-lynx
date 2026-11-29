@@ -60,7 +60,7 @@ supabase/
       index.ts
 ```
 
-The Vite/React frontend is now scaffolded in the repository with TypeScript, Tailwind CSS, Radix/shadcn-style primitives, TanStack Query, TanStack Router, Supabase JS, Zod and Recharts. The Heroes module uses a reusable Zod-validated account-record data layer. The existing Supabase Edge Function deployment remains the previously deployed single-file HTML version until the React app can be installed, built, type-checked and deployed. It has **not** been replaced by this source yet.
+The Vite/React frontend is scaffolded in the repository with TypeScript, Tailwind CSS, Radix/shadcn-style primitives, TanStack Query, TanStack Router, Supabase JS, Zod and Recharts. The Heroes module uses a reusable Zod-validated account-record data layer. The live Edge Function currently serves the preserved legacy HTML UI; the React source has **not** been built or deployed yet.
 
 ## Local development
 
@@ -76,7 +76,7 @@ The dependency versions are pinned in `package.json`. Generate and commit `packa
 
 ## Deployment status
 
-- Existing Edge Function `command-center-web`: deployed and active (the current live version is still the legacy HTML UI).
+- Existing Edge Function `command-center-web`: deployed and active, version 3. Its HTTP behavior and rendered page were preserved while the source was split into `index.ts`, `template.ts`, `styles.ts`, and `client.ts`.
 - React/Vite source: committed to the `Main` branch; not yet built or deployed.
 - Browser end-to-end tests: pending.\n- CI workflow: added; first hosted run will validate the current source.
 - Database schema and RLS: inspected; unchanged by this work.
