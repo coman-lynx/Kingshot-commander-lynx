@@ -49,3 +49,8 @@ button { cursor: pointer; }
 .mobile-tab-active { color:var(--color-gold); }
 input[type="checkbox"] { accent-color: #d6ae55; }
 select option { background:#101827; color:#f3f4f6; }
+
+/* The desktop sidebar must never leak into the mobile layout. */
+@media (max-width: 1023px) {
+  .sidebar { display: none; }
+}
