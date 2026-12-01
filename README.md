@@ -7,8 +7,8 @@ A private, multi-account Kingshot workspace built around the user's existing Sup
 - Email/password authentication and Google OAuth entry point.
 - First-account onboarding, account CRUD, primary-account selection and account switcher.
 - Real-data dashboard with saved-record coverage and recent database-generated changes.
-- Fully implemented Heroes record manager with Zod validation, search, create, edit and delete.
-- Honest roadmap placeholders for Hero Gear, Governor Gear, Charms, Pets, Buildings, Research, Troops, Resources, Formations, Mystery Trials and Upgrade Planner.
+- Complete 37-hero roster with stars and hero gear managed together; pets roster with levels and skills; kingdom-age timeline for Kingdom 973; troop training/promotion calculator using user-entered in-game costs and time.
+- Roadmap placeholders remain for Governor Gear, Charms, Buildings, Research, Resources and Mystery Trials. No separate troop formations module is included.
 - Manual snapshots, read-only change log, read-only sync history, language preference and JSON export.
 - English and Arabic UI foundation with RTL document direction and mobile-first navigation.
 
