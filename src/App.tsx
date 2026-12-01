@@ -25,7 +25,7 @@ const routeTree = rootRoute.addChildren([
  createRoute({getParentRoute:()=>rootRoute,path:"/pets",component:PetsManagerPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/buildings",component:()=> <PlaceholderPage titleKey="buildings"/>}),
  createRoute({getParentRoute:()=>rootRoute,path:"/research",component:()=> <PlaceholderPage titleKey="research"/>}),
- createRoute({getParentRoute:()=>rootRoute,path:"/troops",component:TroopTrainingCalculatorPage}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/training-calculator",component:TroopTrainingCalculatorPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/resources",component:()=> <PlaceholderPage titleKey="resources"/>}),
 
  createRoute({getParentRoute:()=>rootRoute,path:"/mystery-trials",component:()=> <PlaceholderPage titleKey="trials"/>}),
