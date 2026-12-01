@@ -19,7 +19,6 @@ const routeTree = rootRoute.addChildren([
  createRoute({getParentRoute:()=>rootRoute,path:"/",component:DashboardPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/accounts",component:AccountsPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/heroes",component:HeroesManagerPage}),
- createRoute({getParentRoute:()=>rootRoute,path:"/hero-gear",component:()=> <PlaceholderPage titleKey="heroGear"/>}),
  createRoute({getParentRoute:()=>rootRoute,path:"/governor-gear",component:()=> <PlaceholderPage titleKey="governorGear"/>}),
  createRoute({getParentRoute:()=>rootRoute,path:"/charms",component:()=> <PlaceholderPage titleKey="charms"/>}),
  createRoute({getParentRoute:()=>rootRoute,path:"/pets",component:PetsManagerPage}),
