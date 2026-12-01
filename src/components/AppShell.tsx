@@ -17,7 +17,7 @@ const nav = [
   { to: "/charms", key: "charms", icon: Gem },
   { to: "/pets", key: "pets", icon: PawPrint },
   { to: "/timeline", key: "timeline", icon: CalendarDays },
-  { to: "/troops", key: "troopCalculator", icon: Calculator },
+  { to: "/training-calculator", key: "troopCalculator", icon: Calculator },
   { to: "/buildings", key: "buildings", icon: Building2 },
   { to: "/research", key: "research", icon: FlaskConical },
   { to: "/resources", key: "resources", icon: Package },
