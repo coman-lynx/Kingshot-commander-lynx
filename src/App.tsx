@@ -11,28 +11,29 @@ import AuthPage from "./pages/AuthPage";
 import OnboardingPage from "./pages/OnboardingPage";
 import DashboardPage from "./pages/DashboardPage";
 import AccountsPage from "./pages/AccountsPage";
-import HeroesPage from "./pages/HeroesPage";
+import { HeroesManagerPage, PetsManagerPage, TroopTrainingCalculatorPage, KingdomTimelinePage } from "./pages/GameModules";
 import { ChangeLogPage, PlaceholderPage, SettingsPage, SnapshotsPage, SyncPage } from "./pages/SystemPages";
 
 const rootRoute = createRootRoute({ component: AppShell });
 const routeTree = rootRoute.addChildren([
  createRoute({getParentRoute:()=>rootRoute,path:"/",component:DashboardPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/accounts",component:AccountsPage}),
- createRoute({getParentRoute:()=>rootRoute,path:"/heroes",component:HeroesPage}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/heroes",component:HeroesManagerPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/hero-gear",component:()=> <PlaceholderPage titleKey="heroGear"/>}),
  createRoute({getParentRoute:()=>rootRoute,path:"/governor-gear",component:()=> <PlaceholderPage titleKey="governorGear"/>}),
  createRoute({getParentRoute:()=>rootRoute,path:"/charms",component:()=> <PlaceholderPage titleKey="charms"/>}),
- createRoute({getParentRoute:()=>rootRoute,path:"/pets",component:()=> <PlaceholderPage titleKey="pets"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/pets",component:PetsManagerPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/buildings",component:()=> <PlaceholderPage titleKey="buildings"/>}),
  createRoute({getParentRoute:()=>rootRoute,path:"/research",component:()=> <PlaceholderPage titleKey="research"/>}),
- createRoute({getParentRoute:()=>rootRoute,path:"/troops",component:()=> <PlaceholderPage titleKey="troops"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/troops",component:TroopTrainingCalculatorPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/resources",component:()=> <PlaceholderPage titleKey="resources"/>}),
- createRoute({getParentRoute:()=>rootRoute,path:"/formations",component:()=> <PlaceholderPage titleKey="formations"/>}),
+
  createRoute({getParentRoute:()=>rootRoute,path:"/mystery-trials",component:()=> <PlaceholderPage titleKey="trials"/>}),
  createRoute({getParentRoute:()=>rootRoute,path:"/upgrade-planner",component:()=> <PlaceholderPage titleKey="planner"/>}),
  createRoute({getParentRoute:()=>rootRoute,path:"/snapshots",component:SnapshotsPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/change-log",component:ChangeLogPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/sync",component:SyncPage}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/timeline",component:KingdomTimelinePage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/settings",component:SettingsRoute}),
 ]);
 const router=createRouter({routeTree});
