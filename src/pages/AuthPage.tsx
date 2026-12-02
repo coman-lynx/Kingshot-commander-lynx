@@ -29,14 +29,14 @@ export default function AuthPage() {
       }
       const result = mode === "signin"
         ? await supabase.auth.signInWithPassword({ email: email.trim(), password })
-        : await supabase.auth.signUp({ email: email.trim(), password });
+        : await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL } });
       if (result.error) throw result.error;
       if (mode === "signup" && !result.data.session) toast.success(t("emailConfirm"));
     } catch (error) { toast.error(error instanceof Error ? error.message : t("error")); }
     finally { setBusy(false); }
   };
   const google = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin } });
+    const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + import.meta.env.BASE_URL } });
     if (error) toast.error(error.message);
   };
   return <div className="grid min-h-[78vh] place-items-center">
