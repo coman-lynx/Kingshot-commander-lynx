@@ -17,6 +17,7 @@ import { ResearchPlannerPage } from "./pages/ResearchPlannerPage";
 import { PetAdvancementPlannerPage } from "./pages/PetAdvancementPlannerPage";
 import { HeroShardPlannerPage } from "./pages/HeroShardPlannerPage";
 import { FormationBuilderPage, MysticTrialsPlannerPage } from "./pages/CombatToolsPage";
+import { UpgradeEventPlannerPage } from "./pages/UpgradeEventPlannerPage";
 
 const rootRoute = createRootRoute({ component: AppShell });
 const routeTree = rootRoute.addChildren([
@@ -37,7 +38,7 @@ const routeTree = rootRoute.addChildren([
 
  createRoute({getParentRoute:()=>rootRoute,path:"/formations",component:FormationBuilderPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/mystery-trials",component:MysticTrialsPlannerPage}),
- createRoute({getParentRoute:()=>rootRoute,path:"/upgrade-planner",component:()=> <SimpleTrackerPage category="upgrades" titleKey="planner"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/upgrade-planner",component:UpgradeEventPlannerPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/snapshots",component:SnapshotsPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/change-log",component:ChangeLogPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/sync",component:SyncPage}),
