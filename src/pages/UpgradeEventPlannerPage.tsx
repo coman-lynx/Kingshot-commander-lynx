@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Badge, Button, Card, EmptyState, Field, Input } from "../components/ui";
 import { useAppContext } from "../lib/app-context";
+import { supabase } from "../lib/supabase";
 
 type UpgradeKey =
  | "construction_speedups" | "research_speedups" | "training_speedups"
@@ -53,10 +55,23 @@ export function UpgradeEventPlannerPage(){
  const {activeAccount,language,t}=useAppContext();
  const ar=language==="ar";
  const [values,setValues]=useState<Record<UpgradeKey,string>>(EMPTY);
+ const scoringQuery=useQuery({queryKey:["game-reference","events-scoring"],queryFn:async()=>{const {data,error}=await supabase.from("game_reference_datasets").select("data").eq("dataset_key","events_scoring").maybeSingle();if(error)throw error;return (data?.data??{}) as any;},staleTime:300000});
  const totals=useMemo(()=>EVENTS.map(event=>{
-  const contributions=FIELDS.map(field=>({key:field.key,label:ar?field.ar:field.en,amount:Number(values[field.key]||0),points:Number(values[field.key]||0)*Number(event.rates[field.key]??0)})).filter(x=>x.amount>0&&x.points>0);
+  const eventKey=event.key.startsWith("hog")?"hall_of_governors":event.key==="sg"?"strongest_governor":event.key==="kvk"?"kingdom_of_power":"alliance_brawl";
+  const sourceRates=scoringQuery.data?.events?.[eventKey];
+  const dbRates:Rates=sourceRates?{
+   construction_speedups:sourceRates.speedup_per_minute,research_speedups:sourceRates.speedup_per_minute,training_speedups:sourceRates.speedup_per_minute,
+   truegold:sourceRates.truegold,truegold_dust:sourceRates.truegold_dust,tempered_truegold:sourceRates.tempered_truegold,
+   forgehammers:sourceRates.forgehammer,widgets:sourceRates.widget,mithril:sourceRates.mithril,gear_xp:sourceRates.gear_xp_per_xp,
+   rare_shards:sourceRates.rare_shard,epic_shards:sourceRates.epic_shard,mythic_shards:sourceRates.mythic_shard,roulette:sourceRates.roulette,
+   pet_score:sourceRates.pet_score,advanced_marks:sourceRates.advanced_taming_mark,common_marks:sourceRates.common_taming_mark,
+   charm_score:sourceRates.charm_score,governor_gear_score:sourceRates.governor_gear_score,infusion_score:sourceRates.infusion_score,
+   construction_power:event.key==="hog45"?45:event.key==="hog30"?30:0,research_power:event.key==="hog45"?45:event.key==="hog30"?30:0,troop_power:event.key.startsWith("hog")?20:0
+  }:event.rates;
+  const rates={...event.rates,...dbRates};
+  const contributions=FIELDS.map(field=>({key:field.key,label:ar?field.ar:field.en,amount:Number(values[field.key]||0),points:Number(values[field.key]||0)*Number(rates[field.key]??0)})).filter(x=>x.amount>0&&x.points>0);
   return {...event,points:contributions.reduce((sum,x)=>sum+x.points,0),contributions};
- }),[values,ar]);
+ }),[values,ar,scoringQuery.data]);
  const anyValue=FIELDS.some(f=>Number(values[f.key]||0)>0);
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
  return <div className="space-y-4">
@@ -64,6 +79,6 @@ export function UpgradeEventPlannerPage(){
   <Card className="space-y-3"><div className="flex items-center justify-between gap-2"><h3 className="font-semibold">{ar?"الكميات المخطط استخدامها":"Planned upgrade quantities"}</h3><Button size="sm" variant="secondary" onClick={()=>setValues(EMPTY)}>{ar?"مسح الكل":"Clear all"}</Button></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{FIELDS.map(field=><Field key={field.key} label={ar?field.ar:field.en}><div className="relative"><Input type="number" min="0" value={values[field.key]} onChange={e=>setValues(p=>({...p,[field.key]:e.target.value}))} placeholder="0"/>{field.unit&&<span className="pointer-events-none absolute end-3 top-3 text-xs text-muted">{field.unit}</span>}</div></Field>)}</div><p className="text-xs text-muted">{ar?"أدخل الزيادة الفعلية أو عدد العناصر المستخدمة، وليس رصيدك الإجمالي. خانات الكميات الفارغة تُحسب صفرًا.":"Enter the amount you will actually use, not your total inventory. Blank quantities count as zero."}</p></Card>
   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{totals.map(event=><Card key={event.key} className="space-y-3"><div className="flex items-start justify-between gap-2"><h3 className="font-semibold">{ar?event.ar:event.en}</h3><Badge>{event.contributions.length} {ar?"مصدر نقاط":"scoring inputs"}</Badge></div><p className="text-2xl font-bold tabular-nums">{fmt(event.points)} <span className="text-xs font-normal text-muted">{ar?"نقطة":"points"}</span></p>{event.contributions.length?<div className="space-y-2">{event.contributions.map(item=><div key={item.key} className="flex items-start justify-between gap-3 text-xs"><span className="text-muted">{item.label} × {fmt(item.amount)}</span><b className="shrink-0 tabular-nums">{fmt(item.points)}</b></div>)}</div>:<p className="text-xs text-muted">{ar?"أدخل كميات في الأعلى لعرض التفاصيل.":"Enter quantities above to see the breakdown."}</p>}<p className="border-t border-line pt-2 text-[11px] text-muted">{ar?event.noteAr:event.noteEn}</p></Card>)}</div>
   {!anyValue&&<p className="text-center text-xs text-muted">{ar?"ابدأ بإدخال كميات الترقيات التي تفكر في استخدامها.":"Start by entering the upgrade amounts you are considering."}</p>}
-  <p className="text-xs text-muted">{ar?"تنبيه: الحاسبة تعرض النقاط النظرية عند استخدام العنصر في يومه الصحيح. بعض المهام تُفتح فقط بعد عمر مملكة معين؛ مثل غبار الذهب الحقيقي والذهب المعالج وInfusion. تحقق من شاشة الحدث داخل اللعبة قبل الصرف.":"Note: these are theoretical points when an item is used on its eligible event day. Some tasks unlock only after a kingdom-age threshold, including Truegold Dust, Tempered Truegold and Infusion. Confirm the live in-game event screen before spending."}</p>
+  <p className="text-xs text-muted">{ar?"تنبيه: الحاسبة تعرض النقاط النظرية عند استخدام العنصر في يومه الصحيح. بعض المهام تُفتح فقط بعد عمر مملكة معين؛ مثل غبار الذهب الحقيقي والذهب المعالج وInfusion. تحقق من شاشة الحدث داخل اللعبة قبل الصرف.":"Note: these are theoretical points when an item is used on its eligible event day. Some tasks unlock only after a kingdom-age threshold, including Truegold Dust, Tempered Truegold and Infusion. Confirm the live in-game event screen before spending."}</p>{scoringQuery.isError&&<p className="text-xs text-amber-300">{ar?"تعذر تحميل مرجع النقاط من قاعدة البيانات؛ يتم استخدام القيم الاحتياطية المضمنة.":"Could not load scoring reference from the database; embedded fallback rates are being used."}</p>}
  </div>;
 }
