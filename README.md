@@ -7,7 +7,7 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 - Multi-account profiles with account switching and owner-scoped records.
 - Generic game roster data for heroes and pets; players enter their own progress.
 - Hero Gear planner, six-piece Governor Gear planner, eighteen-slot Governor Charm planner, troop training/promotion calculator, building upgrade planner, and a unified data-driven research planner (Academy / War Academy / Advanced Truegold / Alliance).
-- Generation 1 Pet Advancement planner with breakthrough material, inventory shortage and event-point calculations; later-generation costs remain pending verification.
+- Generation 1–7 Pet Advancement planner with breakthrough material, inventory shortage and event-point calculations; all 14 pets have breakthrough milestone costs; per-level Pet Food XP remains pending.
 - Kingdom timeline calculated from the opening date entered by the player for the selected account.
 - Arabic and English interface with responsive mobile layout.
 - Event-point estimates for supported upgrade paths.
@@ -26,7 +26,7 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 - Academy reference data currently includes a clearly marked partial seed of two technologies (Bandaging I and Camp Expansion I, six level rows). It is not the complete 191-tech / 714-level tree.
 - War Academy (30 techs), Advanced Truegold (92 techs) and Alliance (60 techs) are catalogued but their complete per-level data has not yet been imported. The UI shows unavailable data rather than inventing costs or times.
 
-- Pet advancement data currently covers only Generation 1 Gray Wolf, Lynx and Bison breakthrough milestones. Pet Food totals are cumulative at each milestone; the calculator subtracts cumulative values and does not estimate per-level food outside those milestones.
+- Pet advancement data covers 14 pets across Generations 1–7 (117 cumulative breakthrough milestone rows). Pet Food totals are cumulative at each milestone; the calculator subtracts cumulative values and does not estimate per-level food XP outside those milestones. Random refinement is excluded.
 
 ## Game-data references and limitations
 
