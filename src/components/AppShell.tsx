@@ -3,7 +3,7 @@ import { useAppContext } from "../lib/app-context";
 import { supabase } from "../lib/supabase";
 import { Badge, Button } from "./ui";
 import {
-  LayoutDashboard, Users, Swords, Shield, Gem, PawPrint, Building2, FlaskConical,
+  LayoutDashboard, Users, Swords, Shield, Gem, Coins, PawPrint, Building2, FlaskConical,
   Package, Trophy, Calculator, Camera, History, RefreshCw,
   Settings, LogOut, Languages, ChevronDown, Menu, X, CalendarDays
 } from "lucide-react";
@@ -22,7 +22,7 @@ const nav = [
   { to: "/timeline", key: "timeline", icon: CalendarDays },
   { to: "/training-calculator", key: "troopCalculator", icon: Calculator },
   { to: "/buildings", key: "buildings", icon: Building2 },
-  { to: "/truegold", key: "truegold", icon: Gem },
+  { to: "/truegold", key: "truegold", icon: Coins },
   { to: "/research", key: "research", icon: FlaskConical },
   { to: "/resources", key: "resources", icon: Package },
   { to: "/formations", key: "formations", icon: Shield },
