@@ -1,4 +1,4 @@
-import {useMemo,useState} from "react";
+import {useEffect,useState} from "react";
 import {useQuery,useMutation,useQueryClient} from "@tanstack/react-query";
 import {BookOpen,FlaskConical,Save,Clock3,Coins,Info} from "lucide-react";
 import {toast} from "sonner";
@@ -39,6 +39,7 @@ export function ResearchPlannerPage(){
  const progress= saved.data??[];
  const mutation=useMutation({mutationFn:async()=>{if(!activeAccount||!selected)throw Error(ar?"لا توجد تقنية محددة":"No technology selected");const recordName=mode+":"+selected.id;const old=progress.find(x=>x.record_name===recordName);const payload={record_name:recordName,data:{dataset_key:mode,technology_id:selected.id,technology_name:selected.name,tree:selected.tree,current_level:from,target_level:to,research_speed_percent:Math.max(0,Number(speed)||0),inventory,source_url:dataset?.source_url??null,updated_at:new Date().toISOString()}};const result=old?await supabase.from("account_records").update(payload).eq("id",old.id).eq("account_id",activeAccount.id):await supabase.from("account_records").insert({account_id:activeAccount.id,category:"research",...payload});if(result.error)throw result.error;},onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"research"]});toast.success(ar?"تم حفظ خطة البحث":"Research plan saved");},onError:e=>toast.error(e.message)});
  const savedCurrent=progress.find(x=>x.record_name===mode+":"+selected?.id);
+ useEffect(()=>{if(!selected)return;const row=progress.find(x=>x.record_name===mode+":"+selected.id);const d=(row?.data??{}) as any;if(row){setCurrent(String(Math.max(0,Math.min(selected.max_level,Number(d.current_level)||0))));setTarget(String(Math.max(0,Math.min(selected.max_level,Number(d.target_level)||0))));setSpeed(String(Math.max(0,Number(d.research_speed_percent)||0)));setInventory({...zero,...(d.inventory??{})});}else{setCurrent("0");setTarget(String(Math.min(1,selected.max_level)));setSpeed("0");setInventory(zero);}},[mode,selected?.id,progress]);
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
  return <div className="space-y-4">
   <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-xl font-bold">{ar?"مخطط الأبحاث":"Research Planner"}</h2><p className="text-sm text-muted">{ar?"حاسبة موحدة للأكاديمية وأكاديمية الحرب وأبحاث الذهب المتقدم والتحالف.":"One planner for Academy, War Academy, Advanced Truegold and Alliance research."}</p></div><Badge>{ar?"بيانات مرجعية":"Reference data"}</Badge></div>
