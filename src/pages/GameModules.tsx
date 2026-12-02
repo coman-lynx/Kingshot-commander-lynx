@@ -342,7 +342,7 @@ const BUILDING_COSTS:any={
  [11,1300000,1300000,200000,65000,27000],[12,1600000,1600000,330000,84000,32400],[13,2300000,2300000,470000,110000,39600],[14,3100000,3100000,630000,150000,50400],[15,4600000,4600000,930000,230000,64800],[16,5900000,5900000,1100000,290000,109680],[17,9300000,9300000,1800000,480000,131040],[18,12000000,12000000,2500000,620000,157380],[19,15000000,15000000,3100000,780000,236400],[20,21000000,21000000,4300000,1000000,294600],
  [21,27000000,27000000,5400000,1300000,380340],[22,36000000,36000000,7200000,1800000,572940],[23,44000000,44000000,8900000,2200000,806400],[24,60000000,60000000,12000000,3000000,1127580],[25,81000000,81000000,16000000,4000000,1584120],[26,100000000,100000000,21000000,5200000,1818360],[27,140000000,140000000,24000000,7400000,2185980],[28,190000000,190000000,39000000,9900000,2507520],[29,240000000,240000000,49000000,12000000,2894520]
  ],
- "War Academy":[
+ "Academy":[
  [1,0,105,0,0,2],[2,0,160,0,0,9],[3,0,725,0,0,45],[4,0,1600,320,0,135],[5,0,6800,1300,0,270],[6,0,17000,3400,860,540],[7,0,62000,12000,3100,1080],[8,0,110000,22000,5600,1620],[9,0,230000,47000,11000,2430],[10,0,410000,82000,20000,3240],
  [11,520000,520000,100000,26000,4050],[12,670000,670000,130000,33000,4860],[13,950000,950000,190000,47000,5940],[14,1200000,1200000,250000,63000,7560],[15,1800000,1800000,370000,93000,9720],[16,2300000,2300000,470000,110000,16440],[17,3700000,3700000,740000,180000,19740],[18,5000000,5000000,1000000,250000,23700],[19,6200000,6200000,1200000,310000,35520],[20,8600000,8600000,1700000,430000,44430],
  [21,10000000,10000000,2100000,540000,57750],[22,14000000,14000000,2800000,720000,86640],[23,17000000,17000000,3500000,890000,121320],[24,24000000,24000000,4800000,1200000,169860],[25,32000000,32000000,6500000,1600000,237780],[26,42000000,42000000,8400000,2100000,273420],[27,59000000,59000000,11000000,2900000,328140],[28,79000000,79000000,15000000,3900000,377340],[29,98000000,98000000,19000000,4900000,433980]
@@ -365,11 +365,23 @@ const BUILDING_COSTS:any={
 };
 const BUILDING_TRUEGOLD:any={
  "Town Center":{gold:[660,790,1190,1400,1675,900,1080,1080],tempered:[0,0,0,0,0,60,90,120]},
- "War Academy":{gold:[0,71,107,126,150,45,54,54],tempered:[0,0,0,0,0,9,13,18]},
  "Barracks":{gold:[295,355,535,630,750,405,486,486],tempered:[0,0,0,0,0,25,37,54]},
  "Infirmary":{gold:[130,155,235,280,335,180,216,216],tempered:[0,0,0,0,0,13,19,24]}
 };
-const BUILDING_EVENT_POINTS={hog:{gold:100000,tempered:1500000,speed:1500},sg:{gold:2000,tempered:30000,speed:30},kvk:{gold:2000,tempered:30000,speed:30}};
+const BUILDING_POWER:any={
+ "Town Center":[2000,3800,6500,10100,15500,23600,35300,47000,58700,75700,92700,109700,138400,167100,195800,236200,276600,317000,374400,431800,489200,575300,661400,747500,833600,960100,1086600,1213100,1339600,1523500],
+ "Barracks":[400,760,1300,2020,3100,4720,7060,9400,11740,15140,18540,21940,27680,33420,39160,47240,55320,63400,74880,86360,97840,115060,132280,149500,166720,192020,217320,242620,267920,304700],
+ "Infirmary":[300,570,975,1515,2325,3540,5295,7050,8805,11355,13905,16455,20760,25065,29370,35430,41490,47550,56160,64770,73380,86295,99210,112125,125040,144015,162990,181965,200940,228525],
+ "Storehouse":[440,836,1430,2222,3410,5192,7766,10340,12914,16654,20394,24134,30448,36762,43076,51964,60852,69740,82368,94996,107624,126566,145508,164450,183392,211222,239052,266882,294712,335170]
+};
+const BUILDING_EVENT_POINTS={
+ hog30:{gold:100000,tempered:1500000,speed:1500,power:30},
+ hog45:{gold:100000,tempered:1500000,speed:1500,power:45},
+ sg:{gold:2000,tempered:30000,speed:30,power:0},
+ kvk:{gold:2000,tempered:30000,speed:30,power:0},
+ powerup:{gold:0,tempered:0,speed:0,power:1},
+ plancity:{gold:0,tempered:0,speed:0,power:1}
+};
 const fmtBuildTime=(seconds:number)=>{const n=Math.max(0,Math.floor(seconds));const d=Math.floor(n/86400),h=Math.floor(n%86400/3600),m=Math.floor(n%3600/60);return [d?d+"d":"",h?h+"h":"",m?m+"m":""].filter(Boolean).join(" ")||"0m";};
 export function BuildingsUpgradeCalculatorPage(){
  const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
@@ -381,7 +393,7 @@ export function BuildingsUpgradeCalculatorPage(){
  const bread=sum(1)*costFactor,wood=sum(2)*costFactor,stone=sum(3)*costFactor,iron=sum(4)*costFactor,baseTime=sum(5),adjustedBaseTime=baseTime/timeFactor,effectiveSpeedupMinutes=Math.min(Math.max(0,Number(speedupMinutes)||0),adjustedBaseTime/60),time=Math.max(0,adjustedBaseTime-effectiveSpeedupMinutes*60);
  const tgData=BUILDING_TRUEGOLD[building];const tgFrom=Math.max(0,Math.min(8,Number(fromTG)||0)),tgTo=Math.max(tgFrom,Math.min(8,Number(toTG)||0));
  const tgGold=tgData?tgData.gold.slice(tgFrom,tgTo).reduce((a:number,b:number)=>a+b,0):0;const tgTempered=tgData?tgData.tempered.slice(tgFrom,tgTo).reduce((a:number,b:number)=>a+b,0):0;
- const eventRate=BUILDING_EVENT_POINTS[event];const eventPoints=tgGold*eventRate.gold+tgTempered*eventRate.tempered+effectiveSpeedupMinutes*eventRate.speed;
+ const powerLevels=BUILDING_POWER[building] as number[]|undefined;const powerGain=powerLevels?((b>0?powerLevels[b-1]:0)-(a>0?powerLevels[a-1]:0)):null;const eventRate=BUILDING_EVENT_POINTS[event];const eventPoints=tgGold*eventRate.gold+tgTempered*eventRate.tempered+effectiveSpeedupMinutes*eventRate.speed+(powerGain===null?0:powerGain*eventRate.power);
  const nf=(v:number)=>Math.round(v).toLocaleString();
  const save=useMutation({mutationFn:async()=>{if(!activeAccount)throw Error("No active account");const payload={record_name:"Building Upgrade Plan",data:{building,current_level:a,target_level:b,current_truegold_tier:tgFrom,target_truegold_tier:tgTo,construction_speed:Number(speed)||0,cost_reduction:Number(reduction)||0,event,speedup_minutes:Number(speedupMinutes)||0}};const old=await supabase.from("account_records").select("id").eq("account_id",activeAccount.id).eq("category","buildings").eq("record_name",payload.record_name).maybeSingle();const res=old.data?await supabase.from("account_records").update({data:payload.data}).eq("id",old.data.id).eq("account_id",activeAccount.id):await supabase.from("account_records").insert({account_id:activeAccount.id,category:"buildings",...payload});if(res.error)throw res.error;},onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"buildings"]});toast.success(ar?"تم حفظ خطة المبنى":"Building plan saved");},onError:e=>toast.error(e.message)});
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
@@ -393,14 +405,14 @@ export function BuildingsUpgradeCalculatorPage(){
    <Field label={ar?"المستوى المستهدف":"Target level"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={to} onChange={e=>setTo(e.target.value)}>{Array.from({length:31},(_,i)=><option key={i} value={i} disabled={i<a}>{i===0?(ar?"غير مبني":"Not built"):i}</option>)}</select></Field>
    <Field label={ar?"سرعة البناء (%)":"Construction speed bonus (%)"}><Input type="number" min="0" value={speed} onChange={e=>setSpeed(e.target.value)}/></Field>
    <Field label={ar?"تقليل تكلفة الموارد (%)":"Construction cost reduction (%)"}><Input type="number" min="0" max="100" value={reduction} onChange={e=>setReduction(e.target.value)}/></Field>
-   <Field label={ar?"الحدث":"Event"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}><option value="hog">Hall of Governors</option><option value="sg">Strongest Governor</option><option value="kvk">Kingdom of Power</option></select></Field>
+   <Field label={ar?"الحدث":"Event"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}><option value="hog30">Hall of Governors · 30 points per power</option><option value="hog45">Early Hall of Governors · 45 points per power</option><option value="sg">Strongest Governor</option><option value="kvk">Kingdom of Power</option><option value="powerup">Power Up · 1 point per power</option><option value="plancity">Plan Your City · 1 point per power</option></select></Field>
    <Field label={ar?"دقائق تسريعات البناء المستخدمة":"Construction speedup minutes used"}><Input type="number" min="0" value={speedupMinutes} onChange={e=>setSpeedupMinutes(e.target.value)}/></Field>
    {tgData&&<><Field label={ar?"مستوى الذهب الحقيقي الحالي":"Current Truegold tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={fromTG} onChange={e=>{setFromTG(e.target.value);if(Number(e.target.value)>Number(toTG))setToTG(e.target.value)}}>{Array.from({length:9},(_,i)=><option key={i} value={i}>{i===0?(ar?"بدون Truegold":"No Truegold"):"TG"+i}</option>)}</select></Field><Field label={ar?"مستوى الذهب الحقيقي المستهدف":"Target Truegold tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={toTG} onChange={e=>setToTG(e.target.value)}>{Array.from({length:9},(_,i)=><option key={i} value={i} disabled={i<tgFrom}>{i===0?(ar?"بدون Truegold":"No Truegold"):"TG"+i}</option>)}</select></Field></>}
   </Card>
   <Card className="space-y-3">
    <h3 className="font-semibold">{ar?"نتيجة الترقية":"Upgrade result"}</h3>
    <div className="grid grid-cols-2 gap-2">{[[ar?"الطعام":"Food",bread],[ar?"الخشب":"Wood",wood],[ar?"الحجر":"Stone",stone],[ar?"الحديد":"Iron",iron],[ar?"وقت البناء بعد السرعة":"Adjusted build time",fmtBuildTime(time)],[ar?"Truegold":"Truegold",tgGold],[ar?"Tempered Truegold":"Tempered Truegold",tgTempered],[ar?"نقاط الحدث":"Event points",eventPoints]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{typeof value==="number"?nf(value):value}</b></div>)}</div>
-   <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"القوة المكتسبة":"Power gained"}</p><b>{ar?"غير متاحة في مصدر تكاليف المباني الحالي":"Not available in the current building-cost dataset"}</b></div>
+   <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"القوة المكتسبة":"Power gained"}</p><b>{powerGain===null?(ar?"غير متاحة لهذا المبنى في جدول القوة الحالي":"Not available for this building in the current power table"):nf(powerGain)}</b></div>
    <p className="text-xs text-muted">{ar?"تخفيض الموارد يطبق على الطعام والخشب والحجر والحديد فقط. سرعة البناء تقلل الوقت. لا أقدّر قوة المبنى من دون جدول موثوق للقوة. بيانات البناء: KingshotPro (CC BY 4.0). بيانات Truegold: KingshotPro.":"Cost reduction applies only to Food, Wood, Stone and Iron. Construction speed affects time only. Building power is not estimated without a reliable power table. Building data: KingshotPro (CC BY 4.0); Truegold data: KingshotPro."}</p>
    <div className="flex justify-end"><Button variant="primary" disabled={save.isPending} onClick={()=>save.mutate()}>{ar?"حفظ الخطة للحساب النشط":"Save plan to active account"}</Button></div>
   </Card>
