@@ -86,7 +86,7 @@ export function FormationBuilderPage() {
   const [notes, setNotes] = useState("");
   const total = numberValue(infantry) + numberValue(cavalry) + numberValue(archers);
   const valid = [infantry, cavalry, archers].every(v => v.trim() !== "" && Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= 100) && total === 100;
-  const save = useSaveRecord(activeAccount?.id ?? "", "formations", name.trim(), {
+  const save = useSaveRecord(activeAccount?.id ?? "", "formations", "Bear Hunt: " + name.trim() + " · " + attemptStamp, {
     purpose, ratios: { infantry: numberValue(infantry), cavalry: numberValue(cavalry), archers: numberValue(archers) },
     march_size: marchSize.trim() ? numberValue(marchSize) : null, notes: notes.trim(), updated_at: new Date().toISOString(),
   }, () => { setName(""); setNotes(""); });
@@ -136,7 +136,9 @@ export function BearHuntPlannerPage() {
   const [archers, setArchers] = useState("");
   const [rallySize, setRallySize] = useState("");
   const [observedScore, setObservedScore] = useState("");
+  const [heroLineup, setHeroLineup] = useState("");
   const [notes, setNotes] = useState("");
+  const [attemptStamp, setAttemptStamp] = useState(() => new Date().toISOString());
   const total = numberValue(infantry) + numberValue(cavalry) + numberValue(archers);
   const countValid = [infantry,cavalry,archers].every(v=>v.trim()!=="" && Number(v)>=0) && total>0;
   const derived = countValid && marchSize.trim() && Number(marchSize)>0
@@ -146,8 +148,8 @@ export function BearHuntPlannerPage() {
   const save = useSaveRecord(activeAccount?.id ?? "", "formations", name.trim(), {
     tool: "bear_hunt", troop_weights: { infantry:numberValue(infantry), cavalry:numberValue(cavalry), archers:numberValue(archers) },
     march_size: marchSize.trim()?numberValue(marchSize):null, rally_size:rallySize.trim()?numberValue(rallySize):null,
-    observed_score:observedScore.trim()?numberValue(observedScore):null, notes:notes.trim(), updated_at:new Date().toISOString(),
-  });
+    observed_score:observedScore.trim()?numberValue(observedScore):null, hero_lineup:heroLineup.trim(), notes:notes.trim(), updated_at:new Date().toISOString(),
+  }, () => setAttemptStamp(new Date().toISOString()));
   if (!activeAccount) return <EmptyState title={t("selectAccountFirst")} />;
   return <div className="space-y-4">
     <div><h2 className="text-xl font-bold">{ar ? "مخطط صيد الدب" : "Bear Hunt Planner"}</h2><p className="mt-1 text-sm text-muted">{ar ? "خطط لتوزيع المسيرة والتجمع وسجل نتائجك الفعلية لمقارنة المحاولات. لا نحسب نقاطًا افتراضية." : "Plan march composition and rally size, then record observed results to compare attempts. No fictional score formula is used."}</p></div>
