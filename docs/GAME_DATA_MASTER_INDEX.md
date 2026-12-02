@@ -86,7 +86,7 @@ Unknown data must be labelled unavailable or provisional, never guessed. Do not 
 
 ## App gaps observed at review
 
-- `/research` is currently a SimpleTrackerPage, not a complete Academy / War Academy calculator.
+- `/research` now uses a unified data-driven research planner for Academy, War Academy, Advanced Truegold and Alliance. It calculates per-level costs, time, power, speed-adjusted time, inventory shortages and saves per-account plans. Academy data currently contains only two seed technologies / six levels; the remaining complete datasets still need import.
 - `/resources` is a SimpleTrackerPage.
 - `/mystery-trials` is a SimpleTrackerPage, not a team optimizer.
 - `/upgrade-planner` is a SimpleTrackerPage.
