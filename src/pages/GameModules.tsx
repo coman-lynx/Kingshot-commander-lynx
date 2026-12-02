@@ -80,6 +80,8 @@ const HERO_GEAR_XP_COSTS=[
 export function HeroGearPlannerPage(){
  const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
  const q=useRecords(activeAccount?.id,"heroes");const records=q.data??[];
+ const gearReference=useQuery({queryKey:["game-reference","hero-gear-calculator"],queryFn:async()=>{const {data,error}=await supabase.from("game_reference_datasets").select("dataset_key,data").in("dataset_key",["hero_gear_xp","hero_gear_mastery"]);if(error)throw error;return Object.fromEntries((data??[]).map((row:any)=>[row.dataset_key,row.data]));}});
+ const gearXPReference=gearReference.data?.hero_gear_xp;const masteryReference=gearReference.data?.hero_gear_mastery;
  const [heroName,H]=useState("");const [slot,S]=useState("Helmet");
  const [enhancement,E]=useState("0");const [mastery,M]=useState("0");
  const [targetEnhancement,TE]=useState("0");const [targetMastery,TM]=useState("0");
@@ -107,15 +109,16 @@ export function HeroGearPlannerPage(){
  },onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"heroes"]});toast.success(ar?"تم حفظ بيانات البطل":"Hero details saved");},onError:e=>toast.error(e.message)});
  const valid=Number(enhancement)>=0&&Number(enhancement)<=200&&Number(mastery)>=0&&Number(mastery)<=20&&Number(targetEnhancement)>=Number(enhancement)&&Number(targetEnhancement)<=200&&Number(targetMastery)>=Number(mastery)&&Number(targetMastery)<=20&&Number(weapon)>=0&&Number(weapon)<=10&&Number(targetWeapon)>=Number(weapon)&&Number(targetWeapon)<=10;
  const currentStat=gearStats(Number(enhancement),Number(mastery));const projected=gearStats(Number(targetEnhancement),Number(targetMastery));
- const widgets=widgetCost(Number(weapon),Number(targetWeapon));const enhancementXPRequired=HERO_GEAR_XP_COSTS.slice(Number(enhancement)+1,Number(targetEnhancement)+1).reduce((sum,x)=>sum+x,0);
+ const widgetRows=masteryReference?.widget_costs as any[]|undefined;const widgets=widgetRows?widgetRows.filter(row=>row.level>Number(weapon)&&row.level<=Number(targetWeapon)).reduce((sum,row)=>sum+Number(row.widgets||0),0):widgetCost(Number(weapon),Number(targetWeapon));
+ const xpRows=(gearXPReference?.enhancement_xp_by_target_level as number[]|undefined)??HERO_GEAR_XP_COSTS;const enhancementXPRequired=xpRows.slice(Number(enhancement)+1,Number(targetEnhancement)+1).reduce((sum,x)=>sum+x,0);
  const masteryLevels=Array.from({length:Math.max(0,Number(targetMastery)-Number(mastery))},(_,i)=>Number(mastery)+i+1);
- const forgehammersRequired=masteryLevels.reduce((sum,level)=>sum+level*10,0);
- const mythicGearForMastery=masteryLevels.reduce((sum,level)=>sum+Math.max(0,level-10),0);
- const ascensionNeeded=Number(enhancement)<101&&Number(targetEnhancement)>=101?2:0;
- const imbuementLevels=[120,140,160,180,200];const mithrilCosts=[10,20,30,40,50];const gearCosts=[3,5,5,10,10];
- const imbuementIndices=imbuementLevels.map((level,i)=>Number(enhancement)<level&&Number(targetEnhancement)>=level?i:-1).filter(i=>i>=0);
- const mithrilRequired=imbuementIndices.reduce((sum,i)=>sum+mithrilCosts[i],0);
- const mythicGearForImbuement=imbuementIndices.reduce((sum,i)=>sum+gearCosts[i],0);
+ const masteryRows=masteryReference?.mastery_levels as any[]|undefined;const forgehammersRequired=masteryLevels.reduce((sum,level)=>sum+Number(masteryRows?.[level-1]?.forgehammers??level*10),0);
+ const mythicGearForMastery=masteryLevels.reduce((sum,level)=>sum+Number(masteryRows?.[level-1]?.mythic_gear??Math.max(0,level-10)),0);
+ const ascensionNeeded=Number(enhancement)<101&&Number(targetEnhancement)>=101?Number(masteryReference?.ascension?.mythic_gear??2):0;
+ const imbuementRows=(masteryReference?.imbuement_steps as any[]|undefined)??[{level:120,mithril:10,mythic_gear:3},{level:140,mithril:20,mythic_gear:5},{level:160,mithril:30,mythic_gear:5},{level:180,mithril:40,mythic_gear:10},{level:200,mithril:50,mythic_gear:10}];
+ const imbuementIndices=imbuementRows.filter(row=>Number(enhancement)<row.level&&Number(targetEnhancement)>=row.level);
+ const mithrilRequired=imbuementIndices.reduce((sum,row)=>sum+Number(row.mithril||0),0);
+ const mythicGearForImbuement=imbuementIndices.reduce((sum,row)=>sum+Number(row.mythic_gear||0),0);
  const HERO_GEAR_EVENT_POINTS={hog:{hammer:150000,widget:300000,mithril:1500000,xp:300},kvk:{hammer:4000,widget:8000,mithril:40000,xp:0},sg:{hammer:4000,widget:8000,mithril:40000,xp:0},brawl:{hammer:1875,widget:3750,mithril:18750,xp:0}};const eventRates=HERO_GEAR_EVENT_POINTS[event];const eventPoints=forgehammersRequired*eventRates.hammer+widgets*eventRates.widget+mithrilRequired*eventRates.mithril+enhancementXPRequired*eventRates.xp;
  
  const affectedStat=(slot==="Helmet"||slot==="Boots")?"lethality":"health";
