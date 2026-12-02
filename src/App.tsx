@@ -11,7 +11,7 @@ import AuthPage from "./pages/AuthPage";
 import OnboardingPage from "./pages/OnboardingPage";
 import DashboardPage from "./pages/DashboardPage";
 import AccountsPage from "./pages/AccountsPage";
-import { HeroesManagerPage, HeroGearPlannerPage, PetsManagerPage, TroopTrainingCalculatorPage, KingdomTimelinePage, SimpleTrackerPage } from "./pages/GameModules";
+import { HeroesManagerPage, HeroGearPlannerPage, PetsManagerPage, TroopTrainingCalculatorPage, GovernorCharmCalculatorPage, KingdomTimelinePage, SimpleTrackerPage } from "./pages/GameModules";
 import { ChangeLogPage, SettingsPage, SnapshotsPage, SyncPage } from "./pages/SystemPages";
 
 const rootRoute = createRootRoute({ component: AppShell });
@@ -21,7 +21,7 @@ const routeTree = rootRoute.addChildren([
  createRoute({getParentRoute:()=>rootRoute,path:"/heroes",component:HeroesManagerPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/hero-gear",component:HeroGearPlannerPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/governor-gear",component:()=> <SimpleTrackerPage category="governor_gear" titleKey="governorGear"/>}),
- createRoute({getParentRoute:()=>rootRoute,path:"/charms",component:()=> <SimpleTrackerPage category="charms" titleKey="charms"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/charms",component:GovernorCharmCalculatorPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/pets",component:PetsManagerPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/buildings",component:()=> <SimpleTrackerPage category="buildings" titleKey="buildings"/>}),
  createRoute({getParentRoute:()=>rootRoute,path:"/research",component:()=> <SimpleTrackerPage category="research" titleKey="research"/>}),
