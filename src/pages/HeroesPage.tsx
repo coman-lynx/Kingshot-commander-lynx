@@ -12,7 +12,8 @@ import type { AccountRecord } from "../lib/types";
 
 type HeroDraft={hero_name:string;troop_type:string;generation:string;rarity:string;stars:string;level:string;skill_1:string;skill_2:string;skill_3:string;skill_4:string;exclusive_weapon_level:string;notes:string};
 const blank:HeroDraft={hero_name:"",troop_type:"",generation:"",rarity:"",stars:"",level:"",skill_1:"",skill_2:"",skill_3:"",skill_4:"",exclusive_weapon_level:"",notes:""};
-function readSkills(value:any){const v=Array.isArray(value)?value:[value?.skill_1,value?.skill_2,value?.skill_3,value?.skill_4];return v;}\nfunction fromRecord(r?:AccountRecord):HeroDraft {
+function readSkills(value:any){const v=Array.isArray(value)?value:[value?.skill_1,value?.skill_2,value?.skill_3,value?.skill_4];return v;}
+function fromRecord(r?:AccountRecord):HeroDraft {
  const d=(r?.data??{}) as Partial<HeroInput>;
  return {hero_name:String(d.hero_name??r?.record_name??""),troop_type:String(d.troop_type??""),generation:d.generation?.toString()??"",rarity:String(d.rarity??""),stars:d.stars?.toString()??"",level:d.level?.toString()??"",skill_1:readSkills(d.skills)[0]?.toString()??"",skill_2:readSkills(d.skills)[1]?.toString()??"",skill_3:readSkills(d.skills)[2]?.toString()??"",skill_4:readSkills(d.skills)[3]?.toString()??"",exclusive_weapon_level:d.exclusive_weapon_level?.toString()??"",notes:String(d.notes??"")};
 }
