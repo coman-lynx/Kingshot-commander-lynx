@@ -371,6 +371,19 @@ const GOVERNOR_GEAR_STEPS=[
 [548000,5480,1110,40000,72000,162],[565000,5650,1140,40000,72000,165],[582000,5820,1170,40000,72000,168],[599000,5990,1210,40000,72000,171]
 ];
 const GOVERNOR_GEAR_NAMES=["Green","Green ★","Blue","Blue ★","Blue ★★","Blue ★★★","Purple","Purple ★","Purple ★★","Purple ★★★","Purple T1","Purple T1 ★","Purple T1 ★★","Purple T1 ★★★","Gold","Gold ★","Gold ★★","Gold ★★★","Gold T1","Gold T1 ★","Gold T1 ★★","Gold T1 ★★★","Gold T2","Gold T2 ★","Gold T2 ★★","Gold T2 ★★★","Gold T3","Gold T3 ★","Gold T3 ★★","Gold T3 ★★★","Red","Red ★","Red ★★","Red ★★★","Red T1","Red T1 ★","Red T1 ★★","Red T1 ★★★","Red T2","Red T2 ★","Red T2 ★★","Red T2 ★★★","Red T3","Red T3 ★","Red T3 ★★","Red T3 ★★★","Red T4","Red T4 ★","Red T4 ★★","Red T4 ★★★","Red T5","Red T5 ★","Red T5 ★★","Red T5 ★★★","Red T6","Red T6 ★","Red T6 ★★","Red T6 ★★★"];
+const GOVERNOR_GEAR_CALCULATOR_STEPS=GOVERNOR_GEAR_STEPS.flatMap((row,index)=>{
+ if(index<25||index===57)return [{cost:row,name:GOVERNOR_GEAR_NAMES[index]}];
+ const previousStat=index===0?0:GOVERNOR_GEAR_STEPS[index-1][5];
+ const parts=Array.from({length:5},(_,part)=>{
+  const ratio=(part+1)/5;
+  const cost=row.slice(0,5).map(value=>value/5);
+  const stat=previousStat+(row[5]-previousStat)*ratio;
+  const nextName=GOVERNOR_GEAR_NAMES[index+1]??GOVERNOR_GEAR_NAMES[index];
+  return {cost:[...cost,stat],name:part===4?nextName:`${GOVERNOR_GEAR_NAMES[index]} · ${part+1}/5`};
+ });
+ return parts;
+});
+
 const GOVERNOR_GEAR_SLOTS=[{key:"cap",name:"Hood",arName:"غطاء الرأس",troop:"Cavalry",image:"https://kingshotoptimizer.com/images/governor-gear-cards/cavalry_gear_1_green_t0_s0.webp"},{key:"watch",name:"Charmstone",arName:"حجر التعويذة",troop:"Cavalry",image:"https://kingshotoptimizer.com/images/governor-gear-cards/cavalry_gear_2_green_t0_s0.webp"},{key:"coat",name:"Cloak",arName:"العباءة",troop:"Infantry",image:"https://kingshotoptimizer.com/images/governor-gear-cards/infantry_gear_1_green_t0_s0.webp"},{key:"pants",name:"Breeches",arName:"السروال",troop:"Infantry",image:"https://kingshotoptimizer.com/images/governor-gear-cards/infantry_gear_2_green_t0_s0.webp"},{key:"belt",name:"Ring",arName:"الخاتم",troop:"Archers",image:"https://kingshotoptimizer.com/images/governor-gear-cards/archery_gear_1_green_t0_s0.webp"},{key:"weapon",name:"Staff",arName:"العصا",troop:"Archers",image:"https://kingshotoptimizer.com/images/governor-gear-cards/archery_gear_2_green_t0_s0.webp"}];
 const GEAR_EVENT_MULTIPLIERS={hog:1800,kvk:36,sg:36,brawl:22};
 export function GovernorGearCalculatorPage(){
@@ -379,13 +392,13 @@ export function GovernorGearCalculatorPage(){
  const [event,setEvent]=useState<"hog"|"kvk"|"sg"|"brawl">("hog");
  const [owned,setOwned]=useState({satin:"0",threads:"0",vision:"0"});
  const nf=(v:number)=>Math.round(v).toLocaleString();
- const updatePlan=(key:string,field:"current"|"target",value:string)=>setPlans((p:any)=>({...p,[key]:{...p[key],[field]:Math.max(0,Math.min(58,Number(value)||0))}}));
- const rows=GOVERNOR_GEAR_SLOTS.map(slot=>{const current=plans[slot.key].current,target=Math.max(current,plans[slot.key].target);const steps=GOVERNOR_GEAR_STEPS.slice(current,target);const total=steps.reduce((a,x)=>({satin:a.satin+x[0],threads:a.threads+x[1],vision:a.vision+x[2],score:a.score+x[3],power:a.power+x[4]}),{satin:0,threads:0,vision:0,score:0,power:0});const stat=(target?GOVERNOR_GEAR_STEPS[target-1][5]:0)-(current?GOVERNOR_GEAR_STEPS[current-1][5]:0);return {...slot,current,target,total,stat};});
+ const updatePlan=(key:string,field:"current"|"target",value:string)=>setPlans((p:any)=>({...p,[key]:{...p[key],[field]:Math.max(0,Math.min(186,Number(value)||0))}}));
+ const rows=GOVERNOR_GEAR_SLOTS.map(slot=>{const current=plans[slot.key].current,target=Math.max(current,plans[slot.key].target);const steps=GOVERNOR_GEAR_CALCULATOR_STEPS.slice(current,target);const total=steps.reduce((a,x)=>({satin:a.satin+x[0],threads:a.threads+x[1],vision:a.vision+x[2],score:a.score+x[3],power:a.power+x[4]}),{satin:0,threads:0,vision:0,score:0,power:0});const stat=(target?GOVERNOR_GEAR_CALCULATOR_STEPS[target-1].cost[5]:0)-(current?GOVERNOR_GEAR_CALCULATOR_STEPS[current-1].cost[5]:0);return {...slot,current,target,total,stat};});
  const totals=rows.reduce((a,x)=>({satin:a.satin+x.total.satin,threads:a.threads+x.total.threads,vision:a.vision+x.total.vision,score:a.score+x.total.score,power:a.power+x.total.power,stats:a.stats+x.stat}),{satin:0,threads:0,vision:0,score:0,power:0,stats:0});
  const multiplier=GEAR_EVENT_MULTIPLIERS[event];const eventPoints=totals.score*multiplier;
  const save=useMutation({mutationFn:async()=>{if(!activeAccount)throw Error("No active account");const payload={record_name:"Governor Gear Plan",data:{pieces:plans,event,inventory:{satin:Number(owned.satin)||0,threads:Number(owned.threads)||0,vision:Number(owned.vision)||0},updated_at:new Date().toISOString()}};const old=await supabase.from("account_records").select("id").eq("account_id",activeAccount.id).eq("category","governor_gear").eq("record_name",payload.record_name).maybeSingle();const res=old.data?await supabase.from("account_records").update({data:payload.data}).eq("id",old.data.id).eq("account_id",activeAccount.id):await supabase.from("account_records").insert({account_id:activeAccount.id,category:"governor_gear",...payload});if(res.error)throw res.error;},onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"governor_gear"]});toast.success(ar?"تم حفظ الخطة في الحساب النشط":"Plan saved to active account");},onError:e=>toast.error(e.message)});
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
- const labels=["Not crafted",...GOVERNOR_GEAR_NAMES];
+ const labels=["Not crafted",...GOVERNOR_GEAR_CALCULATOR_STEPS.map(step=>step.name)];
  return <div className="space-y-4">
   <div><h2 className="text-xl font-bold">{ar?"حاسبة عتاد الحاكم":"Governor Gear Calculator"}</h2><p className="text-sm text-muted">{ar?"خطط لكل قطعة بشكل مستقل، واحسب المواد والقوة ونقاط الحدث للقطع الست.":"Plan all six pieces independently and calculate materials, power and event points."}</p></div>
   <Card className="space-y-3">
@@ -407,7 +420,7 @@ export function GovernorGearCalculatorPage(){
    <Field label={ar?"الحدث":"Event"}><select className="h-10 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}><option value="hog">Hall of Governors · Day 6</option><option value="kvk">Kingdom of Power · Gear day</option><option value="sg">Strongest Governor · Gear day</option><option value="brawl">Alliance Brawl · Gear day</option></select></Field>
    <div className="grid grid-cols-2 gap-2">{[[ar?"Satin":"Satin",totals.satin],[ar?"Gilded Threads":"Gilded Threads",totals.threads],[ar?"Artisan's Vision":"Artisan's Vision",totals.vision],[ar?"القوة المكتسبة":"Power gained",totals.power],[ar?"زيادة الإحصائيات لكل القطع":"Combined stat gain",totals.stats.toFixed(2)+"%"]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{typeof value==="number"?nf(value):value}</b></div>)}</div>
    <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"نقاط الحدث المعروفة (بدون نقاط قوة البناء)":"Known event points (excludes construction power)"}</p><b className="text-2xl tabular-nums">{nf(eventPoints)}</b><p className="text-xs text-muted">{nf(totals.score)} gear score × {nf(multiplier)}</p></div>
-   <p className="text-xs text-muted">{ar?"تكاليف وقوة وإحصائيات: KingshotPro (CC BY 4.0)، ونقاط الحدث: جدول MinZap المجتمعي. يغطي 58 خطوة أساسية حتى Red T6 ★★★، ولا يشمل التقسيمات الفرعية الخماسية. خليتان ناقصتان في نقاط الحدث استُكملتا من نمط المرحلة المجاورة ويجب مراجعتهما داخل اللعبة.":"Costs, power and stats: KingshotPro (CC BY 4.0); event score: MinZap community table. Covers 58 base steps through Red T6 ★★★, not the separate five-part in-game sub-steps. Two missing event-score cells were filled from adjacent-tier pattern; verify those against the in-game event panel."}</p>
+   <p className="text-xs text-muted">{ar?"التكاليف والقوة والإحصائيات من جدول مرجعي منشور لعتاد الحاكم. تم تقسيم Gold T2 3★ حتى Red T6 2★ إلى خمس مشتريات متساوية لكل مستوى، فأصبح الاختيار 186 مرحلة. نقاط الحدث من جدول مجتمعي؛ خليتان ما زالتا تقديريتين ويُفضّل مراجعتهما داخل اللعبة.":"Costs, power and stats use the published Governor Gear reference table. The planner expands Gold T2 3★ through Red T6 2★ into five equal purchases per tier, giving 186 selectable stages. Event score uses the community score table; two previously interpolated cells should still be checked against the in-game event panel."}</p>
    <div className="flex justify-end"><Button variant="primary" disabled={save.isPending} onClick={()=>save.mutate()}>{ar?"حفظ الخطة للحساب النشط":"Save plan to active account"}</Button></div>
   </Card>
  </div>;
