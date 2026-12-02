@@ -130,10 +130,10 @@ export default function AccountsPage() {
             </select>
           </label>
           {draft.dateMode==="date"?<div className="grid grid-cols-3 gap-2">
-            <Field label={t("day")}><Input inputMode="numeric" maxLength={2} placeholder="DD" value={draft.openingDay} onChange={e=>update("openingDay",e.target.value.replace(/\\D/g,"").slice(0,2))}/></Field>
-            <Field label={t("month")}><Input inputMode="numeric" maxLength={2} placeholder="MM" value={draft.openingMonth} onChange={e=>update("openingMonth",e.target.value.replace(/\\D/g,"").slice(0,2))}/></Field>
-            <Field label={t("year")}><Input inputMode="numeric" maxLength={4} placeholder="YYYY" value={draft.openingYear} onChange={e=>update("openingYear",e.target.value.replace(/\\D/g,"").slice(0,4))}/></Field>
-          </div>:<Field label={t("ageInDays")}><Input inputMode="numeric" value={draft.ageDays} onChange={e=>update("ageDays",e.target.value.replace(/\\D/g,"").slice(0,4))} placeholder="300"/></Field>}
+            <Field label={t("day")}><Input inputMode="numeric" maxLength={2} placeholder="DD" value={draft.openingDay} onChange={e=>update("openingDay",e.target.value.replace(/\D/g,"").slice(0,2))}/></Field>
+            <Field label={t("month")}><Input inputMode="numeric" maxLength={2} placeholder="MM" value={draft.openingMonth} onChange={e=>update("openingMonth",e.target.value.replace(/\D/g,"").slice(0,2))}/></Field>
+            <Field label={t("year")}><Input inputMode="numeric" maxLength={4} placeholder="YYYY" value={draft.openingYear} onChange={e=>update("openingYear",e.target.value.replace(/\D/g,"").slice(0,4))}/></Field>
+          </div>:<Field label={t("ageInDays")}><Input inputMode="numeric" value={draft.ageDays} onChange={e=>update("ageDays",e.target.value.replace(/\D/g,"").slice(0,4))} placeholder="300"/></Field>}
           <div className="rounded-lg bg-panel2 p-3 text-xs leading-5 text-muted">{t("monumentDateHint")}</div>
         </div>
         <div className="sm:col-span-2"><Field label={t("playerId")}><Input value={draft.external_player_id} onChange={e=>update("external_player_id",e.target.value)}/></Field></div>
