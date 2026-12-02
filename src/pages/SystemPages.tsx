@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Camera, RefreshCw, Settings2, AlertCircle } from "lucide-react";
+import { Download, Camera, RefreshCw, Settings2, AlertCircle, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge, Button, Card, EmptyState, Field, Input } from "../components/ui";
 import { useAppContext } from "../lib/app-context";
@@ -75,6 +75,18 @@ export function SyncPage() {
 export function SettingsPage({onLanguageChange}:{onLanguageChange:(l:Language)=>void}) {
  const {user,language,t}=useAppContext();
  const [busy,setBusy]=useState(false);
+ const [deleteConfirm,setDeleteConfirm]=useState("");
+ const deleteAccount=async()=>{
+  if(deleteConfirm!=="DELETE")return;
+  setBusy(true);
+  try{
+   const {data,error}=await supabase.functions.invoke("delete-account",{body:{confirm:"DELETE"}});
+   if(error)throw error;
+   if(data?.ok!==true)throw new Error("Account deletion was not confirmed by the server.");
+   localStorage.removeItem("kcl_active_account");
+   await supabase.auth.signOut();
+  }catch(e){toast.error(e instanceof Error?e.message:"Account deletion failed.");setBusy(false);}
+ };
  const saveLanguage=async(l:Language)=>{
   onLanguageChange(l);setBusy(true);
   const {error}=await supabase.auth.updateUser({data:{language:l}});
@@ -100,6 +112,6 @@ export function SettingsPage({onLanguageChange}:{onLanguageChange:(l:Language)=>
  return <div className="max-w-3xl space-y-4"><div><h2 className="text-xl font-bold">{t("settings")}</h2><p className="mt-1 text-sm text-muted">{t("workspacePreferences")}</p></div>
   <Card><div className="mb-4 flex items-center gap-2"><Settings2 className="text-gold" size={18}/><h3 className="font-bold">{t("language")}</h3></div><Field label={t("language")}><select disabled={busy} className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3 text-sm" value={language} onChange={e=>saveLanguage(e.target.value as Language)}><option value="en">English</option><option value="ar">العربية</option></select></Field></Card>
   <Card><div className="mb-2 flex items-center gap-2"><Download className="text-gold" size={18}/><h3 className="font-bold">{t("export")}</h3></div><p className="mb-4 text-sm text-muted">{t("exportDescription")}</p><Button variant="primary" disabled={busy} onClick={exportData}><Download size={16}/>{busy?t("loading"):t("export")}</Button></Card>
-  <Card><p className="text-xs text-muted">{t("signedInAs")}</p><p className="mt-1 font-semibold">{user?.email??"—"}</p><p className="mt-2 text-xs text-muted">{t("publicKeyNote")}</p></Card>
+  <Card className="border border-red-500/30"><div className="flex items-center gap-2 text-red-300"><Trash2 size={17}/><h3 className="font-bold">{language==="ar"?"حذف مساحة العمل والحساب":"Delete account and workspace"}</h3></div><p className="mt-2 text-sm leading-6 text-muted">{language==="ar"?"سيؤدي هذا إلى حذف حساب تسجيل الدخول وكل حسابات اللعبة والسجلات والنسخ المحفوظة المرتبطة به نهائيًا. لا يمكن التراجع عن العملية.":"This permanently deletes your sign-in account and all linked game accounts, records, snapshots and history. This cannot be undone."}</p><Field label={language==="ar"?"اكتب DELETE للتأكيد":"Type DELETE to confirm"}><Input value={deleteConfirm} onChange={e=>setDeleteConfirm(e.target.value)} placeholder="DELETE" /></Field><div className="mt-3 flex justify-end"><Button variant="primary" disabled={busy||deleteConfirm!=="DELETE"} onClick={deleteAccount}><Trash2 size={16}/>{language==="ar"?"حذف نهائي":"Permanently delete"}</Button></div></Card>\n  <Card><p className="text-xs text-muted">{t("signedInAs")}</p><p className="mt-1 font-semibold">{user?.email??"—"}</p><p className="mt-2 text-xs text-muted">{t("publicKeyNote")}</p></Card>
  </div>;
 }
