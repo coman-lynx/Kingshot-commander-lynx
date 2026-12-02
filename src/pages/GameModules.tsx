@@ -46,7 +46,7 @@ export function HeroGearPlannerPage(){
  const q=useRecords(activeAccount?.id,"heroes");const records=q.data??[];
  const [heroName,H]=useState("");const [slot,S]=useState("Helmet");
  const [enhancement,E]=useState("0");const [mastery,M]=useState("0");
- const [targetEnhancement,TE]=useState("1");const [targetMastery,TM]=useState("0");
+ const [targetEnhancement,TE]=useState("0");const [targetMastery,TM]=useState("0");
  const [weapon,W]=useState("0");const [targetWeapon,TW]=useState("0");const [event,setEvent]=useState<"hog"|"sg">("hog");
  const [stats,ST]=useState({attack:"",defense:"",health:"",lethality:""});
  const hero=HEROES.find(x=>x.name===heroName);
@@ -150,7 +150,7 @@ export function TroopTrainingCalculatorPage(){
  const [operation,setOperation]=useState<"train"|"promote">("train");
  const [calcMode,setCalcMode]=useState<"quantity"|"speedups">("quantity");
  const [troop,setTroop]=useState<"infantry"|"cavalry"|"archers">("infantry");
- const [fromTier,setFromTier]=useState(1);const [toTier,setToTier]=useState(2);
+ const [fromTier,setFromTier]=useState(1);const [toTier,setToTier]=useState(1);
  const [quantity,setQuantity]=useState("0");const [available,setAvailable]=useState("0");
  const [speed,setSpeed]=useState("0");const [days,setDays]=useState("0");const [hours,setHours]=useState("0");const [minutes,setMinutes]=useState("0");const [event,setEvent]=useState<"hog"|"kvk"|"sg">("hog");const [t11Power,setT11Power]=useState("");
  const rows=TROOP_TRAINING_DATA[troop] as number[][];
@@ -242,7 +242,7 @@ const GOVERNOR_CHARM_STEPS=[
 const CHARM_EVENT_MULTIPLIERS={hog:3500,kvk:70,sg:70,brawl:45,officer:70};
 export function GovernorCharmCalculatorPage(){
  const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
- const [from,setFrom]=useState("0");const [to,setTo]=useState("1");const [count,setCount]=useState("1");const [event,setEvent]=useState("hog");
+ const [from,setFrom]=useState("0");const [to,setTo]=useState("0");const [count,setCount]=useState("1");const [event,setEvent]=useState("hog");
  const [guides,setGuides]=useState("0");const [designs,setDesigns]=useState("0");
  const a=Math.max(0,Math.min(22,Number(from)||0)),b=Math.max(a,Math.min(22,Number(to)||0)),n=Math.max(0,Math.min(18,Math.floor(Number(count)||0)));
  const steps=GOVERNOR_CHARM_STEPS.slice(a,b);
@@ -375,10 +375,10 @@ export function BuildingsUpgradeCalculatorPage(){
  const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
  const [building,setBuilding]=useState("Town Center");const [from,setFrom]=useState("0");const [to,setTo]=useState("0");
  const [fromTG,setFromTG]=useState("0");const [toTG,setToTG]=useState("0");const [speed,setSpeed]=useState("0");const [reduction,setReduction]=useState("0");const [event,setEvent]=useState<"hog"|"sg"|"kvk">("hog");const [speedupMinutes,setSpeedupMinutes]=useState("0");
- const rows=BUILDING_COSTS[building] as number[][];const a=Math.max(0,Math.min(29,Number(from)||0)),b=Math.max(a,Math.min(29,Number(to)||0));
- const steps=rows.filter(row=>row[0]>a&&row[0]<=b);const sum=(i:number)=>steps.reduce((v:number,row:any)=>v+Number(row[i]||0),0);
+ const rows=BUILDING_COSTS[building] as number[][];const a=Math.max(0,Math.min(30,Number(from)||0)),b=Math.max(a,Math.min(30,Number(to)||0));
+ const steps=rows.filter(row=>row[0]>=Math.max(1,a)&&row[0]<b);const sum=(i:number)=>steps.reduce((v:number,row:any)=>v+Number(row[i]||0),0);
  const costFactor=1-Math.max(0,Math.min(100,Number(reduction)||0))/100;const timeFactor=1+Math.max(0,Number(speed)||0)/100;
- const bread=sum(1)*costFactor,wood=sum(2)*costFactor,stone=sum(3)*costFactor,iron=sum(4)*costFactor,baseTime=sum(5),time=baseTime/timeFactor;
+ const bread=sum(1)*costFactor,wood=sum(2)*costFactor,stone=sum(3)*costFactor,iron=sum(4)*costFactor,baseTime=sum(5),time=Math.max(0,baseTime/timeFactor-Math.max(0,Number(speedupMinutes)||0)*60);
  const tgData=BUILDING_TRUEGOLD[building];const tgFrom=Math.max(0,Math.min(8,Number(fromTG)||0)),tgTo=Math.max(tgFrom,Math.min(8,Number(toTG)||0));
  const tgGold=tgData?tgData.gold.slice(tgFrom,tgTo).reduce((a:number,b:number)=>a+b,0):0;const tgTempered=tgData?tgData.tempered.slice(tgFrom,tgTo).reduce((a:number,b:number)=>a+b,0):0;
  const eventRate=BUILDING_EVENT_POINTS[event];const eventPoints=tgGold*eventRate.gold+tgTempered*eventRate.tempered+Math.max(0,Number(speedupMinutes)||0)*eventRate.speed;
@@ -389,7 +389,7 @@ export function BuildingsUpgradeCalculatorPage(){
   <div><h2 className="text-xl font-bold">{ar?"حاسبة المباني":"Buildings Upgrade Calculator"}</h2><p className="text-sm text-muted">{ar?"اختر المبنى والمستوى؛ البيانات الحالية تشمل مركز المدينة وأكاديمية الحرب والثكنة والمستشفى والمخزن.":"Choose a building and level. Current data covers Town Center, War Academy, Barracks, Infirmary and Storehouse."}</p></div>
   <Card className="grid gap-3 sm:grid-cols-2">
    <Field label={ar?"المبنى":"Building"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={building} onChange={e=>{setBuilding(e.target.value);setFrom("0");setTo("0");setFromTG("0");setToTG("0");}}>{Object.keys(BUILDING_COSTS).map(name=><option key={name} value={name}>{name}</option>)}</select></Field>
-   <Field label={ar?"المستوى الحالي":"Current level"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={from} onChange={e=>{setFrom(e.target.value);if(Number(e.target.value)>Number(to))setTo(e.target.value)}}>{Array.from({length:30},(_,i)=><option key={i} value={i}>{i===0?(ar?"غير مبني":"Not built"):i}</option>)}</select></Field>
+   <Field label={ar?"المستوى الحالي":"Current level"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={from} onChange={e=>{setFrom(e.target.value);if(Number(e.target.value)>Number(to))setTo(e.target.value)}}>{Array.from({length:31},(_,i)=><option key={i} value={i}>{i===0?(ar?"غير مبني":"Not built"):i}</option>)}</select></Field>
    <Field label={ar?"المستوى المستهدف":"Target level"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={to} onChange={e=>setTo(e.target.value)}>{Array.from({length:30},(_,i)=><option key={i} value={i} disabled={i<a}>{i===0?(ar?"غير مبني":"Not built"):i}</option>)}</select></Field>
    <Field label={ar?"سرعة البناء (%)":"Construction speed bonus (%)"}><Input type="number" min="0" value={speed} onChange={e=>setSpeed(e.target.value)}/></Field>
    <Field label={ar?"تقليل تكلفة الموارد (%)":"Construction cost reduction (%)"}><Input type="number" min="0" max="100" value={reduction} onChange={e=>setReduction(e.target.value)}/></Field>
