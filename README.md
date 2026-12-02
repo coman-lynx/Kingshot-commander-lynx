@@ -23,7 +23,7 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 
 - Governor Gear and Charm reference values: KingshotPro (CC BY 4.0), with event scoring cross-checked against KingShot Toolkit and Kingshot.net.
 - Core building costs and construction times currently cover Town Center, Academy, Barracks, Infirmary and Storehouse from KingshotPro (CC BY 4.0).
-- Truegold requirements are included only for buildings present in the source table. War Academy is a separate Truegold progression and is not confused with the regular Academy; its full route still needs a dedicated calculator. Other buildings and unsupported tiers are intentionally not fabricated.
+- Truegold requirements are included only for buildings present in the source table. War Academy is handled separately from the regular Academy, with TG1–TG8 micro-stages and per-step power in its own route. Other buildings and unsupported tiers are intentionally not fabricated.
 - Building power is included for Town Center, Barracks, Infirmary and Storehouse from published per-level tables; regular Academy power remains unavailable until verified.
 - Governor Gear currently includes the verified base progression through Mythic T2 ★★★; later Red tiers and their intermediate sub-steps remain to be added.
 - Hero Gear power gain is not yet integrated; the planner currently shows material and stat estimates only.
