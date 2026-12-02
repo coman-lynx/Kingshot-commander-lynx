@@ -294,6 +294,9 @@ export function GovernorCharmCalculatorPage(){
  const [event,setEvent]=useState<"hog"|"kvk"|"sg"|"brawl"|"officer">("hog");
  const [guides,setGuides]=useState("0");const [designs,setDesigns]=useState("0");
  const [troopTargets,setTroopTargets]=useState<any>({Infantry:0,Cavalry:0,Archers:0});const [allTarget,setAllTarget]=useState(0);
+ const [pieceTargets,setPieceTargets]=useState<any>({});
+ const savedCharms=useRecords(activeAccount?.id,"charms");
+ useEffect(()=>{const record=(savedCharms.data??[]).find(r=>r.record_name==="Governor Charms Plan");const pieces=(record?.data as any)?.pieces;if(pieces)setPlans((prev:any)=>Object.fromEntries(Object.entries(prev).map(([key,value]:any)=>[key,{...value,...(pieces[key]??{})}])));},[activeAccount?.id,savedCharms.data]);
  const nf=(v:number)=>Math.round(v).toLocaleString();
  const updatePlan=(key:string,field:"current"|"target",value:string)=>setPlans((p:any)=>({...p,[key]:{...p[key],[field]:Math.max(0,Math.min(GOVERNOR_CHARM_STEPS.length,Number(value)||0))}}));
  const applyKeys=(keys:string[],target:number)=>setPlans((p:any)=>{const next={...p};keys.forEach(k=>{next[k]={...next[k],target:Math.max(next[k].current,Math.min(GOVERNOR_CHARM_STEPS.length,target))}});return next;});
@@ -319,7 +322,7 @@ export function GovernorCharmCalculatorPage(){
      <summary className="cursor-pointer text-sm font-medium">{ar?"تعديل التمائم الست":"Edit the 6 charms"}</summary>
      <div className="mt-3 grid gap-3 sm:grid-cols-2">
       {troopRows.map(slot=><div key={slot.key} className="space-y-2 rounded-lg bg-panel p-3">
-       <b className="text-sm">{slot.piece}</b>
+       <div className="flex flex-wrap items-center justify-between gap-2"><b className="text-sm">{slot.piece}</b><div className="flex items-center gap-2"><select className="h-8 max-w-32 rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={pieceTargets[slot.key]??slot.charms[0]?.target??0} onChange={e=>setPieceTargets((p:any)=>({...p,[slot.key]:Number(e.target.value)}))}>{labels.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select><Button size="sm" variant="secondary" onClick={()=>applyKeys(slot.charms.map((x:any)=>x.key),Number(pieceTargets[slot.key]??slot.charms[0]?.target??0))}>{ar?"تطبيق على الثلاثة":"Apply to these 3"}</Button></div></div>
        {slot.charms.map((charm:any)=><div key={charm.key} className="grid grid-cols-[auto_1fr_1fr] items-center gap-2">
         <span className="text-xs text-muted">{ar?"تميمة":"Charm"} {charm.number}</span>
         <Field label={ar?"الحالي":"Current"}><select className="h-9 w-full rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={charm.current} onChange={e=>updatePlan(charm.key,"current",e.target.value)}>{labels.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select></Field>
