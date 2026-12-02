@@ -42,7 +42,7 @@ const gearStats=(level:number,mastery:number)=>{
 };
 const widgetCost=(from:number,to:number)=>Array.from({length:Math.max(0,to-from)},(_,i)=>(from+i+1)*5).reduce((a,b)=>a+b,0);
 const HERO_GEAR_RARITIES=[
- {min:0,max:20,en:"White",ar:"أبيض",subEn:"Common",subAr:"عادي",border:"border-slate-200",bg:"bg-slate-100/10",text:"text-slate-200"},
+ {min:0,max:20,en:"White / Grey",ar:"أبيض / رمادي",subEn:"Common",subAr:"عادي",border:"border-slate-200",bg:"bg-slate-100/10",text:"text-slate-200"},
  {min:21,max:40,en:"Green",ar:"أخضر",subEn:"Uncommon",subAr:"غير شائع",border:"border-emerald-500",bg:"bg-emerald-500/10",text:"text-emerald-400"},
  {min:41,max:60,en:"Blue",ar:"أزرق",subEn:"Rare",subAr:"نادر",border:"border-sky-500",bg:"bg-sky-500/10",text:"text-sky-400"},
  {min:61,max:80,en:"Purple",ar:"بنفسجي",subEn:"Epic",subAr:"ملحمي",border:"border-violet-500",bg:"bg-violet-500/10",text:"text-violet-400"},
@@ -297,7 +297,7 @@ const CHARM_EVENT_MULTIPLIERS={hog:3500,kvk:70,sg:70,brawl:45,officer:70};
 function governorCharmImage(troop:string,level:number){const quality=level<=2?1:level<=4?3:level<=7?5:8;const family=troop==="Infantry"?"infantry":troop==="Archers"?"archer":"cavalry";return `https://kingshot.net/images/governor-charms/${family}-level-${quality}.png`;}
 function governorCharmQuality(level:number,ar:boolean){const q=level<=2?{en:"Uncommon",ar:"غير شائع",cls:"text-slate-300"}:level<=4?{en:"Rare",ar:"نادر",cls:"text-sky-400"}:level<=7?{en:"Epic",ar:"ملحمي",cls:"text-violet-400"}:{en:"Mythic",ar:"أسطوري",cls:"text-amber-300"};return {...q,label:ar?q.ar:q.en};}
 const GOVERNOR_CHARM_SLOTS=[
- {key:"hood",piece:"Hood",arPiece:"غطاء الرأس",troop:"Cavalry",type:"Keenness",arType:"الشراسة",icon:"https://kingshotoptimizer.com/images/charms-cards/cavalry_lvl1.webp"},
+ {key:"hood",piece:"Hood",arPiece:"غطاء الرأس",troop:"Cavalry",type:"Keenness",arType:"الحِدّة",icon:"https://kingshotoptimizer.com/images/charms-cards/cavalry_lvl1.webp"},
  {key:"charmstone",piece:"Charmstone",arPiece:"حجر التعويذة",troop:"Cavalry",type:"Keenness",arType:"الشراسة",icon:"https://kingshotoptimizer.com/images/charms-cards/cavalry_lvl1.webp"},
  {key:"cloak",piece:"Cloak",arPiece:"العباءة",troop:"Infantry",type:"Protection",arType:"الحماية",icon:"https://kingshotoptimizer.com/images/charms-cards/infantry_lvl1.webp"},
  {key:"breeches",piece:"Breeches",arPiece:"السروال",troop:"Infantry",type:"Protection",arType:"الحماية",icon:"https://kingshotoptimizer.com/images/charms-cards/infantry_lvl1.webp"},
