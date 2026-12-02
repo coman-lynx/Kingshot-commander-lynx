@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useState} from "react";
 import {useMutation,useQuery,useQueryClient} from "@tanstack/react-query";
-import {PawPrint,Save,Info,Trophy} from "lucide-react";
+import {PawPrint,Save,Trophy} from "lucide-react";
 import {toast} from "sonner";
 import {Badge,Button,Card,EmptyState,Field,Input} from "../components/ui";
 import {useAppContext} from "../lib/app-context";
