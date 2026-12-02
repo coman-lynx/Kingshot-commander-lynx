@@ -50,8 +50,8 @@ const HERO_GEAR_RARITIES=[
  {key:"Green",colorEn:"Green",colorAr:"أخضر",en:"Uncommon",ar:"غير شائع",border:"border-emerald-500",bg:"bg-emerald-500/10",text:"text-emerald-400",max:40},
  {key:"Blue",colorEn:"Blue",colorAr:"أزرق",en:"Rare",ar:"نادر",border:"border-sky-500",bg:"bg-sky-500/10",text:"text-sky-400",max:60},
  {key:"Purple",colorEn:"Purple",colorAr:"بنفسجي",en:"Epic",ar:"ملحمي",border:"border-violet-500",bg:"bg-violet-500/10",text:"text-violet-400",max:80},
- {key:"Gold",colorEn:"Gold",colorAr:"ذهبي",en:"Mythic",ar:"ميثيكي",border:"border-amber-400",bg:"bg-amber-400/10",text:"text-amber-300",max:100},
- {key:"Red",colorEn:"Red",colorAr:"أحمر",en:"Legendary",ar:"أسطوري",border:"border-rose-500",bg:"bg-rose-500/10",text:"text-rose-400",max:200}
+ {key:"Gold",colorEn:"Gold",colorAr:"ذهبي",en:"Mythic",ar:"أسطوري",border:"border-amber-400",bg:"bg-amber-400/10",text:"text-amber-300",max:100},
+ {key:"Red",colorEn:"Red",colorAr:"أحمر",en:"Legendary",ar:"أسطوري أحمر",border:"border-rose-500",bg:"bg-rose-500/10",text:"text-rose-400",max:200}
 ];
 function inferHeroGearQuality(quality:any,level:number,mastery:number){
  const q=String(quality??"").toLowerCase();
@@ -185,7 +185,7 @@ export function HeroGearPlannerPage(){
     <div className="space-y-3">
      <div className="flex items-center justify-between"><b className="text-sm">{ar?"تعديل القطعة المحددة":"Selected piece settings"}</b><Badge>{slot}</Badge></div>
      <div className="grid grid-cols-2 gap-3">
-      <Field label={ar?"ندرة العتاد":"Gear rarity"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={gearQuality} onChange={e=>GQ(e.target.value)} disabled={Number(enhancement)>100}><option value="Grey">{ar?"عادي":"Common"} ({ar?"رمادي":"Grey"})</option><option value="Green">{ar?"غير شائع":"Uncommon"} ({ar?"أخضر":"Green"})</option><option value="Blue">{ar?"نادر":"Rare"} ({ar?"أزرق":"Blue"})</option><option value="Purple">{ar?"ملحمي":"Epic"} ({ar?"بنفسجي":"Purple"})</option><option value="Gold">{ar?"ميثيكي":"Mythic"} ({ar?"ذهبي":"Gold"})</option><option value="Red">{ar?"أسطوري":"Legendary"} ({ar?"أحمر":"Red"})</option></select></Field>
+      <Field label={ar?"ندرة العتاد":"Gear rarity"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={gearQuality} onChange={e=>GQ(e.target.value)} disabled={Number(enhancement)>100}><option value="Grey">{ar?"عادي":"Common"} ({ar?"رمادي":"Grey"})</option><option value="Green">{ar?"غير شائع":"Uncommon"} ({ar?"أخضر":"Green"})</option><option value="Blue">{ar?"نادر":"Rare"} ({ar?"أزرق":"Blue"})</option><option value="Purple">{ar?"ملحمي":"Epic"} ({ar?"بنفسجي":"Purple"})</option><option value="Gold">{ar?"أسطوري":"Mythic"} ({ar?"ذهبي":"Gold"})</option><option value="Red" disabled={Number(enhancement)<=100}>{ar?"أسطوري أحمر":"Legendary"} ({ar?"أحمر":"Red"})</option></select></Field>
       <Field label={ar?"التطوير الحالي":"Current enhancement"}><Input type="number" min="0" max="200" value={enhancement} onChange={e=>E(e.target.value)}/></Field>
       <Field label="Mastery"><Input type="number" min="0" max="20" value={mastery} onChange={e=>M(e.target.value)}/></Field>
       <Field label={ar?"التطوير المستهدف":"Target enhancement"}><Input type="number" min="0" max="200" value={targetEnhancement} onChange={e=>TE(e.target.value)}/></Field>
