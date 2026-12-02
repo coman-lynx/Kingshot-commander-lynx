@@ -264,6 +264,52 @@ export function GovernorCharmCalculatorPage(){
  </div>;
 }
 
+
+const GOVERNOR_GEAR_STEPS=[
+[1500,15,0,1125,224400,9.35],[3800,40,0,1875,81600,12.75],[7000,70,0,3000,102000,17],[9700,95,0,4500,102000,21.25],
+[1000,10,45,5100,102000,25.5],[1000,10,50,5440,102000,29.75],[1500,15,60,3230,102000,34],[1500,15,70,3230,69360,36.89],
+[6500,65,40,3225,69360,39.78],[8000,80,50,3225,69360,42.67],[10000,95,60,3440,69360,45.56],[11000,110,70,3440,69360,48.45],
+[13000,130,85,4085,69360,51.34],[15000,160,100,4085,69360,54.23],[22000,220,40,6250,61200,56.78],[23000,230,40,6250,61200,59.33],
+[25000,250,45,6250,61200,61.88],[26000,260,45,6250,61200,64.43],[28000,280,45,6250,61200,66.98],[30000,300,55,6250,61200,69.53],
+[32000,320,55,6250,61200,72.08],[35000,340,55,6250,61200,74.63],[38000,360,55,6250,61200,77.18],[43000,430,75,6250,61200,79.73],
+[45000,460,80,6250,61200,82.28],[48000,500,85,6250,65280,84.83]
+];
+const GEAR_EVENT_MULTIPLIERS={hog:1800,kvk:70,sg:70};
+export function GovernorGearCalculatorPage(){
+ const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
+ const [from,setFrom]=useState("19");const [to,setTo]=useState("20");const [pieces,setPieces]=useState("1");const [event,setEvent]=useState("hog");
+ const a=Math.max(0,Math.min(26,Number(from)||0)),b=Math.max(a,Math.min(26,Number(to)||0)),n=Math.max(0,Math.min(6,Math.floor(Number(pieces)||0)));
+ const steps=GOVERNOR_GEAR_STEPS.slice(a,b);
+ const totals=steps.reduce((acc,x)=>({satin:acc.satin+x[0],threads:acc.threads+x[1],vision:acc.vision+x[2],score:acc.score+x[3],power:acc.power+x[4],stats:acc.stats+x[5]}),{satin:0,threads:0,vision:0,score:0,power:0,stats:0});
+ const multiplier=(GEAR_EVENT_MULTIPLIERS as any)[event]??1800;const nf=(v:number)=>Math.round(v).toLocaleString();
+ const save=useMutation({mutationFn:async()=>{
+  if(!activeAccount)throw Error("No active account");
+  const payload={record_name:"Governor Gear Plan",data:{current_step:a,target_step:b,piece_count:n,event,updated_at:new Date().toISOString()}};
+  const old=await supabase.from("account_records").select("id").eq("account_id",activeAccount.id).eq("category","governor_gear").eq("record_name",payload.record_name).maybeSingle();
+  const res=old.data?await supabase.from("account_records").update({data:payload.data}).eq("id",old.data.id).eq("account_id",activeAccount.id):await supabase.from("account_records").insert({account_id:activeAccount.id,category:"governor_gear",...payload});
+  if(res.error)throw res.error;
+ },onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"governor_gear"]});toast.success(ar?"تم حفظ خطة عتاد الحاكم":"Governor gear plan saved");},onError:e=>toast.error(e.message)});
+ if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
+ return <div className="space-y-4">
+  <div><h2 className="text-xl font-bold">{ar?"حاسبة عتاد الحاكم":"Governor Gear Calculator"}</h2><p className="text-sm text-muted">{ar?"حاسبة مبدئية للترقية من Uncommon حتى Mythic T2★★★، مع المواد والقوة ونقاط الحدث.":"Upgrade planner from Uncommon through Mythic T2★★★ with materials, power and event scoring."}</p></div>
+  <Card className="grid gap-3 sm:grid-cols-2">
+   <Field label={ar?"المرحلة الحالية":"Current step"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={from} onChange={e=>{setFrom(e.target.value);if(Number(e.target.value)>Number(to))setTo(e.target.value)}}>{Array.from({length:27},(_,i)=><option key={i} value={i}>{i===0?(ar?"غير مصنوع":"Not crafted"):"Step "+i}</option>)}</select></Field>
+   <Field label={ar?"المرحلة المستهدفة":"Target step"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={to} onChange={e=>setTo(e.target.value)}>{Array.from({length:27},(_,i)=><option key={i} value={i} disabled={i<a}>{i===0?(ar?"غير مصنوع":"Not crafted"):"Step "+i}</option>)}</select></Field>
+   <Field label={ar?"عدد القطع بنفس المسار (1–6)":"Pieces following this path (1–6)"}><Input type="number" min="0" max="6" value={pieces} onChange={e=>setPieces(e.target.value)}/></Field>
+   <Field label={ar?"الحدث":"Event"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value)}><option value="hog">Hall of Governors</option><option value="kvk">Kingdom of Power</option><option value="sg">Strongest Governor</option></select></Field>
+  </Card>
+  <Card className="space-y-3">
+   <h3 className="font-semibold">{ar?"ملخص الترقية":"Upgrade summary"}</h3>
+   <div className="grid grid-cols-2 gap-2">
+    {[[ar?"Satin":"Satin",totals.satin*n],[ar?"Gilded Threads":"Gilded Threads",totals.threads*n],[ar?"Artisan's Vision":"Artisan's Vision",totals.vision*n],[ar?"القوة المكتسبة":"Power gained",totals.power*n],[ar?"زيادة إحصائيات القطعة":"Piece stat after target",totals.stats+"%"]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{typeof value==="number"?nf(value):value}</b></div>)}
+   </div>
+   <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"نقاط الحدث":"Event points"}</p><b className="text-2xl tabular-nums">{nf(totals.score*n*multiplier)}</b><p className="text-xs text-muted">{ar?"مضاعف النقاط: ":"Event multiplier: "}{nf(multiplier)} × Gear Score</p></div>
+   <p className="text-xs text-muted">{ar?"البيانات المتاحة حاليًا تغطي الخطوات 1–26 فقط؛ لن أعرض تكلفة أو قوة للمراحل الأعلى قبل استكمال جدولها والتحقق منه. عدد القطع يفترض أن كل قطعة تسير في نفس المسار.":"Current verified dataset covers steps 1–26 only. Higher steps are intentionally unavailable until their full costs and power are verified. Piece count assumes every selected piece follows the same path."}</p>
+   <div className="flex justify-end"><Button variant="primary" disabled={save.isPending} onClick={()=>save.mutate()}>{ar?"حفظ الخطة للحساب النشط":"Save plan to active account"}</Button></div>
+  </Card>
+ </div>;
+}
+
 const KINGDOM_AGE_MILESTONES=[
 {from:1,to:1,title:"Generation 1 heroes",type:"heroes"},
 {from:14,to:14,title:"Plains fog clears",type:"map"},
