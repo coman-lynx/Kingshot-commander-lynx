@@ -4,7 +4,7 @@ import { supabase } from "../lib/supabase";
 import { Badge, Button } from "./ui";
 import {
   LayoutDashboard, Users, Swords, Shield, Gem, Coins, PawPrint, Building2, FlaskConical,
-  Package, Trophy, Calculator, Camera, History, RefreshCw,
+  Package, Trophy, Camera, History, RefreshCw, Sparkles, Medal, TrendingUp, Dumbbell, UsersRound, ListChecks,
   Settings, LogOut, Languages, ChevronDown, Menu, X, CalendarDays
 } from "lucide-react";
 import { useState } from "react";
@@ -14,20 +14,20 @@ const nav = [
   { to: "/accounts", key: "accounts", icon: Users },
   { to: "/heroes", key: "heroes", icon: Swords },
   { to: "/hero-gear", key: "heroGear", icon: Shield },
-  { to: "/hero-shards", key: "heroShards", icon: Calculator },
-  { to: "/governor-gear", key: "governorGear", icon: Shield },
+  { to: "/hero-shards", key: "heroShards", icon: Sparkles },
+  { to: "/governor-gear", key: "governorGear", icon: Medal },
   { to: "/charms", key: "charms", icon: Gem },
   { to: "/pets", key: "pets", icon: PawPrint },
-  { to: "/pet-planner", key: "petPlanner", icon: Calculator },
+  { to: "/pet-planner", key: "petPlanner", icon: TrendingUp },
   { to: "/timeline", key: "timeline", icon: CalendarDays },
-  { to: "/training-calculator", key: "troopCalculator", icon: Calculator },
+  { to: "/training-calculator", key: "troopCalculator", icon: Dumbbell },
   { to: "/buildings", key: "buildings", icon: Building2 },
   { to: "/truegold", key: "truegold", icon: Coins },
   { to: "/research", key: "research", icon: FlaskConical },
   { to: "/resources", key: "resources", icon: Package },
-  { to: "/formations", key: "formations", icon: Shield },
+  { to: "/formations", key: "formations", icon: UsersRound },
   { to: "/mystery-trials", key: "trials", icon: Trophy },
-  { to: "/upgrade-planner", key: "planner", icon: Calculator },
+  { to: "/upgrade-planner", key: "planner", icon: ListChecks },
   { to: "/snapshots", key: "snapshots", icon: Camera },
   { to: "/change-log", key: "changeLog", icon: History },
   { to: "/sync", key: "sync", icon: RefreshCw },
