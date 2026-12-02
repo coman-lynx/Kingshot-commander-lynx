@@ -47,7 +47,12 @@ export function HeroGearPlannerPage(){
  },onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"heroes"]});toast.success(ar?"تم حفظ بيانات البطل":"Hero details saved");},onError:e=>toast.error(e.message)});
  const valid=Number(enhancement)>=0&&Number(enhancement)<=200&&Number(mastery)>=0&&Number(mastery)<=20&&Number(targetEnhancement)>=Number(enhancement)&&Number(targetEnhancement)<=200&&Number(targetMastery)>=Number(mastery)&&Number(targetMastery)<=20&&Number(weapon)>=0&&Number(weapon)<=10&&Number(targetWeapon)>=Number(weapon)&&Number(targetWeapon)<=10;
  const currentStat=gearStats(Number(enhancement),Number(mastery));const projected=gearStats(Number(targetEnhancement),Number(targetMastery));
- const widgets=widgetCost(Number(weapon),Number(targetWeapon));\n const affectedStat=(slot==="Helmet"||slot==="Boots")?"lethality":"health";\n const statGain=projected-currentStat;\n const projectedTotal=stats[affectedStat]===""?null:Number(stats[affectedStat])+statGain;\n const requiredMastery=Number(targetEnhancement)>=200?15:Number(targetEnhancement)>=180?14:Number(targetEnhancement)>=160?13:Number(targetEnhancement)>=140?12:Number(targetEnhancement)>=120?11:Number(targetEnhancement)>=101?10:0;\n const masteryReady=Number(targetMastery)>=requiredMastery;
+ const widgets=widgetCost(Number(weapon),Number(targetWeapon));
+ const affectedStat=(slot==="Helmet"||slot==="Boots")?"lethality":"health";
+ const statGain=projected-currentStat;
+ const projectedTotal=stats[affectedStat]===""?null:Number(stats[affectedStat])+statGain;
+ const requiredMastery=Number(targetEnhancement)>=200?15:Number(targetEnhancement)>=180?14:Number(targetEnhancement)>=160?13:Number(targetEnhancement)>=140?12:Number(targetEnhancement)>=120?11:Number(targetEnhancement)>=101?10:0;
+ const masteryReady=Number(targetMastery)>=requiredMastery;
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
  return <div className="space-y-4">
   <div><h2 className="text-xl font-bold">{ar?"معدات البطل والحاسبة":"Hero Gear & Upgrade Calculator"}</h2><p className="text-sm text-muted">{ar?"اختار البطل، سجل عتاده وسلاحه وإحصائياته، وشوف الزيادة المتوقعة قبل الترقية.":"Select a hero, save gear, exclusive weapon and stats, then preview upgrade gains."}</p></div>
