@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Shield, Target, Trophy, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -117,7 +117,7 @@ export function BearHuntPlannerPage() {
   const { activeAccount, language, t } = useAppContext();
   const ar = language === "ar";
   const q = useSavedRecords(activeAccount?.id, "formations");
-  const [name, setName] = useState("Bear Hunt");
+  const [name, setName] = useState("Attempt 1");
   const [marchSize, setMarchSize] = useState("");
   const [infantry, setInfantry] = useState("");
   const [cavalry, setCavalry] = useState("");
