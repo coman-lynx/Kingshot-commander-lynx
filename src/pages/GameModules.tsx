@@ -421,6 +421,15 @@ export function GovernorGearCalculatorPage(){
    </div>)}
   </Card>
   <Card className="space-y-3">
+   <h3 className="font-semibold">{ar?"مكافآت طقم عتاد الحاكم":"Governor Gear set bonuses"}</h3>
+   <p className="text-xs text-muted">{ar?"تُحسب المكافأة عند تطابق فئة العتاد بين القطع؛ اختلاف النجوم داخل الفئة نفسها لا يمنع التفعيل.":"Bonuses activate when pieces share the same gear tier; star levels may differ within that tier."}</p>
+   <div className="grid grid-cols-2 gap-2">
+    <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"الدفاع الحالي · 3 قطع":"Current Defense · 3 pieces"}</p><b className="text-xl">{currentSetBonuses.defense}%</b><p className="text-xs text-muted">{ar?"المستهدف":"Target"}: {targetSetBonuses.defense}%</p></div>
+    <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"الهجوم الحالي · 6 قطع":"Current Attack · 6 pieces"}</p><b className="text-xl">{currentSetBonuses.attack}%</b><p className="text-xs text-muted">{ar?"المستهدف":"Target"}: {targetSetBonuses.attack}%</p></div>
+   </div>
+   <p className="text-xs text-muted">{ar?"الطقم الحالي":"Current matching tiers"}: {currentSetBonuses.defenseTier|| (ar?"لا يوجد طقم 3 قطع":"No 3-piece set")} · {currentSetBonuses.attackTier|| (ar?"لا يوجد طقم 6 قطع":"No 6-piece set")}</p>
+  </Card>
+  <Card className="space-y-3">
    <h3 className="font-semibold">{ar?"المخزون المتاح (اختياري)":"Inventory (optional)"}</h3>
    <div className="grid grid-cols-3 gap-2"><Field label="Satin"><Input type="number" min="0" value={owned.satin} onChange={e=>setOwned(p=>({...p,satin:e.target.value}))}/></Field><Field label="Gilded Threads"><Input type="number" min="0" value={owned.threads} onChange={e=>setOwned(p=>({...p,threads:e.target.value}))}/></Field><Field label="Artisan's Vision"><Input type="number" min="0" value={owned.vision} onChange={e=>setOwned(p=>({...p,vision:e.target.value}))}/></Field></div>
    <div className="grid grid-cols-3 gap-2 text-xs"><p>{ar?"Satin ناقص: ":"Satin short: "}<b>{nf(Math.max(0,totals.satin-(Number(owned.satin)||0)))}</b></p><p>{ar?"Threads ناقص: ":"Threads short: "}<b>{nf(Math.max(0,totals.threads-(Number(owned.threads)||0)))}</b></p><p>{ar?"Vision ناقص: ":"Vision short: "}<b>{nf(Math.max(0,totals.vision-(Number(owned.vision)||0)))}</b></p></div>
