@@ -302,7 +302,7 @@ export function GovernorCharmCalculatorPage(){
      <summary className="cursor-pointer text-sm font-medium">{ar?"تعديل التمائم الست":"Edit the 6 charms"}</summary>
      <div className="mt-3 grid gap-3 sm:grid-cols-2">
       {troopRows.map(slot=><div key={slot.key} className="space-y-2 rounded-lg bg-panel p-3">
-       <b className="text-sm">{ar?(slot.key==="hood"?"الغطاء":"القطعة الثانية"):(slot.key==="hood"?"Hood":"Second gear piece")}</b>
+       <b className="text-sm">{slot.piece}</b>
        {slot.charms.map((charm:any)=><div key={charm.key} className="grid grid-cols-[auto_1fr_1fr] items-center gap-2">
         <span className="text-xs text-muted">{ar?"تميمة":"Charm"} {charm.number}</span>
         <Field label={ar?"الحالي":"Current"}><select className="h-9 w-full rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={charm.current} onChange={e=>updatePlan(charm.key,"current",e.target.value)}>{labels.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select></Field>
