@@ -154,11 +154,11 @@ export function TroopTrainingCalculatorPage(){
  return <div className="space-y-4">
   <div><h2 className="text-xl font-bold">{ar?"حاسبة القوات":"Troop Calculator"}</h2><p className="text-sm text-muted">{ar?"اختار تدريب قوات جديدة أو ترقية قوات موجودة، والحسابات والموارد بتتحدد تلقائيًا من بيانات اللعبة.":"Choose fresh training or promote existing troops. Costs are calculated from game reference data."}</p></div>
   <div className="grid grid-cols-2 gap-2">
-   <Button block variant={operation==="train"?"primary":"secondary"} onClick={()=>setOperationMode("train")}>{ar?"تدريب":"Training"}</Button>
-   <Button block variant={operation==="promote"?"primary":"secondary"} onClick={()=>setOperationMode("promote")}>{ar?"ترقية":"Upgrade"}</Button>
+   <Button variant={operation==="train"?"primary":"secondary"} onClick={()=>setOperationMode("train")}>{ar?"تدريب":"Training"}</Button>
+   <Button variant={operation==="promote"?"primary":"secondary"} onClick={()=>setOperationMode("promote")}>{ar?"ترقية":"Upgrade"}</Button>
   </div>
   <Card className="space-y-3">
-   <div className="grid grid-cols-3 gap-2">{(["infantry","cavalry","archers"] as const).map(k=><Button key={k} block size="sm" variant={troop===k?"primary":"secondary"} onClick={()=>setTroop(k)}>{troopNames[k]}</Button>)}</div>
+   <div className="grid grid-cols-3 gap-2">{(["infantry","cavalry","archers"] as const).map(k=><Button key={k} size="sm" variant={troop===k?"primary":"secondary"} onClick={()=>setTroop(k)}>{troopNames[k]}</Button>)}</div>
    <div className="grid gap-3 sm:grid-cols-2">
     {operation==="promote"&&<Field label={ar?"من مستوى الجنود":"Current troop tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={fromTier} onChange={e=>setFromTier(Number(e.target.value))}>{Array.from({length:10},(_,i)=><option key={i} value={i+1}>T{i+1}</option>)}</select></Field>}
     <Field label={ar?"المستوى المستهدف":"Target tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={toTier} onChange={e=>setToTier(Number(e.target.value))}>{Array.from({length:11},(_,i)=><option key={i} value={i+1}>T{i+1}</option>)}</select></Field>
@@ -166,8 +166,8 @@ export function TroopTrainingCalculatorPage(){
    </div>
    {operation==="promote"&&!validTier&&<p className="text-sm text-red-400">{ar?"مستوى الترقية لازم يكون أعلى من المستوى الحالي.":"Target tier must be higher than current tier."}</p>}
    <div className="grid grid-cols-2 gap-2 pt-1">
-    <Button block size="sm" variant={calcMode==="quantity"?"primary":"secondary"} onClick={()=>setCalcMode("quantity")}>{ar?"أحسب بالعدد":"By troop quantity"}</Button>
-    <Button block size="sm" variant={calcMode==="speedups"?"primary":"secondary"} onClick={()=>setCalcMode("speedups")}>{ar?"أحسب بالتسريعات":"By speedups"}</Button>
+    <Button size="sm" variant={calcMode==="quantity"?"primary":"secondary"} onClick={()=>setCalcMode("quantity")}>{ar?"أحسب بالعدد":"By troop quantity"}</Button>
+    <Button size="sm" variant={calcMode==="speedups"?"primary":"secondary"} onClick={()=>setCalcMode("speedups")}>{ar?"أحسب بالتسريعات":"By speedups"}</Button>
    </div>
    {calcMode==="quantity"?<div className="grid gap-3 sm:grid-cols-2">
     <Field label={ar?(operation==="train"?"عدد الجنود اللي عايز تدربهم":"عدد الجنود اللي عايز ترقيهم"):(operation==="train"?"Troops to train":"Troops to upgrade")}><Input type="number" min="0" step="1" value={quantity} onChange={e=>setQuantity(e.target.value)}/></Field>
@@ -195,6 +195,59 @@ export function TroopTrainingCalculatorPage(){
   </Card>
  </div>;
 }
+
+const GOVERNOR_CHARM_STEPS=[
+[5,5,205700,9,625],[40,15,82300,3,1250],[60,40,82000,4,3125],[80,100,82000,3,8750],
+[100,200,124000,6,11250],[120,300,124000,5,12500],[140,400,124000,5,12500],[200,400,124000,5,13000],
+[300,400,124000,5,14000],[420,420,124000,5,15000],[560,420,124000,5,16000],[580,600,96000,4,18000],
+[610,780,96000,4,21000],[645,960,96000,4,24000],[685,1140,96000,4,27000],[730,1320,96000,4,30000],
+[780,1500,96000,4,33000],[835,1680,96000,4,36000],[895,1860,96000,4,39000],[960,2040,96000,4,42000],
+[1030,2220,96000,4,45000],[1105,2400,96000,4,48000]
+];
+const CHARM_EVENT_MULTIPLIERS={hog:3500,kvk:70,sg:70,brawl:45,officer:70};
+export function GovernorCharmCalculatorPage(){
+ const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
+ const [from,setFrom]=useState("6");const [to,setTo]=useState("7");const [count,setCount]=useState("1");const [event,setEvent]=useState("hog");
+ const [guides,setGuides]=useState("0");const [designs,setDesigns]=useState("0");
+ const a=Math.max(0,Math.min(22,Number(from)||0)),b=Math.max(a,Math.min(22,Number(to)||0)),n=Math.max(0,Math.min(18,Math.floor(Number(count)||0)));
+ const steps=GOVERNOR_CHARM_STEPS.slice(a,b);
+ const totals=steps.reduce((acc,x)=>({guides:acc.guides+x[0],designs:acc.designs+x[1],power:acc.power+x[2],stats:acc.stats+x[3],score:acc.score+x[4]}),{guides:0,designs:0,power:0,stats:0,score:0});
+ const multiplier=(CHARM_EVENT_MULTIPLIERS as any)[event]??3500;
+ const nf=(v:number)=>Math.round(v).toLocaleString();
+ const eventName=ar?({hog:"قاعة الحكام",kvk:"الاستعداد لـ KvK",sg:"أقوى حاكم",brawl:"معركة التحالف",officer:"مشروع الضباط"} as any)[event]:({hog:"Hall of Governors",kvk:"Kingdom of Power",sg:"Strongest Governor",brawl:"Alliance Brawl",officer:"Officer Project"} as any)[event];
+ const save=useMutation({mutationFn:async()=>{
+  if(!activeAccount)throw Error("No active account");
+  const payload={record_name:"Governor Charms Plan",data:{current_level:a,target_level:b,charm_count:n,event,updated_at:new Date().toISOString()}};
+  const old=await supabase.from("account_records").select("id").eq("account_id",activeAccount.id).eq("category","charms").eq("record_name",payload.record_name).maybeSingle();
+  const res=old.data?await supabase.from("account_records").update({data:payload.data}).eq("id",old.data.id).eq("account_id",activeAccount.id):await supabase.from("account_records").insert({account_id:activeAccount.id,category:"charms",...payload});
+  if(res.error)throw res.error;
+ },onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"charms"]});toast.success(ar?"تم حفظ خطة التمائم":"Charm plan saved");},onError:e=>toast.error(e.message)});
+ if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
+ return <div className="space-y-4">
+  <div><h2 className="text-xl font-bold">{ar?"حاسبة تمائم الحاكم":"Governor Charm Calculator"}</h2><p className="text-sm text-muted">{ar?"احسب تكلفة وقوة وزيادة الإحصائيات ونقاط الحدث للتمائم من المستوى الحالي إلى الهدف.":"Calculate charm materials, power, stat gain and event points from current to target level."}</p></div>
+  <Card className="grid gap-3 sm:grid-cols-2">
+   <Field label={ar?"المستوى الحالي":"Current level"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={from} onChange={e=>{setFrom(e.target.value);if(Number(e.target.value)>Number(to))setTo(e.target.value)}}>{Array.from({length:23},(_,i)=><option key={i} value={i}>{i===0?(ar?"غير مطوّر":"Not owned"):"Level "+i}</option>)}</select></Field>
+   <Field label={ar?"المستوى المستهدف":"Target level"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={to} onChange={e=>setTo(e.target.value)}>{Array.from({length:23},(_,i)=><option key={i} value={i} disabled={i<a}>{i===0?(ar?"غير مطوّر":"Not owned"):"Level "+i}</option>)}</select></Field>
+   <Field label={ar?"عدد التمائم (حتى 18)":"Number of charms (up to 18)"}><Input type="number" min="0" max="18" value={count} onChange={e=>setCount(e.target.value)}/></Field>
+   <Field label={ar?"الحدث":"Event"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value)}><option value="hog">Hall of Governors</option><option value="kvk">Kingdom of Power</option><option value="sg">Strongest Governor</option><option value="brawl">Alliance Brawl</option><option value="officer">Officer Project</option></select></Field>
+  </Card>
+  <Card className="space-y-3">
+   <h3 className="font-semibold">{ar?"المواد المتاحة (اختياري)":"Inventory (optional)"}</h3>
+   <div className="grid grid-cols-2 gap-3"><Field label={ar?"أدلة التمائم":"Charm Guides"}><Input type="number" min="0" value={guides} onChange={e=>setGuides(e.target.value)}/></Field><Field label={ar?"تصميمات التمائم":"Charm Designs"}><Input type="number" min="0" value={designs} onChange={e=>setDesigns(e.target.value)}/></Field></div>
+  </Card>
+  <Card className="space-y-3">
+   <h3 className="font-semibold">{ar?"نتيجة الترقية":"Upgrade result"}</h3>
+   <div className="grid grid-cols-2 gap-2">
+    {[[ar?"أدلة مطلوبة":"Guides required",totals.guides*n],[ar?"تصميمات مطلوبة":"Designs required",totals.designs*n],[ar?"القوة المكتسبة":"Power gained",totals.power*n],[ar?"زيادة الصحة والفتك":"Health & lethality gain",totals.stats+"%"]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{typeof value==="number"?nf(value):value}</b></div>)}
+   </div>
+   <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"نقاط الحدث — "+eventName:"Event points — "+eventName}</p><b className="text-2xl tabular-nums">{nf(totals.score*n*multiplier)}</b><p className="text-xs text-muted">{ar?"مضاعف النقاط لكل نقطة تقييم: ":"Event multiplier per score point: "}{nf(multiplier)}</p></div>
+   <div className="grid grid-cols-2 gap-2 text-sm"><p>{ar?"نقص الأدلة: ":"Guides short: "}<b>{nf(Math.max(0,totals.guides*n-(Number(guides)||0)))}</b></p><p>{ar?"نقص التصميمات: ":"Designs short: "}<b>{nf(Math.max(0,totals.designs*n-(Number(designs)||0)))}</b></p></div>
+   <p className="text-xs text-muted">{ar?"الحساب يفترض أن كل التمائم المختارة تنتقل بين المستويين نفسيهما. نقاط الأحداث تقديرية حسب جدول الحدث المختار، وتُحتسب في يوم الحدث المناسب فقط.":"Assumes every selected charm moves through the same levels. Event points use the selected event's published scoring multiplier and apply only on its matching scoring day."}</p>
+   <div className="flex justify-end"><Button variant="primary" disabled={save.isPending} onClick={()=>save.mutate()}>{ar?"حفظ الخطة للحساب النشط":"Save plan to active account"}</Button></div>
+  </Card>
+ </div>;
+}
+
 const KINGDOM_AGE_MILESTONES=[
 {from:1,to:1,title:"Generation 1 heroes",type:"heroes"},
 {from:14,to:14,title:"Plains fog clears",type:"map"},
