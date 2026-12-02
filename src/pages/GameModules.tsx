@@ -67,11 +67,11 @@ export function HeroGearPlannerPage(){
    <div className="rounded-xl bg-panel2 p-3 text-sm"><p>{ar?"قيمة القطعة الحالية":"Current piece stat"}: <b>{currentStat.toFixed(2)}%</b></p><p>{ar?"بعد الترقية":"After upgrade"}: <b>{projected.toFixed(2)}%</b></p><p className="text-emerald-400">{ar?"الزيادة المتوقعة":"Projected gain"}: <b>+{(projected-currentStat).toFixed(2)} نقطة مئوية</b></p></div>
    <p className="text-xs text-muted">{ar?"حساب تقديري لقيمة Health/Lethality حسب مستوى القطعة وMastery. لا يشمل زيادات Attack/Defense الثابتة الناتجة عن Imbuement.":"Estimate of gear Health/Lethality from enhancement and mastery. Flat Attack/Defense Imbuement bonuses are not included."}</p>{requiredMastery>0&&<p className={masteryReady?"text-xs text-emerald-400":"text-xs text-amber-400"}>{ar?"الـMastery المطلوبة للهدف: ":"Mastery required for target: "}{requiredMastery}{masteryReady?" ✓":ar?" — زوّد الـMastery قبل الوصول للهدف":" — raise Mastery before reaching this target"}</p>}
   </Card>
-  <Card className="space-y-3">
+  {hero?.rarity==="Mythic"&&<Card className="space-y-3">
    <h3 className="font-semibold">{ar?"سلاح البطل الحصري":"Hero Exclusive Weapon"}</h3>
    <div className="grid gap-3 sm:grid-cols-2"><Field label={ar?"مستوى السلاح الحالي (0–10)":"Current weapon level (0–10)"}><Input type="number" min="0" max="10" value={weapon} onChange={e=>W(e.target.value)}/></Field><Field label={ar?"المستوى المستهدف":"Target weapon level"}><Input type="number" min="0" max="10" value={targetWeapon} onChange={e=>TW(e.target.value)}/></Field></div>
    <div className="rounded-xl bg-panel2 p-3 text-sm"><p>{ar?"Widgets المطلوبة":"Widgets required"}: <b>{widgets}</b></p><p className="text-xs text-muted">{ar?"تكلفة السلاح من المستوى الحالي للمستهدف؛ كل بطل يستخدم Widget الخاص به.":"Cost from current to target level; each hero uses their own exclusive Widget."}</p></div>
-  </Card>
+  </Card>}
   <Card className="space-y-3">
    <h3 className="font-semibold">{ar?"إحصائيات البطل الحالية":"Hero stats"}</h3>
    <div className="grid grid-cols-2 gap-3">{(["attack","defense","health","lethality"] as const).map(k=><Field label={ar?({attack:"الهجوم",defense:"الدفاع",health:"الصحة",lethality:"الفتك"} as any)[k]:k[0].toUpperCase()+k.slice(1)}><Input type="number" value={stats[k]} onChange={e=>ST(p=>({...p,[k]:e.target.value}))} placeholder="—"/></Field>)}</div>
