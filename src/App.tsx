@@ -12,7 +12,7 @@ import OnboardingPage from "./pages/OnboardingPage";
 import DashboardPage from "./pages/DashboardPage";
 import AccountsPage from "./pages/AccountsPage";
 import { HeroesManagerPage, PetsManagerPage, TroopTrainingCalculatorPage, KingdomTimelinePage, SimpleTrackerPage } from "./pages/GameModules";
-import { ChangeLogPage, PlaceholderPage, SettingsPage, SnapshotsPage, SyncPage } from "./pages/SystemPages";
+import { ChangeLogPage, SettingsPage, SnapshotsPage, SyncPage } from "./pages/SystemPages";
 
 const rootRoute = createRootRoute({ component: AppShell });
 const routeTree = rootRoute.addChildren([
