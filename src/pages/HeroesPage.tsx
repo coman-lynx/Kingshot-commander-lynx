@@ -63,7 +63,7 @@ export default function HeroesPage() {
  };
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
  return <div className="space-y-4">
-  <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">{t("heroes")}</h2><p className="mt-1 text-sm text-muted">{activeAccount.account_name} · {t("heroVerifiedOnly")}</p></div><Button variant="primary" onClick={()=>start()}><Plus size={16}/>{t("addHero")}</Button></div>
+  <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">{t("heroes")}</h2><p className="mt-1 text-sm text-muted">{activeAccount.account_name}</p></div><Button variant="primary" onClick={()=>start()}><Plus size={16}/>{t("addHero")}</Button></div>
   <Card className="p-4"><div className="relative"><Search size={16} className="absolute start-3 top-3 text-muted"/><Input className="ps-9" placeholder={t("search")} value={search} onChange={e=>setSearch(e.target.value)}/></div></Card>
   {query.isLoading?<p className="py-10 text-center text-sm text-muted">{t("loading")}</p>:query.error?<EmptyState title={t("error")} detail={query.error.message}/>:filtered.length?<div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{filtered.map(r=>{
    const d=r.data as Partial<HeroInput>;
@@ -72,7 +72,7 @@ export default function HeroesPage() {
     <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-panel2/70 p-3"><Stat label={t("level")} value={d.level??"—"}/><Stat label={t("rarity")} value={d.rarity??"—"}/><Stat label={t("weaponLevel")} value={d.exclusive_weapon_level??"—"}/></div>
     <div className="mt-3 flex items-center justify-between gap-2"><span className="text-[11px] text-muted">{t("updated")} {new Date(r.updated_at).toLocaleDateString(language)}</span><div className="flex gap-1"><Button size="icon" variant="ghost" onClick={()=>start(r)} aria-label={t("edit")}><Pencil size={15}/></Button><Button size="icon" variant="ghost" onClick={()=>remove(r)} aria-label={t("delete")}><Trash2 size={15}/></Button></div></div>
    </Card>;
-  })}</div>:<EmptyState title={t("noHeroes")} detail={search?t("noResults"):t("heroVerifiedOnly")}/>}
+  })}</div>:<EmptyState title={t("noHeroes")} detail={search?t("noResults"):t("noHeroes")}/>}
   <Dialog open={open} onOpenChange={setOpen} title={editing?t("edit"):t("addHero")}>
    <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
     <div className="sm:col-span-2"><Field label={t("generation")}><select required className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3 text-sm" value={draft.generation} onChange={e=>{setDraft(p=>({...p,generation:e.target.value,hero_name:""}));}}><option value="">اختر الجيل أولًا</option>{generations.map(g=><option key={g} value={g}>Generation {g}</option>)}</select></Field>
