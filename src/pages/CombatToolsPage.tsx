@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Shield, Target, Trophy } from "lucide-react";
+import { Shield, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { Badge, Button, Card, EmptyState, Field, Input } from "../components/ui";
 import { useAppContext } from "../lib/app-context";
@@ -122,48 +122,6 @@ export function FormationBuilderPage() {
         <div className="flex items-start justify-between gap-2"><div><b>{row.record_name}</b><p className="text-xs text-muted">{String((row.data as any).purpose ?? "custom")}</p></div><Badge>{numberValue((row.data as any).ratios?.infantry)} / {numberValue((row.data as any).ratios?.cavalry)} / {numberValue((row.data as any).ratios?.archers)}</Badge></div>
         <Button className="mt-3 w-full" onClick={()=>load(row)}>{ar ? "تحميل للتعديل" : "Load to edit"}</Button>
       </Card>)}</div> : <EmptyState title={ar ? "لا توجد تشكيلات محفوظة" : "No saved formations"} />}</div>
-  </div>;
-}
-
-export function BearHuntPlannerPage() {
-  const { activeAccount, language, t } = useAppContext();
-  const ar = language === "ar";
-  const q = useSavedRecords(activeAccount?.id, "formations");
-  const [name, setName] = useState("Attempt 1");
-  const [marchSize, setMarchSize] = useState("");
-  const [infantry, setInfantry] = useState("");
-  const [cavalry, setCavalry] = useState("");
-  const [archers, setArchers] = useState("");
-  const [rallySize, setRallySize] = useState("");
-  const [observedScore, setObservedScore] = useState("");
-  const [heroLineup, setHeroLineup] = useState("");
-  const [notes, setNotes] = useState("");
-  const [attemptStamp, setAttemptStamp] = useState(() => new Date().toISOString());
-  const total = numberValue(infantry) + numberValue(cavalry) + numberValue(archers);
-  const countValid = [infantry,cavalry,archers].every(v=>v.trim()!=="" && Number(v)>=0) && total>0;
-  const derived = countValid && marchSize.trim() && Number(marchSize)>0
-    ? { infantry: Math.floor(Number(marchSize)*numberValue(infantry)/total), cavalry: Math.floor(Number(marchSize)*numberValue(cavalry)/total) }
-    : null;
-  const counts = derived ? { infantry: derived.infantry, cavalry: derived.cavalry, archers: Math.max(0,Number(marchSize)-derived.infantry-derived.cavalry) } : null;
-  const save = useSaveRecord(activeAccount?.id ?? "", "formations", "Bear Hunt: " + name.trim() + " · " + attemptStamp, {
-    tool: "bear_hunt", troop_weights: { infantry:numberValue(infantry), cavalry:numberValue(cavalry), archers:numberValue(archers) },
-    march_size: marchSize.trim()?numberValue(marchSize):null, rally_size:rallySize.trim()?numberValue(rallySize):null,
-    observed_score:observedScore.trim()?numberValue(observedScore):null, hero_lineup:heroLineup.trim(), notes:notes.trim(), updated_at:new Date().toISOString(),
-  }, () => setAttemptStamp(new Date().toISOString()));
-  if (!activeAccount) return <EmptyState title={t("selectAccountFirst")} />;
-  return <div className="space-y-4">
-    <div><h2 className="text-xl font-bold">{ar ? "مخطط صيد الدب" : "Bear Hunt Planner"}</h2><p className="mt-1 text-sm text-muted">{ar ? "خطط لتوزيع المسيرة والتجمع وسجل نتائجك الفعلية لمقارنة المحاولات. لا نحسب نقاطًا افتراضية." : "Plan march composition and rally size, then record observed results to compare attempts. No fictional score formula is used."}</p></div>
-    <Card className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2"><Field label={ar?"اسم الخطة":"Plan name"}><Input value={name} onChange={e=>setName(e.target.value)}/></Field><Field label={ar?"حجم المسيرة":"March size"}><Input type="number" min="1" value={marchSize} onChange={e=>setMarchSize(e.target.value)}/></Field></div>
-      <p className="text-sm font-semibold">{ar?"أوزان توزيع القوات (نسبية)":"Troop allocation weights (relative)"}</p>
-      <div className="grid gap-3 sm:grid-cols-3">{([{key:"infantry",value:infantry,set:setInfantry},{key:"cavalry",value:cavalry,set:setCavalry},{key:"archers",value:archers,set:setArchers}] as const).map(x=><Field key={x.key} label={ar?troopNames[x.key].ar:troopNames[x.key].en}><Input type="number" min="0" value={x.value} onChange={e=>x.set(e.target.value)}/></Field>)}</div>
-      {counts && <div className="rounded-xl bg-panel2 p-3"><p className="text-sm font-semibold">{ar?"توزيع المسيرة المحسوب":"Calculated march allocation"}</p><div className="mt-2 grid grid-cols-3 gap-2 text-center text-xs">{(["infantry","cavalry","archers"] as const).map(k=><div key={k}><p className="text-muted">{ar?troopNames[k].ar:troopNames[k].en}</p><b className="text-base">{counts[k].toLocaleString()}</b></div>)}</div><p className="mt-2 text-[10px] text-muted">{ar?"تقسيم حسابي فقط بناءً على الأوزان التي أدخلتها، وليس توصية قتالية.":"Arithmetic allocation from your own weights; not a combat recommendation."}</p></div>}
-      <Field label={ar?"الأبطال المشاركون (اختياري)":"Heroes used (optional)"}><Input value={heroLineup} onChange={e=>setHeroLineup(e.target.value)} placeholder={ar?"أسماء الأبطال بالترتيب":"Hero names in order"}/></Field>
-      <div className="grid gap-3 sm:grid-cols-2"><Field label={ar?"حجم التجمع (اختياري)":"Rally size (optional)"}><Input type="number" min="1" value={rallySize} onChange={e=>setRallySize(e.target.value)}/></Field><Field label={ar?"النقاط الفعلية المسجلة":"Observed score"}><Input type="number" min="0" value={observedScore} onChange={e=>setObservedScore(e.target.value)}/></Field></div>
-      <Field label={ar?"ملاحظات / إعدادات القائد":"Notes / rally settings"}><Input value={notes} onChange={e=>setNotes(e.target.value)}/></Field>
-      <div className="flex justify-end"><Button variant="primary" disabled={!name.trim() || !countValid || save.isPending} onClick={()=>save.mutate()}><Target size={16}/>{ar?"حفظ خطة الدب":"Save Bear plan"}</Button></div>
-    </Card>
-    <div><h3 className="mb-2 font-bold">{ar?"الخطط والنتائج المحفوظة":"Saved plans and results"}</h3>{q.isLoading?<p className="text-sm text-muted">{t("loading")}</p>:q.data?.filter(r=>(r.data as any).tool==="bear_hunt").length?<div className="grid gap-2 sm:grid-cols-2">{[...q.data.filter(r=>(r.data as any).tool==="bear_hunt")].sort((a,b)=>numberValue((b.data as any).observed_score,-1)-numberValue((a.data as any).observed_score,-1)).map((r,i)=><Card key={r.id}><div className="flex justify-between gap-2"><div><b>{i+1}. {r.record_name}</b><p className="mt-1 text-xs text-muted">{String((r.data as any).hero_lineup||"—")}</p></div><Badge>{(r.data as any).observed_score==null?"—":Number((r.data as any).observed_score).toLocaleString()}</Badge></div><p className="mt-2 text-xs text-muted">{ar?"النقاط المسجلة فعليًا":"Observed score"} · {new Date(r.updated_at).toLocaleDateString()}</p><p className="mt-1 text-xs text-muted">{String((r.data as any).troop_weights?.infantry??0)} / {String((r.data as any).troop_weights?.cavalry??0)} / {String((r.data as any).troop_weights?.archers??0)}</p></Card>)}</div>:<EmptyState title={ar?"لا توجد نتائج محفوظة بعد":"No saved Bear Hunt results yet"}/>}</div>
   </div>;
 }
 
