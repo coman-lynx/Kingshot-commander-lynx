@@ -17,9 +17,6 @@ const emptyDraft:Draft={
   account_name:"",player_name:"",kingdom:"",total_power:"",external_player_id:"",
   notes:"",primary:false,dateMode:"date",openingDay:"",openingMonth:"",openingYear:"",ageDays:"",
 };
-function localDateParts(date:Date) {
-  return {day:String(date.getDate()),month:String(date.getMonth()+1),year:String(date.getFullYear())};
-}
 function ageInDays(iso:string) {
   const [y,m,d]=iso.split("-").map(Number);
   const start=Date.UTC(y,m-1,d);
