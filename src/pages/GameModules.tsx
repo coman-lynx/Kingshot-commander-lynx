@@ -323,7 +323,7 @@ const TC_BASE_STEPS=[
 ["TC 20",21000000,21000000,4300000,1000000,0,0,295080,431800],["TC 21",27000000,27000000,5400000,1300000,0,0,385140,489200],
 ["TC 22",36000000,36000000,7200000,1800000,0,0,578940,575300],["TC 23",44000000,44000000,8900000,2200000,0,0,811200,661400],
 ["TC 24",60000000,60000000,12000000,3000000,0,0,1131780,747500],["TC 25",81000000,81000000,16000000,4000000,0,0,1585320,833600],
-["TC 26",100000000,100000000,21000000,5200000,0,0,1823160,960100],["TC 27",140000000,140000000,29000000,7400000,0,0,2190180,1086600],
+["TC 26",100000000,100000000,21000000,5200000,0,0,1823160,960100],["TC 27",140000000,140000000,24000000,7400000,0,0,2190180,1086600],
 ["TC 28",190000000,190000000,39000000,9900000,0,0,2521920,1213100],["TC 29",240000000,240000000,49000000,12000000,0,0,2894520,1339600],
 ["TC 30",300000000,300000000,60000000,15000000,0,0,3472020,1523500],
 ["TC 30-1",67000000,67000000,13000000,3300000,132,0,604800,1600000],["TC 30-2",67000000,67000000,13000000,3300000,132,0,604800,1600000],
@@ -357,9 +357,9 @@ const TC_UPGRADE_STEPS:any[]=[...TC_BASE_STEPS,...TC_TG_STEPS];
 const fmtBuildTime=(seconds:number)=>{const n=Math.max(0,Math.floor(seconds));const d=Math.floor(n/86400),h=Math.floor(n%86400/3600),m=Math.floor(n%3600/60);return [d?d+"d":"",h?h+"h":"",m?m+"m":""].filter(Boolean).join(" ")||"0m";};
 export function BuildingsUpgradeCalculatorPage(){
  const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
- const [from,setFrom]=useState("30");const [to,setTo]=useState("31");const [speed,setSpeed]=useState("0");const [reduction,setReduction]=useState("0");const [event,setEvent]=useState("hog");const [speedupMinutes,setSpeedupMinutes]=useState("0");
+ const [from,setFrom]=useState("29");const [to,setTo]=useState("30");const [speed,setSpeed]=useState("0");const [reduction,setReduction]=useState("0");const [event,setEvent]=useState("hog");const [speedupMinutes,setSpeedupMinutes]=useState("0");
  const a=Math.max(0,Math.min(TC_UPGRADE_STEPS.length-1,Number(from)||0)),b=Math.max(a,Math.min(TC_UPGRADE_STEPS.length-1,Number(to)||0));
- const steps=TC_UPGRADE_STEPS.slice(a,b);const sum=(i:number)=>steps.reduce((v:number,row:any)=>v+Number(row[i]||0),0);
+ const steps=TC_UPGRADE_STEPS.slice(a+1,b+1);const sum=(i:number)=>steps.reduce((v:number,row:any)=>v+Number(row[i]||0),0);
  const costFactor=1-Math.max(0,Math.min(100,Number(reduction)||0))/100;const timeFactor=1+Math.max(0,Number(speed)||0)/100;
  const bread=sum(1)*costFactor,wood=sum(2)*costFactor,stone=sum(3)*costFactor,iron=sum(4)*costFactor,tg=sum(5),ttg=sum(6),baseTime=sum(7),time=baseTime/timeFactor;
  const power=Math.max(0,Number(TC_UPGRADE_STEPS[b][8])-Number(TC_UPGRADE_STEPS[a][8]));
