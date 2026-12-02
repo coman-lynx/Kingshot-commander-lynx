@@ -653,33 +653,77 @@ const KINGDOM_AGE_MILESTONES=[
 {from:520,to:547,title:"Generation 8 heroes",type:"heroes"},
 ];
 function dateAtKingdomDay(opened:string,day:number){const d=new Date(opened+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+day-1);return d.toISOString().slice(0,10)}
+function kingdomDateFromParts(day:string,month:string,year:string):string|null {
+ const d=Number(day),m=Number(month),y=Number(year);
+ if(!day||!month||!year||!Number.isInteger(d)||!Number.isInteger(m)||!Number.isInteger(y)||y<2019||y>new Date().getFullYear()||m<1||m>12||d<1||d>31)return null;
+ const date=new Date(Date.UTC(y,m-1,d));const now=new Date();
+ const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+ if(date.getUTCFullYear()!==y||date.getUTCMonth()!==m-1||date.getUTCDate()!==d||date.getTime()>today)return null;
+ return date.toISOString().slice(0,10);
+}
+function kingdomDateFromAge(days:number):string {
+ const now=new Date();
+ return new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()-days)).toISOString().slice(0,10);
+}
+function kingdomElapsedDays(iso:string):number {
+ const [y,m,d]=iso.split("-").map(Number);const now=new Date();
+ return Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(y,m-1,d))/86400000);
+}
 export function KingdomTimelinePage(){
  const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
- const savedOpened=String(activeAccount?.metadata?.kingdom_opened_at??"");
- const [opened,setOpened]=useState(savedOpened);
+ const savedOpened=String(activeAccount?.metadata?.kingdom_opening_date??activeAccount?.metadata?.kingdom_opened_at??"");
+ const [opened,setOpened]=useState(savedOpened);const [mode,setMode]=useState<"date"|"age">("date");
+ const [day,setDay]=useState("");const [month,setMonth]=useState("");const [year,setYear]=useState("");const [ageDays,setAgeDays]=useState("");
  const [saving,setSaving]=useState(false);
- useEffect(()=>setOpened(savedOpened),[activeAccount?.id,savedOpened]);
+ useEffect(()=>{
+  setOpened(savedOpened);
+  const [y="",m="",d=""]=savedOpened?savedOpened.split("-"):[];
+  setYear(y);setMonth(m);setDay(d);setAgeDays(savedOpened?String(kingdomElapsedDays(savedOpened)):"");setMode("date");
+ },[activeAccount?.id,savedOpened]);
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
- const today=new Date().toISOString().slice(0,10);
- const valid=/^\\d{4}-\\d{2}-\\d{2}$/.test(opened)&&!Number.isNaN(Date.parse(opened+"T00:00:00Z"));
- const age=valid?Math.floor((Date.parse(today+"T00:00:00Z")-Date.parse(opened+"T00:00:00Z"))/86400000)+1:null;
- const save=async()=>{if(!valid){toast.error(ar?"أدخل تاريخ افتتاح صحيح":"Enter a valid opening date");return;}setSaving(true);const {error}=await supabase.from("player_accounts").update({metadata:{...(activeAccount.metadata??{}),kingdom_opened_at:opened}}).eq("id",activeAccount.id);setSaving(false);if(error){toast.error(error.message);return;}await qc.invalidateQueries({queryKey:["accounts"]});toast.success(ar?"تم حفظ تاريخ المملكة":"Kingdom opening date saved");};
+ const dateFromFields=kingdomDateFromParts(day,month,year);
+ const ageNumber=Number(ageDays);
+ const dateFromAge=ageDays!==""&&Number.isInteger(ageNumber)&&ageNumber>=0&&ageNumber<=5000?kingdomDateFromAge(ageNumber):null;
+ const selectedDate=mode==="date"?dateFromFields:dateFromAge;
+ const valid=!!selectedDate;
+ const elapsed=opened?kingdomElapsedDays(opened):null;
+ const kingdomDay=elapsed===null?null:elapsed+1;
+ const save=async()=>{
+  if(!selectedDate){toast.error(ar?"أدخل تاريخًا صحيحًا أو عمرًا صحيحًا بالأيام":"Enter a valid date or whole-number age in days");return;}
+  setSaving(true);
+  const {error}=await supabase.from("player_accounts").update({metadata:{...(activeAccount.metadata??{}),kingdom_opening_date:selectedDate}}).eq("id",activeAccount.id);
+  setSaving(false);
+  if(error){toast.error(error.message);return;}
+  setOpened(selectedDate);
+  const [y,m,d]=selectedDate.split("-");setYear(y);setMonth(m);setDay(d);setAgeDays(String(kingdomElapsedDays(selectedDate)));setMode("date");
+  await qc.invalidateQueries({queryKey:["accounts"]});toast.success(ar?"تم حفظ تاريخ المملكة":"Kingdom opening date saved");
+ };
+ const milestoneAge=opened?kingdomElapsedDays(opened)+1:null;
  return <div className="space-y-4">
   <div><h2 className="text-xl font-bold">{ar?"الجدول الزمني للمملكة":"Kingdom Timeline"}</h2><p className="text-sm text-muted">{ar?"كل المواعيد محسوبة من يوم افتتاح المملكة المحددة في الحساب النشط":"All milestones are calculated from the opening date of the currently selected account's kingdom."}</p></div>
   <Card className="space-y-3">
    <div className="grid gap-3 sm:grid-cols-3">
     <div><p className="text-xs text-muted">{ar?"الحساب":"Account"}</p><b>{activeAccount.account_name}</b></div>
     <div><p className="text-xs text-muted">{ar?"رقم المملكة":"Kingdom"}</p><b>#{activeAccount.kingdom??"—"}</b></div>
-    <div><p className="text-xs text-muted">{ar?"عمر المملكة":"Kingdom age"}</p><b>{age===null?"—":age+(ar?" يوم":" days")}</b></div>
+    <div><p className="text-xs text-muted">{ar?"عمر المملكة":"Kingdom age"}</p><b>{elapsed===null?"—":elapsed+(ar?" يوم":" days")}</b><p className="text-[10px] text-muted">{kingdomDay===null?"":(ar?"يوم المملكة ":"Kingdom day ")+kingdomDay}</p></div>
    </div>
-   <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-    <div className="min-w-0 flex-1"><Field label={ar?"تاريخ افتتاح المملكة":"Kingdom opening date"}><Input type="date" value={opened} onChange={e=>setOpened(e.target.value)}/></Field></div>
-    <Button variant="primary" disabled={saving||!valid||opened===savedOpened} onClick={save}>{saving?(ar?"جارٍ الحفظ":"Saving…"):(ar?"حفظ التاريخ":"Save date")}</Button>
+   <div className="space-y-3">
+    <Field label={ar?"طريقة تحديد العمر":"How to set kingdom age"}>
+     <select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={mode} onChange={e=>setMode(e.target.value as "date"|"age")}>
+      <option value="date">{ar?"تاريخ الافتتاح":"Opening date"}</option><option value="age">{ar?"العمر بالأيام":"Age in days"}</option>
+     </select>
+    </Field>
+    {mode==="date"?<div className="grid grid-cols-3 gap-2">
+     <Field label={ar?"اليوم":"Day"}><Input inputMode="numeric" maxLength={2} placeholder="DD" value={day} onChange={e=>setDay(e.target.value.replace(/\D/g,"").slice(0,2))}/></Field>
+     <Field label={ar?"الشهر":"Month"}><Input inputMode="numeric" maxLength={2} placeholder="MM" value={month} onChange={e=>setMonth(e.target.value.replace(/\D/g,"").slice(0,2))}/></Field>
+     <Field label={ar?"السنة":"Year"}><Input inputMode="numeric" maxLength={4} placeholder="YYYY" value={year} onChange={e=>setYear(e.target.value.replace(/\D/g,"").slice(0,4))}/></Field>
+    </div>:<Field label={ar?"عمر المملكة بالأيام":"Kingdom age in days"}><Input inputMode="numeric" value={ageDays} onChange={e=>setAgeDays(e.target.value.replace(/\D/g,"").slice(0,4))} placeholder="300"/></Field>}
+    <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted">{ar?"تاريخ الافتتاح المحسوب: ":"Calculated opening date: "}<b>{selectedDate??"—"}</b></p><Button variant="primary" disabled={saving||!valid||selectedDate===opened} onClick={save}>{saving?(ar?"جارٍ الحفظ":"Saving…"):(ar?"حفظ التاريخ":"Save date")}</Button></div>
    </div>
-   <p className="text-xs text-muted">{ar?"التاريخ محفوظ مع الحساب نفسه؛ عند تبديل الحساب يتغير التايم لاين تلقائيًا.":"The date is saved on this account. Switching accounts automatically switches the timeline too."}</p>
+   <p className="text-xs text-muted">{ar?"تقدر تعرف التاريخ من مبنى النصب التذكاري، أول مهمة للمملكة. التاريخ محفوظ مع الحساب نفسه.":"Find the opening date in the Monument building's first Kingdom mission. The date is saved with this account."}</p>
   </Card>
-  {!valid?<Card><p className="text-sm text-muted">{ar?"أدخل تاريخ افتتاح المملكة لهذا الحساب لعرض المراحل والتواريخ المتوقعة.":"Enter this account kingdom's opening date to calculate milestone dates."}</p></Card>:<div className="space-y-2">
-   {KINGDOM_AGE_MILESTONES.map(x=>{const fromDate=dateAtKingdomDay(opened,x.from),toDate=dateAtKingdomDay(opened,x.to);const status=age!==null&&age>x.to?"done":age!==null&&age>=x.from?"current":"upcoming";const title=ar?({"Generation 1 heroes":"أبطال الجيل الأول","Plains fog clears":"انكشاف ضباب السهول","Generation 2 heroes":"أبطال الجيل الثاني","Fertile Land fog clears":"انكشاف ضباب الأراضي الخصبة","Alliance Resource Exchange":"تبادل موارد التحالف","First Castle Battle":"أول معركة للقلعة","Generation 1 pets":"حيوانات الجيل الأول","Age of Truegold":"عصر الذهب الحقيقي","Generation 2 pets / first KvK eligibility":"حيوانات الجيل الثاني / أهلية أول KvK","Generation 3 heroes & pets":"أبطال وحيوانات الجيل الثالث","Truegold 5":"الذهب الحقيقي 5","Generation 4 heroes & pets":"أبطال وحيوانات الجيل الرابع","War Academy":"أكاديمية الحرب","Generation 5 heroes & pets":"أبطال وحيوانات الجيل الخامس","Truegold 8":"الذهب الحقيقي 8","Generation 6 heroes & pets":"أبطال وحيوانات الجيل السادس","Generation 7 heroes & pets":"أبطال وحيوانات الجيل السابع","Advanced Truegold Research":"أبحاث الذهب الحقيقي المتقدمة","Generation 8 heroes":"أبطال الجيل الثامن"} as Record<string,string>)[x.title]:x.title;return <Card key={x.title} className="flex items-center gap-3 p-3">
+  {!opened?<Card><p className="text-sm text-muted">{ar?"أدخل تاريخ افتتاح المملكة أو عمرها بالأيام لعرض المراحل والتواريخ المتوقعة.":"Enter the kingdom opening date or its age in days to calculate milestone dates."}</p></Card>:<div className="space-y-2">
+   {KINGDOM_AGE_MILESTONES.map(x=>{const fromDate=dateAtKingdomDay(opened,x.from),toDate=dateAtKingdomDay(opened,x.to);const status=milestoneAge!==null&&milestoneAge>x.to?"done":milestoneAge!==null&&milestoneAge>=x.from?"current":"upcoming";const title=ar?({"Generation 1 heroes":"أبطال الجيل الأول","Plains fog clears":"انكشاف ضباب السهول","Generation 2 heroes":"أبطال الجيل الثاني","Fertile Land fog clears":"انكشاف ضباب الأراضي الخصبة","Alliance Resource Exchange":"تبادل موارد التحالف","First Castle Battle":"أول معركة للقلعة","Generation 1 pets":"حيوانات الجيل الأول","Age of Truegold":"عصر الذهب الحقيقي","Generation 2 pets / first KvK eligibility":"حيوانات الجيل الثاني / أهلية أول KvK","Generation 3 heroes & pets":"أبطال وحيوانات الجيل الثالث","Truegold 5":"الذهب الحقيقي 5","Generation 4 heroes & pets":"أبطال وحيوانات الجيل الرابع","War Academy":"أكاديمية الحرب","Generation 5 heroes & pets":"أبطال وحيوانات الجيل الخامس","Truegold 8":"الذهب الحقيقي 8","Generation 6 heroes & pets":"أبطال وحيوانات الجيل السادس","Generation 7 heroes & pets":"أبطال وحيوانات الجيل السابع","Advanced Truegold Research":"أبحاث الذهب الحقيقي المتقدمة","Generation 8 heroes":"أبطال الجيل الثامن"} as Record<string,string>)[x.title]:x.title;return <Card key={x.title} className="flex items-center gap-3 p-3">
     <CalendarDays className="shrink-0 text-gold" size={18}/>
     <div className="min-w-0 flex-1"><b className="text-sm">{title}</b><p className="text-xs text-muted">{ar?"يوم المملكة ":"Kingdom day "}{x.from===x.to?x.from:x.from+"–"+x.to} · {fromDate===toDate?fromDate:fromDate+" → "+toDate}</p></div>
     <Badge className={status==="done"?"border-emerald-500/30 bg-emerald-500/10 text-emerald-300":status==="current"?"border-amber-500/30 bg-amber-500/10 text-amber-300":"border-line bg-panel2 text-muted"}>{status==="done"?(ar?"مكتمل":"Passed"):status==="current"?(ar?"المرحلة الحالية":"Current window"):(ar?"قادم":"Upcoming")}</Badge>
