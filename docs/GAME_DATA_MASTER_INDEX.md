@@ -47,7 +47,7 @@ Both tables have RLS enabled and SELECT-only policies for `anon` and `authentica
 Imported from the current app's calculator constants and source-checked game reference tables:
 - `governor_gear`: 58 base tier rows expanded into 186 calculator steps, including Red T6 3-star and the app's five-part progression interpolation. Status remains **partial / cross-checked** because interpolated fractional stage costs and stats still need direct in-game validation.
 - `governor_charms`: 22 base levels expanded into 90 calculator steps for the existing planner. Status remains **partial / cross-checked** because intermediate fractional steps are derived by equal division and need in-game validation.
-- `pets`: Generation 1 Gray Wolf, Lynx and Bison milestone tables (17 cumulative breakthrough rows) with Pet Food, Growth Manuals, Nutrient Potions, Promotion Medallions and SG/KvK/Brawl event points. Status remains **partial / cross-checked**; later generations and per-level food XP are not yet imported.
+- `pets`: 14 pets across Generations 1–7 with 117 cumulative breakthrough milestone rows with Pet Food, Growth Manuals, Nutrient Potions, Promotion Medallions and SG/KvK/Brawl event points. Status remains **partial / cross-checked**; per-level food XP and random refinement are not included; the milestone costs are cross-checked.
 
 The source registry currently contains 6 sources and 24 dataset domains. The other 22 datasets are catalogued but not yet imported as complete per-level payloads.
 
@@ -91,7 +91,7 @@ Unknown data must be labelled unavailable or provisional, never guessed. Do not 
 - `/resources` is a SimpleTrackerPage.
 - `/mystery-trials` is a SimpleTrackerPage, not a team optimizer.
 - `/upgrade-planner` is a SimpleTrackerPage.
-- `/pet-planner` now calculates Generation 1 breakthrough materials and event points using cumulative milestone differences, compares inventory, and saves per-account plans. Other generations and per-level food costs remain pending. `/pets` continues to track owned pet level/skill.
+- `/pet-planner` now calculates Generation 1–7 breakthrough materials and event points using cumulative milestone differences, compares inventory, and saves per-account plans. Per-level food XP and random refinement remain pending. `/pets` continues to track owned pet level/skill.
 - Hero shard, skill book and exclusive widget calculators are not yet complete.
 - Troop training exists; multi-mode train/promote/speedup and event score coverage need validation.
 - Hero Gear power/stat tables and exact optimizer are not fully integrated.
