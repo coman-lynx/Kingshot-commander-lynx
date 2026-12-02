@@ -25,7 +25,7 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 - Core building costs and construction times currently cover Town Center, Academy, Barracks, Infirmary and Storehouse from KingshotPro (CC BY 4.0).
 - Truegold requirements are included only for buildings present in the source table. War Academy is handled separately from the regular Academy, with TG1–TG8 micro-stages and per-step power in its own route. Other buildings and unsupported tiers are intentionally not fabricated.
 - Building power is included for Town Center, Barracks, Infirmary and Storehouse from published per-level tables; regular Academy power remains unavailable until verified.
-- Governor Gear currently includes the verified base progression through Mythic T2 ★★★; later Red tiers and their intermediate sub-steps remain to be added.
+- Governor Gear includes 58 base rarity steps from Green through Red T6 ★★★. The in-game five-part intermediate sub-steps are not included; event-score values are from MinZap's community table, with two blank score cells filled from adjacent-tier pattern and flagged for in-game verification.
 - Governor Charms support 18 independently planned slots and full levels 1–22. Intermediate 1/5–4/5 steps are not included until their complete cost table is verified.
 - Hero Gear power gain is not yet integrated; the planner currently shows material and stat estimates only.
 - Game data can change after game updates. Important upgrades should be checked against the live in-game preview.
