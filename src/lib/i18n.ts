@@ -3,7 +3,7 @@ export const translations = {
   en: {
     brand: "Kingshot Commander Lynx", workspace: "Workspace", dashboard: "Dashboard",
     accounts: "Game Accounts", heroes: "Heroes", heroGear: "Hero Gear", governorGear: "Governor Gear",
-    charms: "Charms", pets: "Pets", buildings: "Buildings", research: "Research", troops: "Troops",
+    charms: "Charms", pets: "Pets", petPlanner: "Pet Advancement", buildings: "Buildings", research: "Research", troops: "Troops",
     resources: "Resources", formations: "Formations", trials: "Mystery Trials", planner: "Upgrade Planner", troopCalculator: "Training Calculator", timeline: "Kingdom Timeline",
     snapshots: "Snapshots", changeLog: "Change Log", sync: "Sync", settings: "Settings",
     signIn: "Sign in", signUp: "Create account", email: "Email", password: "Password",
@@ -33,7 +33,7 @@ export const translations = {
   ar: {
     brand: "Kingshot Commander Lynx", workspace: "مساحة العمل", dashboard: "لوحة التحكم",
     accounts: "حسابات اللعبة", heroes: "الأبطال", heroGear: "معدات الأبطال", governorGear: "معدات الحاكم",
-    charms: "التمائم", pets: "الحيوانات", buildings: "المباني", research: "الأبحاث", troops: "القوات",
+    charms: "التمائم", pets: "الحيوانات", petPlanner: "حاسبة تطوير الحيوانات", buildings: "المباني", research: "الأبحاث", troops: "القوات",
     resources: "الموارد", formations: "التشكيلات", trials: "الاختبارات الغامضة", planner: "مخطط التطوير", troopCalculator: "حاسبة تدريب وترقية", timeline: "الجدول الزمني للمملكة",
     snapshots: "النسخ المحفوظة", changeLog: "سجل التغييرات", sync: "المزامنة", settings: "الإعدادات",
     signIn: "تسجيل الدخول", signUp: "إنشاء حساب", email: "البريد الإلكتروني", password: "كلمة المرور",
