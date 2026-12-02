@@ -708,7 +708,7 @@ export function BuildingsUpgradeCalculatorPage(){
  };
  const buildingResults:any=Object.fromEntries(buildingOrder.map(n=>[n,calculate(n)]));
  const allRows=buildingOrder.flatMap(n=>buildingResults[n].rows);
- const totals:any={};for(const key of ["bread","wood","stone","iron","gold","tempered","power","baseTime","time"])totals[key]=sumKnown(allRows,key);
+ const totals:any={};const totalsIncomplete:any={};for(const key of ["bread","wood","stone","iron","gold","tempered","power","time"]){totals[key]=allRows.reduce((s,r)=>s+(typeof r[key]==="number"?Number(r[key]):0),0);totalsIncomplete[key]=allRows.some(r=>typeof r[key]!=="number");}const formatTotal=(key:string)=>key==="time"?fmtBuildTime(totals[key])+(totalsIncomplete[key]?" + …":""):nf(totals[key])+(totalsIncomplete[key]?" + …":"");
  const save=useMutation({mutationFn:async()=>{
   if(!activeAccount)throw Error("No active account");
   for(const name of buildingOrder){
@@ -762,9 +762,9 @@ export function BuildingsUpgradeCalculatorPage(){
   <Card className="space-y-3">
    <h3 className="font-semibold">{ar?"الإجمالي لكل المباني":"All-buildings total"}</h3>
    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-    {[[ar?"الطعام":"Bread",totals.bread],[ar?"الخشب":"Wood",totals.wood],[ar?"الحجر":"Stone",totals.stone],[ar?"الحديد":"Iron",totals.iron],[ar?"الذهب الحقيقي":"Truegold",totals.gold],[ar?"الذهب المعالج":"Tempered TG",totals.tempered],[ar?"وقت البناء":"Build time",totals.time===null?null:fmtBuildTime(totals.time)],[ar?"القوة":"Power",totals.power]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{typeof value==="number"?nf(value):value===null?valueLabel(null):value}</b></div>)}
+    {[[ar?"الطعام":"Bread",formatTotal("bread")],[ar?"الخشب":"Wood",formatTotal("wood")],[ar?"الحجر":"Stone",formatTotal("stone")],[ar?"الحديد":"Iron",formatTotal("iron")],[ar?"الذهب الحقيقي":"Truegold",formatTotal("gold")],[ar?"الذهب المعالج":"Tempered TG",formatTotal("tempered")],[ar?"وقت البناء":"Build time",formatTotal("time")],[ar?"القوة":"Power",formatTotal("power")]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{typeof value==="number"?nf(value):value===null?valueLabel(null):value}</b></div>)}
    </div>
-   <p className="text-xs text-muted">{ar?"الخانات التي لا تتوفر لها تكلفة منشورة تظهر كغير متاحة، ولا تدخل في الإجمالي على أنها صفر. تخفيض شاول يطبق على الموارد فقط، ولا يخصم Truegold أو وقت البناء.":"Costs missing from published references are shown as unavailable, never silently treated as zero. Saul reduces resources only; it does not reduce Truegold or build time."}</p>
+   <p className="text-xs text-muted">{ar?"علامة + … تعني أن الإجمالي يعرض الجزء المعروف فقط وهناك خطوة ناقصة في المرجع. الخانات غير المتاحة لا تُحسب كصفر. تخفيض شاول يطبق على الموارد فقط، ولا يخصم Truegold أو وقت البناء.":"Costs missing from published references are shown as unavailable, never silently treated as zero. Saul reduces resources only; it does not reduce Truegold or build time."}</p>
    <div className="flex justify-end"><Button variant="primary" disabled={save.isPending} onClick={()=>save.mutate()}>{ar?"حفظ كل الخطط":"Save all plans"}</Button></div>
   </Card>
  </div>;
