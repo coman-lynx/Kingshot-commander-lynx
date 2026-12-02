@@ -1,4 +1,4 @@
-# Kingshot Command Center
+# Kingshot Lynx Command Center
 
 A public, multi-user planning workspace for Kingshot players. Each player signs in, creates their own account profiles, and keeps their saved progression private to their authenticated user.
 
