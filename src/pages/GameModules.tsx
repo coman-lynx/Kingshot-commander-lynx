@@ -725,7 +725,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
  const extraSpeed=(groundWorks?10:0)+(chiefMinister?10:0);
  const totalSpeed=Math.max(0,Number(constructionSpeed)||0)+extraSpeed;
  const resourceKeys=["bread","wood","stone","iron","gold","tempered","time"];
- const resourceNames:any={bread:ar?"الطعام":"Bread",wood:ar?"الخشب":"Wood",stone:ar?"الحجر":"Stone",iron:ar?"الحديد":"Iron",gold:ar?"الذهب الحقيقي":"Truegold",tempered:ar?"الذهب المعالج":"Tempered TG",time:ar?"وقت البناء":"Build time"};
+ const resourceNames:any={bread:ar?"الطعام":"Bread",wood:ar?"الخشب":"Wood",stone:ar?"الحجر":"Stone",iron:ar?"الحديد":"Iron",gold:ar?"الذهب الحقيقي":"Truegold",tempered:ar?"الذهب المعالج":"Tempered TG",time:ar?"وقت البناء":"Build time",power:ar?"القوة":"Power"};
  const normalRows=(name:string)=>{
   const sourced=sharedBuildingSteps.normal_buildings?.[name];
   if(Array.isArray(sourced)&&sourced.length){
