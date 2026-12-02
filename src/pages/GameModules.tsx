@@ -254,7 +254,7 @@ export function GovernorCharmCalculatorPage(){
   <Card className="space-y-3">
    <h3 className="font-semibold">{ar?"نتيجة الترقية":"Upgrade result"}</h3>
    <div className="grid grid-cols-2 gap-2">
-    {[[ar?"أدلة مطلوبة":"Guides required",totals.guides*n],[ar?"تصميمات مطلوبة":"Designs required",totals.designs*n],[ar?"القوة المكتسبة":"Power gained",totals.power*n],[ar?"زيادة الصحة والفتك":"Health & lethality gain",totals.stats+"%"]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{typeof value==="number"?nf(value):value}</b></div>)}
+    {[[ar?"أدلة مطلوبة":"Guides required",totals.guides*n],[ar?"تصميمات مطلوبة":"Designs required",totals.designs*n],[ar?"القوة المكتسبة":"Power gained",totals.power*n],[ar?"زيادة الصحة والفتك":"Health & lethality gain",(totals.stats*n).toFixed(2)+"%"]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{typeof value==="number"?nf(value):value}</b></div>)}
    </div>
    <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"نقاط الحدث — "+eventName:"Event points — "+eventName}</p><b className="text-2xl tabular-nums">{nf(totals.score*n*multiplier)}</b><p className="text-xs text-muted">{ar?"مضاعف النقاط لكل نقطة تقييم: ":"Event multiplier per score point: "}{nf(multiplier)}</p></div>
    <div className="grid grid-cols-2 gap-2 text-sm"><p>{ar?"نقص الأدلة: ":"Guides short: "}<b>{nf(Math.max(0,totals.guides*n-(Number(guides)||0)))}</b></p><p>{ar?"نقص التصميمات: ":"Designs short: "}<b>{nf(Math.max(0,totals.designs*n-(Number(designs)||0)))}</b></p></div>
@@ -281,7 +281,7 @@ export function GovernorGearCalculatorPage(){
  const a=Math.max(0,Math.min(26,Number(from)||0)),b=Math.max(a,Math.min(26,Number(to)||0)),n=Math.max(0,Math.min(6,Math.floor(Number(pieces)||0)));
  const steps=GOVERNOR_GEAR_STEPS.slice(a,b);
  const totals=steps.reduce((acc,x)=>({satin:acc.satin+x[0],threads:acc.threads+x[1],vision:acc.vision+x[2],score:acc.score+x[3],power:acc.power+x[4],stats:acc.stats+x[5]}),{satin:0,threads:0,vision:0,score:0,power:0,stats:0});
- const multiplier=(GEAR_EVENT_MULTIPLIERS as any)[event]??1800;const nf=(v:number)=>Math.round(v).toLocaleString();
+ const statsGain=(b>0?Number(GOVERNOR_GEAR_STEPS[b-1]?.[5]??0):0)-(a>0?Number(GOVERNOR_GEAR_STEPS[a-1]?.[5]??0):0);\n const multiplier=(GEAR_EVENT_MULTIPLIERS as any)[event]??1800;const nf=(v:number)=>Math.round(v).toLocaleString();
  const save=useMutation({mutationFn:async()=>{
   if(!activeAccount)throw Error("No active account");
   const payload={record_name:"Governor Gear Plan",data:{current_step:a,target_step:b,piece_count:n,event,updated_at:new Date().toISOString()}};
@@ -301,7 +301,7 @@ export function GovernorGearCalculatorPage(){
   <Card className="space-y-3">
    <h3 className="font-semibold">{ar?"ملخص الترقية":"Upgrade summary"}</h3>
    <div className="grid grid-cols-2 gap-2">
-    {[[ar?"Satin":"Satin",totals.satin*n],[ar?"Gilded Threads":"Gilded Threads",totals.threads*n],[ar?"Artisan's Vision":"Artisan's Vision",totals.vision*n],[ar?"القوة المكتسبة":"Power gained",totals.power*n],[ar?"زيادة إحصائيات القطعة":"Piece stat after target",totals.stats+"%"]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{typeof value==="number"?nf(value):value}</b></div>)}
+    {[[ar?"Satin":"Satin",totals.satin*n],[ar?"Gilded Threads":"Gilded Threads",totals.threads*n],[ar?"Artisan's Vision":"Artisan's Vision",totals.vision*n],[ar?"القوة المكتسبة":"Power gained",totals.power*n],[ar?"زيادة إحصائيات القطعة":"Piece stat gain",statsGain.toFixed(2)+"%"]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{typeof value==="number"?nf(value):value}</b></div>)}
    </div>
    <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"نقاط الحدث":"Event points"}</p><b className="text-2xl tabular-nums">{nf(totals.score*n*multiplier)}</b><p className="text-xs text-muted">{ar?"مضاعف النقاط: ":"Event multiplier: "}{nf(multiplier)} × Gear Score</p></div>
    <p className="text-xs text-muted">{ar?"البيانات المتاحة حاليًا تغطي الخطوات 1–26 فقط؛ لن أعرض تكلفة أو قوة للمراحل الأعلى قبل استكمال جدولها والتحقق منه. عدد القطع يفترض أن كل قطعة تسير في نفس المسار.":"Current verified dataset covers steps 1–26 only. Higher steps are intentionally unavailable until their full costs and power are verified. Piece count assumes every selected piece follows the same path."}</p>
