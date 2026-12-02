@@ -136,7 +136,7 @@ export function HeroGearPlannerPage(){
     </button>})}
    </div>
    <div className="grid gap-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-    <div className={`flex min-h-44 flex-col items-center justify-center rounded-2xl border-2 p-4 text-center ${${heroGearRarity(Number(targetEnhancement),ar).border} ${heroGearRarity(Number(targetEnhancement),ar).bg}}`}>
+    <div className={`flex min-h-44 flex-col items-center justify-center rounded-2xl border-2 p-4 text-center ${heroGearRarity(Number(targetEnhancement),ar).border} ${heroGearRarity(Number(targetEnhancement),ar).bg}`}>
      <img src={HERO_GEAR_IMAGES[slot]} alt={slot} className="h-24 w-24 rounded-xl object-contain"/>
      <b className="mt-2">{ar?({Helmet:"الخوذة",Gloves:"القفازات",Chest:"الدرع",Boots:"الحذاء"} as any)[slot]:slot}</b>
      <p className="mt-1 text-sm font-semibold">{ar?"معاينة بعد الترقية":"Upgrade preview"} · +{targetEnhancement}</p>
@@ -356,8 +356,8 @@ export function GovernorCharmCalculatorPage(){
   <Card className="space-y-3">
    <h3 className="font-semibold">{ar?"المخزون والحدث":"Inventory & event"}</h3>
    <div className="grid gap-3 sm:grid-cols-3">
-    <Field label={ar?"أدلة التمائم المتاحة":"{ar?"أدلة التمائم المتاحة":"Charm Guides owned"}"}><Input type="number" min="0" value={guides} onChange={e=>setGuides(e.target.value)}/></Field>
-    <Field label={ar?"تصميمات التمائم المتاحة":"{ar?"تصميمات التمائم المتاحة":"Charm Designs owned"}"}><Input type="number" min="0" value={designs} onChange={e=>setDesigns(e.target.value)}/></Field>
+    <Field label={ar?"أدلة التمائم المتاحة":"Charm Guides owned"}><Input type="number" min="0" value={guides} onChange={e=>setGuides(e.target.value)}/></Field>
+    <Field label={ar?"تصميمات التمائم المتاحة":"Charm Designs owned"}><Input type="number" min="0" value={designs} onChange={e=>setDesigns(e.target.value)}/></Field>
     <Field label={ar?"الحدث":"Event"}><select className="h-10 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}>{(["hog","kvk","sg","brawl","officer"] as const).map(k=><option key={k} value={k}>{gameEventName(k,ar)}</option>)}</select></Field>
    </div>
   </Card>
