@@ -275,7 +275,7 @@ export function GovernorCharmCalculatorPage(){
  const [plans,setPlans]=useState<any>(()=>Object.fromEntries(GOVERNOR_CHARM_SLOTS.flatMap(x=>[1,2,3].map(n=>[x.key+"_"+n,{current:0,target:0}]))));
  const [event,setEvent]=useState<"hog"|"kvk"|"sg"|"brawl"|"officer">("hog");
  const [guides,setGuides]=useState("0");const [designs,setDesigns]=useState("0");
- const [pieceTargets,setPieceTargets]=useState<any>({});const [troopTargets,setTroopTargets]=useState<any>({Infantry:0,Cavalry:0,Archers:0});const [allTarget,setAllTarget]=useState(0);
+ const [troopTargets,setTroopTargets]=useState<any>({Infantry:0,Cavalry:0,Archers:0});const [allTarget,setAllTarget]=useState(0);
  const nf=(v:number)=>Math.round(v).toLocaleString();
  const updatePlan=(key:string,field:"current"|"target",value:string)=>setPlans((p:any)=>({...p,[key]:{...p[key],[field]:Math.max(0,Math.min(GOVERNOR_CHARM_STEPS.length,Number(value)||0))}}));
  const applyKeys=(keys:string[],target:number)=>setPlans((p:any)=>{const next={...p};keys.forEach(k=>{next[k]={...next[k],target:Math.max(next[k].current,Math.min(GOVERNOR_CHARM_STEPS.length,target))}});return next;});
