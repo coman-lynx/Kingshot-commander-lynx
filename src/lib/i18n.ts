@@ -1,7 +1,7 @@
 export type Language = "en" | "ar";
 export const translations = {
   en: {
-    brand: "Kingshot Commander Lynx", workspace: "Workspace", dashboard: "Dashboard",
+    brand: "Kingshot Lynx Command Center", workspace: "Workspace", dashboard: "Dashboard",
     accounts: "Game Accounts", heroes: "Heroes", heroGear: "Hero Gear", heroShards: "Hero Shards", governorGear: "Governor Gear",
     charms: "Charms", pets: "Pets", petPlanner: "Pet Advancement", buildings: "Buildings", research: "War Academy", troops: "Troops",
     resources: "Resources", formations: "Formations Builder", trials: "Mystic Trials Planner", planner: "Upgrade Planner", troopCalculator: "Training Calculator", timeline: "Kingdom Timeline",
