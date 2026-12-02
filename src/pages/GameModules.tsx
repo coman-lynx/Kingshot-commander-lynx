@@ -372,14 +372,13 @@ const GOVERNOR_GEAR_STEPS=[
 ];
 const GOVERNOR_GEAR_NAMES=["Green","Green ★","Blue","Blue ★","Blue ★★","Blue ★★★","Purple","Purple ★","Purple ★★","Purple ★★★","Purple T1","Purple T1 ★","Purple T1 ★★","Purple T1 ★★★","Gold","Gold ★","Gold ★★","Gold ★★★","Gold T1","Gold T1 ★","Gold T1 ★★","Gold T1 ★★★","Gold T2","Gold T2 ★","Gold T2 ★★","Gold T2 ★★★","Gold T3","Gold T3 ★","Gold T3 ★★","Gold T3 ★★★","Red","Red ★","Red ★★","Red ★★★","Red T1","Red T1 ★","Red T1 ★★","Red T1 ★★★","Red T2","Red T2 ★","Red T2 ★★","Red T2 ★★★","Red T3","Red T3 ★","Red T3 ★★","Red T3 ★★★","Red T4","Red T4 ★","Red T4 ★★","Red T4 ★★★","Red T5","Red T5 ★","Red T5 ★★","Red T5 ★★★","Red T6","Red T6 ★","Red T6 ★★","Red T6 ★★★"];
 const GOVERNOR_GEAR_CALCULATOR_STEPS=GOVERNOR_GEAR_STEPS.flatMap((row,index)=>{
- if(index<25||index===57)return [{cost:row,name:GOVERNOR_GEAR_NAMES[index]}];
- const previousStat=index===0?0:GOVERNOR_GEAR_STEPS[index-1][5];
+ if(index<=25)return [{cost:row,name:GOVERNOR_GEAR_NAMES[index]}];
+ const previousStat=GOVERNOR_GEAR_STEPS[index-1][5];
  const parts=Array.from({length:5},(_,part)=>{
   const ratio=(part+1)/5;
   const cost=row.slice(0,5).map(value=>value/5);
   const stat=previousStat+(row[5]-previousStat)*ratio;
-  const nextName=GOVERNOR_GEAR_NAMES[index+1]??GOVERNOR_GEAR_NAMES[index];
-  return {cost:[...cost,stat],name:part===4?nextName:`${GOVERNOR_GEAR_NAMES[index]} · ${part+1}/5`};
+  return {cost:[...cost,stat],name:part===4?GOVERNOR_GEAR_NAMES[index]:`${GOVERNOR_GEAR_NAMES[index-1]} · ${part+1}/5`};
  });
  return parts;
 });
