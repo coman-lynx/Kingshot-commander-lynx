@@ -52,7 +52,6 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 ## Known module boundaries
 
 - Formations Builder now saves account-scoped troop ratios, march size, purpose and notes; it validates that the three troop ratios total exactly 100%. It is a formation workspace, not yet a battle simulator.
-- Bear Hunt Planner saves multiple named attempts, hero lineups, march/rally sizes, troop allocation weights and observed scores. Attempts are ranked by recorded score; troop counts are arithmetic allocations from the user-entered weights, not a predicted damage model.
 - Mystic Trials Planner tracks completed and best stages for all six towers and includes an empirical split-testing log. It enumerates all 231 troop splits in 5% increments and ranks only splits for which the player recorded actual in-game wins/losses at the selected stage. The displayed win rate is an observed sample, not a simulated or guaranteed probability. Hero-lineup battle simulation and stage look-ahead are not implemented.
 - Resources and Upgrade Planner remain manual record trackers, not automated calculators.
 - Game sync is not connected. The Sync screen is an audit/status surface and does not fetch player data from the game.
