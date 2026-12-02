@@ -46,14 +46,36 @@ const gearStats=(level:number,mastery:number):number|null=>{
 };
 const widgetCost=(from:number,to:number)=>Array.from({length:Math.max(0,to-from)},(_,i)=>(from+i+1)*5).reduce((a,b)=>a+b,0);
 const HERO_GEAR_RARITIES=[
- {min:0,max:20,en:"White / Grey",ar:"أبيض / رمادي",subEn:"Common",subAr:"عادي",border:"border-slate-200",bg:"bg-slate-100/10",text:"text-slate-200"},
- {min:21,max:40,en:"Green",ar:"أخضر",subEn:"Uncommon",subAr:"غير شائع",border:"border-emerald-500",bg:"bg-emerald-500/10",text:"text-emerald-400"},
- {min:41,max:60,en:"Blue",ar:"أزرق",subEn:"Rare",subAr:"نادر",border:"border-sky-500",bg:"bg-sky-500/10",text:"text-sky-400"},
- {min:61,max:80,en:"Purple",ar:"بنفسجي",subEn:"Epic",subAr:"ملحمي",border:"border-violet-500",bg:"bg-violet-500/10",text:"text-violet-400"},
- {min:81,max:100,en:"Gold",ar:"ذهبي",subEn:"Mythic",subAr:"أسطوري",border:"border-amber-400",bg:"bg-amber-400/10",text:"text-amber-300"},
- {min:101,max:200,en:"Red",ar:"أحمر",subEn:"Imbued",subAr:"مُشبّع",border:"border-rose-500",bg:"bg-rose-500/10",text:"text-rose-400"}
+ {key:"Grey",en:"Grey",ar:"رمادي",subEn:"Common",subAr:"عادي",border:"border-slate-300",bg:"bg-slate-100/10",text:"text-slate-200"},
+ {key:"Green",en:"Green",ar:"أخضر",subEn:"Uncommon",subAr:"غير شائع",border:"border-emerald-500",bg:"bg-emerald-500/10",text:"text-emerald-400"},
+ {key:"Blue",en:"Blue",ar:"أزرق",subEn:"Rare",subAr:"نادر",border:"border-sky-500",bg:"bg-sky-500/10",text:"text-sky-400"},
+ {key:"Purple",en:"Purple",ar:"بنفسجي",subEn:"Epic",subAr:"ملحمي",border:"border-violet-500",bg:"bg-violet-500/10",text:"text-violet-400"},
+ {key:"Gold",en:"Gold",ar:"ذهبي",subEn:"Mythic",subAr:"أسطوري",border:"border-amber-400",bg:"bg-amber-400/10",text:"text-amber-300"},
+ {key:"Red",en:"Red",ar:"أحمر",subEn:"Legendary",subAr:"أسطوري أحمر",border:"border-rose-500",bg:"bg-rose-500/10",text:"text-rose-400"}
 ];
-function heroGearRarity(level:number,ar:boolean){const tier=HERO_GEAR_RARITIES.find(x=>level>=x.min&&level<=x.max)??HERO_GEAR_RARITIES[0];return {...tier,label:ar?tier.ar:tier.en,full:ar?tier.ar+" · "+tier.subAr:tier.en+" · "+tier.subEn};}
+function inferHeroGearQuality(quality:any,level:number,mastery:number){
+ const q=String(quality??"").toLowerCase();
+ const aliases:any={grey:"Grey",gray:"Grey",white:"Grey",green:"Green",blue:"Blue",purple:"Purple",gold:"Gold",mythic:"Gold",red:"Red",legendary:"Red",imbued:"Red"};
+ if(aliases[q])return aliases[q];
+ if(level>100)return "Red";
+ if(mastery>0)return "Gold";
+ if(level>=81)return "Gold";if(level>=61)return "Purple";if(level>=41)return "Blue";if(level>=21)return "Green";return "Grey";
+}
+function heroGearRarity(quality:any,level:number,mastery:number,ar:boolean){
+ const key=level>100?"Red":inferHeroGearQuality(quality,level,mastery);
+ const tier=HERO_GEAR_RARITIES.find(x=>x.key===key)??HERO_GEAR_RARITIES[0];
+ return {...tier,label:ar?tier.ar:tier.en,full:ar?tier.ar+" · "+tier.subAr:tier.en+" · "+tier.subEn};
+}
+function heroGearPieceName(troop:string|undefined,slot:string,ar:boolean){
+ const names:any={
+  infantry:{Helmet:"Helm",Gloves:"Gloves",Chest:"Shroud",Boots:"Greaves"},
+  cavalry:{Helmet:"Armet",Gloves:"Gauntlet",Chest:"Breastplate",Boots:"Boots"},
+  archers:{Helmet:"Faceplate",Gloves:"Bracers",Chest:"Leatherwear",Boots:"Riders"}
+ };
+ const arabic:any={Helmet:"الخوذة",Gloves:"القفازات",Chest:"الصدر",Boots:"الحذاء"};
+ const english=names[troop??""]?.[slot]??slot;
+ return ar?arabic[slot]+" · "+english:english;
+}
 const HERO_GEAR_IMAGES:any={Helmet:"https://kingshotoptimizer.com/images/icons/gear-pieces/infantry-helm.png",Gloves:"https://kingshotoptimizer.com/images/icons/gear-pieces/infantry-gloves.png",Chest:"https://kingshotoptimizer.com/images/icons/gear-pieces/infantry-chest.png",Boots:"https://kingshotoptimizer.com/images/icons/gear-pieces/infantry-boots.png"};
 const GAME_EVENT_NAMES:any={hog:{en:"Hall of Governors",ar:"قاعة الحكام"},kvk:{en:"Kingdom of Power",ar:"مملكة القوة"},sg:{en:"Strongest Governor",ar:"أقوى حاكم"},brawl:{en:"Alliance Brawl",ar:"شجار التحالف"},officer:{en:"Officer Project",ar:"مشروع الضباط"},hog30:{en:"Hall of Governors · 30 pts / power",ar:"قاعة الحكام · 30 نقطة لكل قوة"},hog45:{en:"Early Hall of Governors · 45 pts / power",ar:"قاعة الحكام المبكرة · 45 نقطة لكل قوة"},powerup:{en:"Power Up",ar:"زيادة القوة"},plancity:{en:"Plan Your City",ar:"خطّط لمدينتك"}};
 function gameEventName(key:string,ar:boolean){return GAME_EVENT_NAMES[key]?.[ar?"ar":"en"]??key;}
@@ -83,7 +105,7 @@ export function HeroGearPlannerPage(){
  const gearReference=useQuery({queryKey:["game-reference","hero-gear-calculator"],queryFn:async()=>{const {data,error}=await supabase.from("game_reference_datasets").select("dataset_key,data").in("dataset_key",["hero_gear_xp","hero_gear_mastery"]);if(error)throw error;return Object.fromEntries((data??[]).map((row:any)=>[row.dataset_key,row.data]));}});
  const gearXPReference=gearReference.data?.hero_gear_xp;const masteryReference=gearReference.data?.hero_gear_mastery;
  const [heroName,H]=useState("");const [slot,S]=useState("Helmet");
- const [enhancement,E]=useState("0");const [mastery,M]=useState("0");
+ const [enhancement,E]=useState("0");const [mastery,M]=useState("0");const [gearQuality,GQ]=useState("Gold");
  const [targetEnhancement,TE]=useState("0");const [targetMastery,TM]=useState("0");
  const [weapon,W]=useState("0");const [targetWeapon,TW]=useState("0");const [event,setEvent]=useState<"hog"|"kvk"|"sg"|"brawl">("hog");
  const [stats,ST]=useState({attack:"",defense:"",health:"",lethality:""});
@@ -95,14 +117,14 @@ export function HeroGearPlannerPage(){
   if(!heroName)return;
   const d=(records.find(r=>r.record_name.toLowerCase()===heroName.toLowerCase())?.data??{}) as any;
   const g=(d.gear??[]).find((x:any)=>x.slot===slot)??{};
-  E(g.enhancement==null?"0":String(g.enhancement));M(g.mastery==null?"0":String(g.mastery));TE(g.enhancement==null?"0":String(g.enhancement));TM(g.mastery==null?"0":String(g.mastery));
+  E(g.enhancement==null?"0":String(g.enhancement));M(g.mastery==null?"0":String(g.mastery));GQ(inferHeroGearQuality(g.rarity,Number(g.enhancement??0),Number(g.mastery??0)));TE(g.enhancement==null?"0":String(g.enhancement));TM(g.mastery==null?"0":String(g.mastery));
   W(d.weapon_level==null?"0":String(d.weapon_level));
   ST({attack:d.stats?.attack==null?"":String(d.stats.attack),defense:d.stats?.defense==null?"":String(d.stats.defense),health:d.stats?.health==null?"":String(d.stats.health),lethality:d.stats?.lethality==null?"":String(d.stats.lethality)});
  },[heroName,slot,records]);
  const save=useMutation({mutationFn:async()=>{
   if(!activeAccount||!hero)throw Error("Select a hero");
   const existing=(data.gear??[]) as any[];const nextGear=existing.filter((x:any)=>x.slot!==slot);
-  nextGear.push({slot,enhancement:Number(enhancement),mastery:Number(mastery)});
+  nextGear.push({slot,rarity:Number(enhancement)>100?"Red":gearQuality,enhancement:Number(enhancement),mastery:Number(mastery)});
   const payload={record_name:hero.name,data:{...data,hero_name:hero.name,troop_type:hero.troop,generation:hero.generation,rarity:hero.rarity,gear:nextGear,weapon_level:Number(weapon),stats:Object.fromEntries(Object.entries(stats).map(([k,v])=>[k,v===""?null:Number(v)]))}};
   const res=record?await supabase.from("account_records").update(payload).eq("id",record.id).eq("account_id",activeAccount.id):await supabase.from("account_records").insert({account_id:activeAccount.id,category:"heroes",...payload});
   if(res.error)throw res.error;
@@ -136,22 +158,23 @@ export function HeroGearPlannerPage(){
   <Card className="space-y-3">
    <div className="flex items-center justify-between gap-2"><div><h3 className="font-semibold">{ar?"عتاد البطل":"Hero Gear"}</h3><p className="text-xs text-muted">{ar?"الأربع قطع ظاهرة مع لون ندرتها ومستواها. اختار قطعة لتعديلها ومعاينة شكلها.":"All four pieces show their rarity color and level. Select one to edit and preview it."}</p></div><Badge>{ar?"4 قطع":"4 pieces"}</Badge></div>
    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-    {slots.map((piece)=>{const savedPiece=(data.gear??[]).find((x:any)=>x.slot===piece)??{};const level=piece===slot?Number(enhancement):Number(savedPiece.enhancement??0);const masteryLevel=piece===slot?Number(mastery):Number(savedPiece.mastery??0);const rarity=heroGearRarity(level,ar);return <button type="button" key={piece} onClick={()=>S(piece)} className={`rounded-xl border-2 p-3 text-left transition-all ${piece===slot?"ring-2 ring-primary ring-offset-2 ring-offset-background ":""}${rarity.border} ${rarity.bg}`}>
+    {slots.map((piece)=>{const savedPiece=(data.gear??[]).find((x:any)=>x.slot===piece)??{};const level=piece===slot?Number(enhancement):Number(savedPiece.enhancement??0);const masteryLevel=piece===slot?Number(mastery):Number(savedPiece.mastery??0);const rarity=heroGearRarity(savedPiece.rarity,level,masteryLevel,ar);return <button type="button" key={piece} onClick={()=>S(piece)} className={`rounded-xl border-2 p-3 text-left transition-all ${piece===slot?"ring-2 ring-primary ring-offset-2 ring-offset-background ":""}${rarity.border} ${rarity.bg}`}>
      <div className="flex items-center justify-between"><img src={HERO_GEAR_IMAGES[piece]} alt={piece} className="h-12 w-12 rounded-lg object-contain"/><span className={`text-[10px] font-semibold uppercase tracking-wide ${rarity.text}`}>{rarity.label}</span></div>
-     <b className="mt-2 block text-sm">{ar?({Helmet:"الخوذة",Gloves:"القفازات",Chest:"الدرع",Boots:"الحذاء"} as any)[piece]:piece}</b>
+     <b className="mt-2 block text-sm">{heroGearPieceName(hero?.troop,piece,ar)}</b>
      <p className="mt-1 text-xs text-muted">+{level} · M{masteryLevel}</p>
     </button>})}
    </div>
    <div className="grid gap-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-    <div className={`flex min-h-44 flex-col items-center justify-center rounded-2xl border-2 p-4 text-center ${heroGearRarity(Number(targetEnhancement),ar).border} ${heroGearRarity(Number(targetEnhancement),ar).bg}`}>
+    <div className={`flex min-h-44 flex-col items-center justify-center rounded-2xl border-2 p-4 text-center ${heroGearRarity(Number(targetEnhancement)>100?"Red":gearQuality,Number(targetEnhancement),Number(targetMastery),ar).border} ${heroGearRarity(Number(targetEnhancement)>100?"Red":gearQuality,Number(targetEnhancement),Number(targetMastery),ar).bg}`}>
      <img src={HERO_GEAR_IMAGES[slot]} alt={slot} className="h-24 w-24 rounded-xl object-contain"/>
-     <b className="mt-2">{ar?({Helmet:"الخوذة",Gloves:"القفازات",Chest:"الدرع",Boots:"الحذاء"} as any)[slot]:slot}</b>
+     <b className="mt-2">{heroGearPieceName(hero?.troop,slot,ar)}</b>
      <p className="mt-1 text-sm font-semibold">{ar?"معاينة بعد الترقية":"Upgrade preview"} · +{targetEnhancement}</p>
-     <p className={`text-xs font-semibold ${heroGearRarity(Number(targetEnhancement),ar).text}`}>{heroGearRarity(Number(targetEnhancement),ar).full} · {ar?"المستوى":"Level"} {targetEnhancement} · Mastery {targetMastery}</p>
+     <p className={`text-xs font-semibold ${heroGearRarity(Number(targetEnhancement)>100?"Red":gearQuality,Number(targetEnhancement),Number(targetMastery),ar).text}`}>{heroGearRarity(Number(targetEnhancement)>100?"Red":gearQuality,Number(targetEnhancement),Number(targetMastery),ar).full} · {ar?"المستوى":"Level"} {targetEnhancement} · Mastery {targetMastery}</p>
     </div>
     <div className="space-y-3">
      <div className="flex items-center justify-between"><b className="text-sm">{ar?"تعديل القطعة المحددة":"Selected piece settings"}</b><Badge>{slot}</Badge></div>
      <div className="grid grid-cols-2 gap-3">
+      <Field label={ar?"جودة العتاد":"Gear quality"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={gearQuality} onChange={e=>GQ(e.target.value)} disabled={Number(enhancement)>100}><option value="Grey">Grey · {ar?"رمادي":"Common"}</option><option value="Green">Green · {ar?"أخضر":"Uncommon"}</option><option value="Blue">Blue · {ar?"أزرق":"Rare"}</option><option value="Purple">Purple · {ar?"بنفسجي":"Epic"}</option><option value="Gold">Gold · {ar?"ذهبي":"Mythic"}</option><option value="Red">Red · {ar?"أحمر":"Legendary"}</option></select></Field>
       <Field label={ar?"التطوير الحالي":"Current enhancement"}><Input type="number" min="0" max="200" value={enhancement} onChange={e=>E(e.target.value)}/></Field>
       <Field label="Mastery"><Input type="number" min="0" max="20" value={mastery} onChange={e=>M(e.target.value)}/></Field>
       <Field label={ar?"التطوير المستهدف":"Target enhancement"}><Input type="number" min="0" max="200" value={targetEnhancement} onChange={e=>TE(e.target.value)}/></Field>
@@ -160,7 +183,7 @@ export function HeroGearPlannerPage(){
     </div>
    </div>
    <div className="rounded-xl bg-panel2 p-3 text-sm"><div className="grid grid-cols-2 gap-2"><p>{ar?"قيمة القطعة الحالية":"Current piece stat"}: <b>{currentStat===null?"—":currentStat.toFixed(2)+"%"}</b></p><p>{ar?"بعد الترقية":"After upgrade"}: <b>{projected===null?"—":projected.toFixed(2)+"%"}</b></p></div><p className="mt-2 text-emerald-400">{ar?"الزيادة المتوقعة":"Projected gain"}: <b>{statGain===null?"—":ar?"+"+statGain.toFixed(2)+" نقطة مئوية":"+"+statGain.toFixed(2)+" percentage points"}</b></p><p>{ar?(affectedStat==="health"?"الصحة بعد الترقية":"الفتك بعد الترقية"):(affectedStat==="health"?"Health after upgrade":"Lethality after upgrade")}: <b>{projectedTotal===null?"—":projectedTotal.toFixed(2)+"%"}</b></p></div>
-   <p className="text-xs text-muted">{ar?"ألوان العتاد: أبيض (0–20)، أخضر (21–40)، أزرق (41–60)، بنفسجي (61–80)، ذهبي (81–100)، أحمر (101–200). معاينة الإحصائيات متاحة للبنفسجي والذهبي والأحمر فقط لوجود معادلات موثقة لها.":"Gear colors: White (0–20), Green (21–40), Blue (41–60), Purple (61–80), Gold (81–100), Red (101–200). Stat preview is shown only for Purple, Gold and Red, where a sourced percentage formula is available."}</p>
+   <p className="text-xs text-muted">{ar?"جودة العتاد مستقلة عن مستوى التطوير: رمادي (حد +20)، أخضر (+40)، أزرق (+60)، بنفسجي (+80)، ذهبي / Mythic (+100)، أحمر / Legendary (+200). العتاد الذهبي يظل ذهبيًا من +0 إلى +100؛ المستوى وحده لا يحدد اللون. معاينة الإحصائيات متاحة للبنفسجي والذهبي والأحمر فقط لوجود معادلات موثقة لها.":"Gear quality is stored independently from enhancement: Grey (max +20), Green (+40), Blue (+60), Purple (+80), Gold / Mythic (+100), Red / Legendary (+200). Gold gear can be +0 to +100; level alone does not determine its color. Stat preview is shown only for Purple, Gold and Red, where a sourced percentage formula is available."}</p>
    {requiredMastery>0&&<p className={masteryReady?"text-xs text-emerald-400":"text-xs text-amber-400"}>{ar?"الـMastery المطلوبة للهدف: ":"Mastery required for target: "}{requiredMastery}{masteryReady?" ✓":ar?" — زوّد الـMastery قبل الوصول للهدف":" — raise Mastery before reaching this target"}</p>}
   </Card>
   {hero?.rarity==="Mythic"&&<Card className="space-y-3">
