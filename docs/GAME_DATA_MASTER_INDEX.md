@@ -31,7 +31,14 @@ Reference notebook: [Kingshot Master Game Data & Calculator Reference](https://s
    - https://ks-toolkit.com/data/pets/
    - https://ks-toolkit.com/data/gear/
    - https://ks-toolkit.com/data/systems/
-5. Secondary cross-checks:
+5. **Kingshot Toolbox** — per-level building tables, including five-step Truegold / Tempered Truegold rows; its page explicitly marks TG8-1 and later rows as theoretical where not released.
+   - https://kingshottoolbox.com/truegold_calc
+   - https://kingshottoolbox.com/database/buildings/town-center
+   - https://kingshottoolbox.com/database/buildings/command-center
+   - https://kingshottoolbox.com/database/buildings/stable
+   - https://kingshottoolbox.com/database/buildings/war-academy
+   - https://kingshottoolbox.com/database/buildings/infirmary
+6. Secondary cross-checks:
    - https://kingshotlab.com/database
    - https://www.kingshotapp.com/calculator
 
@@ -94,11 +101,11 @@ Unknown data must be labelled unavailable or provisional, never guessed. Do not 
 - `/mystery-trials` tracks all six tower progress values and records observed troop-split outcomes. It enumerates 231 possible 5% splits and ranks only splits with actual saved outcomes for the selected tower/stage. It does not simulate battles, predict wins, or recommend hero lineups. The static tower notes and starter ratios are community references, not guarantees.
 - `/formations` saves attack/defense/rally/custom troop ratios and optional march size. It validates ratios total 100%; it is not a battle simulator.
 - `/resources` and `/upgrade-planner` are manual record trackers, not automated inventory or upgrade calculators.
-- `/pet-planner` reads the shared Supabase pet dataset (14 pets, Generations 1–7, 117 cumulative breakthrough milestones), calculates material differences and event points, and saves per-account plans. Per-level Pet Food XP and random refinement remain excluded.
+- `/pet-planner` reads the shared Supabase pet dataset (14 pets, Generations 1–7, 117 cumulative breakthrough milestones). Arabic pet names and skill names/effects are now included, and current/target pet level is tracked separately from the Advanced milestone. It calculates milestone material differences and event points and saves per-account plans. Per-level Pet Food XP and random refinement remain excluded.
 - `/hero-shards` calculates 30 star tiers, recruitment exceptions, universal-shard exceptions and community-sourced event scoring. Skill-book progression is not implemented.
 - Hero Gear covers enhancement XP, mastery, imbuement and exclusive-weapon widget costs. Exact flat per-slot Conquest stats/power and lower-rarity stat formulas remain unavailable.
 - Governor Gear and Charms calculators are present, but intermediate fractional progression costs/stats and some set-bonus boundaries remain provisional pending direct in-game verification.
-- Building and Truegold data has gaps: some building tiers, Truegold stages, resource/time/power fields and event scoring remain unavailable and must stay visibly unavailable rather than estimated.
+- The building calculator currently has per-building current/target level selection, but its bundled data is incomplete. The shared `buildings` and `truegold_buildings` datasets remain pending import. Kingshot Toolbox provides per-building Truegold rows that show five individual stages per tier; TG8-1 and later entries are explicitly theoretical where not released. Do not divide tier totals into five assumed equal costs: stage values and Tempered Truegold can differ (especially at TG6+). Import exact per-stage rows and normal-level costs for every building before claiming full coverage.
 - Live game sync is not connected. The Sync page is an honest status/history surface; player data is entered manually.
 - The shared Supabase reference catalog currently has 24 domains: 1 verified, 3 catalogued, 6 partial and 14 pending import. Several catalogue entries are roadmap placeholders rather than calculator-ready datasets.
 
