@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Shield, Target, Trophy, Plus, Trash2 } from "lucide-react";
+import { Shield, Target, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { Badge, Button, Card, EmptyState, Field, Input } from "../components/ui";
 import { useAppContext } from "../lib/app-context";
@@ -78,7 +78,7 @@ export function FormationBuilderPage() {
     purpose, ratios: { infantry: numberValue(infantry), cavalry: numberValue(cavalry), archers: numberValue(archers) },
     march_size: marchSize.trim() ? numberValue(marchSize) : null, notes: notes.trim(), updated_at: new Date().toISOString(),
   }, () => { setName(""); setNotes(""); });
-  const saved = q.data ?? [];
+  const saved = (q.data ?? []).filter(row => (row.data as any).tool !== "bear_hunt");
   const load = (row: RecordRow) => {
     const d = row.data as any;
     setName(row.record_name); setPurpose(String(d.purpose ?? "attack"));
