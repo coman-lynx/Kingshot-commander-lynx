@@ -17,6 +17,7 @@ const nav = [
   { to: "/governor-gear", key: "governorGear", icon: Shield },
   { to: "/charms", key: "charms", icon: Gem },
   { to: "/pets", key: "pets", icon: PawPrint },
+  { to: "/pet-planner", key: "petPlanner", icon: Calculator },
   { to: "/timeline", key: "timeline", icon: CalendarDays },
   { to: "/training-calculator", key: "troopCalculator", icon: Calculator },
   { to: "/buildings", key: "buildings", icon: Building2 },
