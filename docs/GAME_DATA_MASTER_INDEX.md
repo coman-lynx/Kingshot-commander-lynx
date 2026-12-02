@@ -45,6 +45,8 @@ Two shared, read-only reference catalog tables were added without modifying play
 Both tables have RLS enabled and SELECT-only policies for `anon` and `authenticated`; no client write policies are provided. Only trusted administrative/database workflows should write shared game data.
 
 Imported from the current app's calculator constants and source-checked game reference tables:
+- `hero_gear_xp`: 201 per-level XP entries, six rarity caps, gear merge XP values and sourced stat percentage formulas for Purple, Gold and Red. Status **partial / cross-checked** because exact Grey/Green/Blue percentages and flat Conquest/power tables are not yet available.
+- `hero_gear_mastery`: 20 mastery levels, incremental Forgehammer/Mythic Gear costs, initial ascension, five Red imbuement checkpoints and 10 exclusive-weapon widget costs. Status **verified / cross-checked**.
 - `governor_gear`: 58 base tier rows expanded into 186 calculator steps, including Red T6 3-star and the app's five-part progression interpolation. Status remains **partial / cross-checked** because interpolated fractional stage costs and stats still need direct in-game validation.
 - `governor_charms`: 22 base levels expanded into 90 calculator steps for the existing planner. Status remains **partial / cross-checked** because intermediate fractional steps are derived by equal division and need in-game validation.
 - `pets`: 14 pets across Generations 1–7 with 117 cumulative breakthrough milestone rows with Pet Food, Growth Manuals, Nutrient Potions, Promotion Medallions and SG/KvK/Brawl event points. Status remains **partial / cross-checked**; per-level food XP and random refinement are not included; the milestone costs are cross-checked.
@@ -94,7 +96,7 @@ Unknown data must be labelled unavailable or provisional, never guessed. Do not 
 - `/pet-planner` now calculates Generation 1–7 breakthrough materials and event points using cumulative milestone differences, compares inventory, and saves per-account plans. Per-level food XP and random refinement remain pending. `/pets` continues to track owned pet level/skill.
 - Hero shard, skill book and exclusive widget calculators are not yet complete.
 - Troop training exists; multi-mode train/promote/speedup and event score coverage need validation.
-- Hero Gear power/stat tables and exact optimizer are not fully integrated.
+- Hero Gear planner now reads enhancement XP, mastery, imbuement and widget costs from the shared Supabase reference tables. It shows sourced percentage previews only for Purple, Gold and Red; flat per-slot Conquest stats/power and unsupported lower-rarity percentages remain unavailable.
 - Governor gear and charms calculators exist; validate every source value, fractional step, event rate and set-bonus boundary.
 
 ## Release blockers
