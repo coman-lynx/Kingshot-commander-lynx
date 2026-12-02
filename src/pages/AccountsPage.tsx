@@ -20,10 +20,6 @@ const emptyDraft:Draft={
 function localDateParts(date:Date) {
   return {day:String(date.getDate()),month:String(date.getMonth()+1),year:String(date.getFullYear())};
 }
-function dateToIso(date:Date) {
-  const p=localDateParts(date);
-  return `${p.year}-${p.month.padStart(2,"0")}-${p.day.padStart(2,"0")}`;
-}
 function ageInDays(iso:string) {
   const [y,m,d]=iso.split("-").map(Number);
   const start=Date.UTC(y,m-1,d);
