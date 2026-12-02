@@ -53,7 +53,7 @@ function heroGearRarity(level:number,ar:boolean){const tier=HERO_GEAR_RARITIES.f
 const HERO_GEAR_IMAGES:any={Helmet:"https://kingshotoptimizer.com/images/icons/gear-pieces/infantry-helm.png",Gloves:"https://kingshotoptimizer.com/images/icons/gear-pieces/infantry-gloves.png",Chest:"https://kingshotoptimizer.com/images/icons/gear-pieces/infantry-chest.png",Boots:"https://kingshotoptimizer.com/images/icons/gear-pieces/infantry-boots.png"};
 const GAME_EVENT_NAMES:any={hog:{en:"Hall of Governors",ar:"قاعة الحكام"},kvk:{en:"Kingdom of Power",ar:"مملكة القوة"},sg:{en:"Strongest Governor",ar:"أقوى حاكم"},brawl:{en:"Alliance Brawl",ar:"شجار التحالف"},officer:{en:"Officer Project",ar:"مشروع الضباط"},hog30:{en:"Hall of Governors · 30 pts / power",ar:"قاعة الحكام · 30 نقطة لكل قوة"},hog45:{en:"Early Hall of Governors · 45 pts / power",ar:"قاعة الحكام المبكرة · 45 نقطة لكل قوة"},powerup:{en:"Power Up",ar:"زيادة القوة"},plancity:{en:"Plan Your City",ar:"خطّط لمدينتك"}};
 function gameEventName(key:string,ar:boolean){return GAME_EVENT_NAMES[key]?.[ar?"ar":"en"]??key;}
-function governorGearName(name:string,ar:boolean){if(!ar)return name;return name.replace(/Green/g,"أخضر").replace(/Blue/g,"أزرق").replace(/Purple/g,"بنفسجي").replace(/Gold/g,"ذهبي").replace(/Red/g,"أحمر").replace(/T(\\d)/g,"فئة $1");}
+function governorGearName(name:string,ar:boolean){if(!ar)return name;return name.replace(/Green/g,"أخضر").replace(/Blue/g,"أزرق").replace(/Purple/g,"بنفسجي").replace(/Gold/g,"ذهبي").replace(/Red/g,"أحمر").replace(/T(\d)/g,"فئة $1");}
 
 const HERO_GEAR_XP_COSTS=[
 0,...Array.from({length:29},(_,i)=>10+i*5),
@@ -159,7 +159,7 @@ export function HeroGearPlannerPage(){
   {hero?.rarity==="Mythic"&&<Card className="space-y-3">
    <h3 className="font-semibold">{ar?"سلاح البطل الحصري":"Hero Exclusive Weapon"}</h3>
    <div className="grid gap-3 sm:grid-cols-2"><Field label={ar?"مستوى السلاح الحالي (0–10)":"Current weapon level (0–10)"}><Input type="number" min="0" max="10" value={weapon} onChange={e=>W(e.target.value)}/></Field><Field label={ar?"المستوى المستهدف":"Target weapon level"}><Input type="number" min="0" max="10" value={targetWeapon} onChange={e=>TW(e.target.value)}/></Field></div>
-   <div className="rounded-xl bg-panel2 p-3 text-sm"><p>{ar?"Widgets المطلوبة":"Widgets required"}: <b>{widgets}</b></p><p className="text-xs text-muted">{ar?"تكلفة السلاح من المستوى الحالي للمستهدف؛ كل بطل يستخدم Widget الخاص به.":"Cost from current to target level; each hero uses their own exclusive Widget."}</p></div>
+   <div className="rounded-xl bg-panel2 p-3 text-sm"><p>{ar?"مكوّنات السلاح المطلوبة":"Widgets required"}: <b>{widgets}</b></p><p className="text-xs text-muted">{ar?"تكلفة السلاح من المستوى الحالي للمستهدف؛ كل بطل يستخدم Widget الخاص به.":"Cost from current to target level; each hero uses their own exclusive Widget."}</p></div>
   </Card>}
   <Card className="space-y-3">
    <h3 className="font-semibold">{ar?"الموارد ونقاط الحدث":"Upgrade materials & event points"}</h3>
@@ -225,7 +225,7 @@ export function TroopTrainingCalculatorPage(){
  const sourcePower=operation==="promote"?(fromTier===11?(t11Power.trim()===""?null:Math.max(0,Number(t11Power))):TROOP_POWER[fromTier-1]):0;
  const powerPerTroop=targetPower===null||sourcePower===null?null:Math.max(0,(targetPower as number)-(sourcePower as number));
  const powerGain=powerPerTroop===null?null:powerPerTroop*resultCount;
- const eventLabels=ar?{hog:"قاعة الحكام",kvk:"الاستعداد لـ KvK",sg:"أقوى حاكم",brawl:"معركة التحالف"}:{hog:"Hall of Governors",kvk:"Kingdom of Power",sg:"Strongest Governor",brawl:"Alliance Brawl"};
+ const eventLabels={hog:gameEventName("hog",ar),kvk:gameEventName("kvk",ar),sg:gameEventName("sg",ar),brawl:gameEventName("brawl",ar)};
  const resources=ar?["طعام","خشب","حجر","حديد"]:["Food","Wood","Stone","Iron"];
  const troopNames=ar?{infantry:"مشاة",cavalry:"فرسان",archers:"رماة"}:{infantry:"Infantry",cavalry:"Cavalry",archers:"Archers"};
  const resourceLabels=resources;
@@ -242,7 +242,7 @@ export function TroopTrainingCalculatorPage(){
     {operation==="promote"&&<Field label={ar?"من مستوى الجنود":"Current troop tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={fromTier} onChange={e=>setFromTier(Number(e.target.value))}>{Array.from({length:10},(_,i)=><option key={i} value={i+1}>T{i+1}</option>)}</select></Field>}
     <Field label={ar?"المستوى المستهدف":"Target tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={toTier} onChange={e=>setToTier(Number(e.target.value))}>{Array.from({length:11},(_,i)=><option key={i} value={i+1}>T{i+1}</option>)}</select></Field>
     <Field label={ar?"سرعة التدريب من اللعبة (%)":"In-game training speed (%)"}><Input type="number" min="0" step="0.1" value={speed} onChange={e=>setSpeed(e.target.value)}/></Field>
-    <Field label={ar?"الحدث لحساب النقاط":"Event points table"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}><option value="hog">Hall of Governors</option><option value="kvk">Kingdom of Power</option><option value="sg">Strongest Governor</option></select></Field>
+    <Field label={ar?"الحدث لحساب النقاط":"Event points table"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}>{(["hog","kvk","sg"] as const).map(k=><option key={k} value={k}>{gameEventName(k,ar)}</option>)}</select></Field>
     {toTier===11&&<Field label={ar?"قوة جندي T11 حسب مستوى الذهب الحقيقي":"T11 power from your Truegold camp"}><Input type="number" min="0" value={t11Power} onChange={e=>setT11Power(e.target.value)} placeholder={ar?"أدخل القيمة من معاينة اللعبة":"Read from in-game preview"}/></Field>}
    </div>
    {operation==="promote"&&!validTier&&<p className="text-sm text-red-400">{ar?"مستوى الترقية لازم يكون أعلى من المستوى الحالي.":"Target tier must be higher than current tier."}</p>}
@@ -338,9 +338,9 @@ export function GovernorCharmCalculatorPage(){
      <summary className="cursor-pointer text-sm font-medium">{ar?"تعديل التمائم الست":"Edit the 6 charms"}</summary>
      <div className="mt-3 grid gap-3 sm:grid-cols-2">
       {troopRows.map(slot=><div key={slot.key} className="space-y-2 rounded-lg bg-panel p-3">
-       <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2"><img src={governorCharmImage(slot.troop,slot.charms[0]?.current??0)} alt={slot.type} className="h-9 w-9 object-contain"/><div><b className="text-sm">{ar?slot.arPiece:slot.piece}</b><p className="text-[10px] text-muted">{ar?slot.arType:slot.type} · {ar?troopLabel[slot.troop]:slot.troop}</p></div></div><div className="flex items-center gap-2"><select className="h-8 max-w-32 rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={pieceTargets[slot.key]??slot.charms[0]?.target??0} onChange={e=>setPieceTargets((p:any)=>({...p,[slot.key]:Number(e.target.value)}))}>{labels.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select><Button size="sm" variant="secondary" onClick={()=>applyKeys(slot.charms.map((x:any)=>x.key),Number(pieceTargets[slot.key]??slot.charms[0]?.target??0))}>{ar?"تطبيق على الثلاثة":"Apply to these 3"}</Button></div></div>
+       <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2"><img src={governorCharmImage(slot.troop,(slot.charms[0]?.target??0)>(slot.charms[0]?.current??0)?slot.charms[0].target:slot.charms[0]?.current??0)} alt={slot.type} className="h-9 w-9 object-contain"/><div><b className="text-sm">{ar?slot.arPiece:slot.piece}</b><p className="text-[10px] text-muted">{ar?slot.arType:slot.type} · {ar?troopLabel[slot.troop]:slot.troop}</p></div></div><div className="flex items-center gap-2"><select className="h-8 max-w-32 rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={pieceTargets[slot.key]??slot.charms[0]?.target??0} onChange={e=>setPieceTargets((p:any)=>({...p,[slot.key]:Number(e.target.value)}))}>{labels.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select><Button size="sm" variant="secondary" onClick={()=>applyKeys(slot.charms.map((x:any)=>x.key),Number(pieceTargets[slot.key]??slot.charms[0]?.target??0))}>{ar?"تطبيق على الثلاثة":"Apply to these 3"}</Button></div></div>
        {slot.charms.map((charm:any)=><div key={charm.key} className="grid grid-cols-[auto_1fr_1fr] items-center gap-2">
-        <div className="flex items-center gap-1"><img src={governorCharmImage(slot.troop,charm.current)} alt="" className="h-8 w-8 object-contain"/><span className="text-xs text-muted">{ar?"تميمة":"Charm"} {charm.number}<span className={`block ${governorCharmQuality(charm.current,ar).cls}`}>{charm.current>0?governorCharmQuality(charm.current,ar).label:(ar?"غير مطوّرة":"Not owned")}</span></span></div>
+        <div className="flex items-center gap-1"><img src={governorCharmImage(slot.troop,charm.target>charm.current?charm.target:charm.current)} alt="" className="h-8 w-8 object-contain"/><span className="text-xs text-muted">{ar?"تميمة":"Charm"} {charm.number}<span className={`block ${governorCharmQuality(charm.target>charm.current?charm.target:charm.current,ar).cls}`}>{(charm.target>charm.current?charm.target:charm.current)>0?governorCharmQuality(charm.target>charm.current?charm.target:charm.current,ar).label:(ar?"غير مطوّرة":"Not owned")}</span></span></div>
         <Field label={ar?"الحالي":"Current"}><select className="h-9 w-full rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={charm.current} onChange={e=>updatePlan(charm.key,"current",e.target.value)}>{labels.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select></Field>
         <Field label={ar?"المستهدف":"Target"}><select className="h-9 w-full rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={charm.target} onChange={e=>updatePlan(charm.key,"target",e.target.value)}>{labels.map(x=><option key={x.value} value={x.value} disabled={x.value<charm.current}>{x.label}</option>)}</select></Field>
        </div>)}
@@ -356,8 +356,8 @@ export function GovernorCharmCalculatorPage(){
   <Card className="space-y-3">
    <h3 className="font-semibold">{ar?"المخزون والحدث":"Inventory & event"}</h3>
    <div className="grid gap-3 sm:grid-cols-3">
-    <Field label={ar?"أدلة التمائم المتاحة":"Charm Guides owned"}><Input type="number" min="0" value={guides} onChange={e=>setGuides(e.target.value)}/></Field>
-    <Field label={ar?"تصميمات التمائم المتاحة":"Charm Designs owned"}><Input type="number" min="0" value={designs} onChange={e=>setDesigns(e.target.value)}/></Field>
+    <Field label={ar?"أدلة التمائم المتاحة":"{ar?"أدلة التمائم المتاحة":"Charm Guides owned"}"}><Input type="number" min="0" value={guides} onChange={e=>setGuides(e.target.value)}/></Field>
+    <Field label={ar?"تصميمات التمائم المتاحة":"{ar?"تصميمات التمائم المتاحة":"Charm Designs owned"}"}><Input type="number" min="0" value={designs} onChange={e=>setDesigns(e.target.value)}/></Field>
     <Field label={ar?"الحدث":"Event"}><select className="h-10 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}>{(["hog","kvk","sg","brawl","officer"] as const).map(k=><option key={k} value={k}>{gameEventName(k,ar)}</option>)}</select></Field>
    </div>
   </Card>
