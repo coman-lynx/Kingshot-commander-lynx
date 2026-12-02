@@ -40,17 +40,27 @@ export function HeroesManagerPage(){
  </div>;
 }
 
-const gearStats=(level:number,mastery:number):number|null=>{
- const l=Math.max(0,Math.min(200,level));
- let base:number;
- if(l>=61&&l<=80)base=9+l*.21;
- else if(l>=81&&l<=100)base=15+l*.35;
- else if(l>=101)base=50+(l-100)*.5;
- else return null;
- return base*(1+Math.max(0,Math.min(20,mastery))*.1);
+const gearStats=(level:number,mastery:number,quality:string):number|null=>{
+ const l=Number(level),m=Number(mastery),q=String(quality??"").toLowerCase();
+ if(!Number.isFinite(l)||!Number.isFinite(m)||l<0||l>200||m<0||m>20)return null;
+ let enhanced:number;
+ // Kingshot Optimizer stat reference: formulas are quality-specific, not inferred from level.
+ // Grey/Green/Blue exact stat tables are not present in the verified shared dataset.
+ if(q==="purple"||q==="epic"){
+  if(l>80)return null;
+  enhanced=9+l*.21;
+ }else if(q==="gold"||q==="mythic"){
+  if(l>100)return null;
+  enhanced=15+l*.35;
+ }else if(q==="red"||q==="legendary"){
+  if(l<=100)return null;
+  enhanced=50+(l-100)*.5;
+ }else return null;
+ return enhanced*(1+Math.min(20,m)*.1);
 };
 const widgetCost=(from:number,to:number)=>Array.from({length:Math.max(0,to-from)},(_,i)=>(from+i+1)*5).reduce((a,b)=>a+b,0);
 const HERO_GEAR_RARITIES=[
+ {key:"Unknown",colorEn:"Unknown",colorAr:"غير محدد",en:"Set rarity",ar:"حدد الندرة",border:"border-slate-500",bg:"bg-slate-500/10",text:"text-slate-400",max:0},
  {key:"Grey",colorEn:"Grey",colorAr:"رمادي",en:"Common",ar:"عادي",border:"border-slate-300",bg:"bg-slate-100/10",text:"text-slate-200",max:20},
  {key:"Green",colorEn:"Green",colorAr:"أخضر",en:"Uncommon",ar:"غير شائع",border:"border-emerald-500",bg:"bg-emerald-500/10",text:"text-emerald-400",max:40},
  {key:"Blue",colorEn:"Blue",colorAr:"أزرق",en:"Rare",ar:"نادر",border:"border-sky-500",bg:"bg-sky-500/10",text:"text-sky-400",max:60},
@@ -60,16 +70,15 @@ const HERO_GEAR_RARITIES=[
 ];
 function inferHeroGearQuality(quality:any,level:number,mastery:number){
  const q=String(quality??"").toLowerCase();
- const aliases:any={grey:"Grey",gray:"Grey",white:"Grey",green:"Green",blue:"Blue",purple:"Purple",gold:"Gold",mythic:"Gold",red:"Red",legendary:"Red",imbued:"Red"};
+ const aliases:any={grey:"Grey",gray:"Grey",white:"Grey",green:"Green",blue:"Blue",purple:"Purple",epic:"Purple",gold:"Gold",mythic:"Gold",red:"Red",legendary:"Red",imbued:"Red"};
  if(aliases[q])return aliases[q];
- if(level>100)return "Red";
- if(mastery>0)return "Gold";
- if(level>=81)return "Gold";if(level>=61)return "Purple";if(level>=41)return "Blue";if(level>=21)return "Green";return "Grey";
+ // Enhancement level does not identify rarity: the player must confirm older records without a saved quality.
+ return Number(level)>100?"Red":"Unknown";
 }
 function heroGearRarity(quality:any,level:number,mastery:number,ar:boolean){
  const key=level>100?"Red":inferHeroGearQuality(quality,level,mastery);
  const tier=HERO_GEAR_RARITIES.find(x=>x.key===key)??HERO_GEAR_RARITIES[0];
- return {...tier,label:ar?tier.ar:tier.en,colorLabel:ar?tier.colorAr:tier.colorEn,full:ar?tier.ar+" ("+tier.colorAr+")":tier.en+" ("+tier.colorEn+")"};
+ return {...tier,label:ar?tier.ar:tier.en,colorLabel:ar?tier.colorAr:tier.colorEn,full:key==="Unknown"?(ar?"ندرة غير محددة":"Rarity not set"):(ar?tier.ar+" ("+tier.colorAr+")":tier.en+" ("+tier.colorEn+")")};
 }
 function heroGearPieceName(troop:string|undefined,slot:string,ar:boolean){
  const names:any={
@@ -118,7 +127,7 @@ export function HeroGearPlannerPage(){
  const gearXPReference=gearReference.data?.hero_gear_xp;const masteryReference=gearReference.data?.hero_gear_mastery;const imbuementReference=gearReference.data?.hero_gear_imbuement;const heroRoster=(gearReference.data?.heroes_roster?.heroes??[]) as any[];
  const [heroName,H]=useState("");const [slot,S]=useState("Helmet");
  const heroBaseStats=heroRoster.find((h:any)=>h.name.toLowerCase()===heroName.toLowerCase())?.conquest??{};
- const [enhancement,E]=useState("0");const [mastery,M]=useState("0");const [gearQuality,GQ]=useState("Grey");
+ const [enhancement,E]=useState("0");const [mastery,M]=useState("0");const [gearQuality,GQ]=useState("Unknown");
  const [targetEnhancement,TE]=useState("0");const [targetMastery,TM]=useState("0");
  const [weapon,W]=useState("0");const [targetWeapon,TW]=useState("0");const [event,setEvent]=useState<"hog"|"kvk"|"sg"|"brawl">("hog");
  const [stats,ST]=useState({attack:"",defense:"",health:"",lethality:""});
@@ -137,13 +146,13 @@ export function HeroGearPlannerPage(){
  const save=useMutation({mutationFn:async()=>{
   if(!activeAccount||!hero)throw Error("Select a hero");
   const existing=(data.gear??[]) as any[];const nextGear=existing.filter((x:any)=>x.slot!==slot);
-  nextGear.push({slot,rarity:Number(enhancement)>100?"Red":gearQuality,enhancement:Number(enhancement),mastery:Number(mastery)});
+  nextGear.push({slot,rarity:Number(enhancement)>100?"Red":gearQuality==="Unknown"?null:gearQuality,enhancement:Number(enhancement),mastery:Number(mastery)});
   const payload={record_name:hero.name,data:{...data,hero_name:hero.name,troop_type:hero.troop,generation:hero.generation,rarity:hero.rarity,gear:nextGear,weapon_level:Number(weapon),stats:Object.fromEntries(Object.entries(stats).map(([k,v])=>[k,v===""?null:Number(v)]))}};
   const res=record?await supabase.from("account_records").update(payload).eq("id",record.id).eq("account_id",activeAccount.id):await supabase.from("account_records").insert({account_id:activeAccount.id,category:"heroes",...payload});
   if(res.error)throw res.error;
  },onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"heroes"]});toast.success(ar?"تم حفظ بيانات البطل":"Hero details saved");},onError:e=>toast.error(e.message)});
- const valid=Number(enhancement)>=0&&Number(enhancement)<=200&&Number(mastery)>=0&&Number(mastery)<=20&&Number(targetEnhancement)>=Number(enhancement)&&Number(targetEnhancement)<=200&&Number(targetMastery)>=Number(mastery)&&Number(targetMastery)<=20&&Number(weapon)>=0&&Number(weapon)<=10&&Number(targetWeapon)>=Number(weapon)&&Number(targetWeapon)<=10;
- const currentStat=gearStats(Number(enhancement),Number(mastery));const projected=gearStats(Number(targetEnhancement),Number(targetMastery));
+ const rarityCaps:any={Grey:20,Green:40,Blue:60,Purple:80,Gold:100,Red:200};const requiredMastery=Number(targetEnhancement)>=200?15:Number(targetEnhancement)>=180?14:Number(targetEnhancement)>=160?13:Number(targetEnhancement)>=140?12:Number(targetEnhancement)>=120?11:Number(targetEnhancement)>=101?10:0;const masteryReady=Number(targetMastery)>=requiredMastery;const qualityReady=gearQuality!=="Unknown"&&Number(enhancement)<=Number(rarityCaps[gearQuality]??0)&&(Number(targetEnhancement)<=Number(rarityCaps[gearQuality]??0)||(gearQuality==="Gold"&&Number(targetEnhancement)>100&&masteryReady)||(gearQuality==="Red"&&Number(targetEnhancement)>100));const valid=qualityReady&&Number(enhancement)>=0&&Number(enhancement)<=200&&Number(mastery)>=0&&Number(mastery)<=20&&Number(targetEnhancement)>=Number(enhancement)&&Number(targetEnhancement)<=200&&Number(targetMastery)>=Number(mastery)&&Number(targetMastery)<=20&&masteryReady&&Number(weapon)>=0&&Number(weapon)<=10&&Number(targetWeapon)>=Number(weapon)&&Number(targetWeapon)<=10;
+ const currentStat=gearStats(Number(enhancement),Number(mastery),gearQuality);const projected=gearStats(Number(targetEnhancement),Number(targetMastery),Number(targetEnhancement)>100?"Red":gearQuality);
  const widgetRows=masteryReference?.widget_costs as any[]|undefined;const widgets=widgetRows?widgetRows.filter(row=>row.level>Number(weapon)&&row.level<=Number(targetWeapon)).reduce((sum,row)=>sum+Number(row.widgets||0),0):widgetCost(Number(weapon),Number(targetWeapon));
  const xpRows=(gearXPReference?.enhancement_xp_by_target_level as number[]|undefined)??HERO_GEAR_XP_COSTS;const enhancementXPRequired=xpRows.slice(Number(enhancement)+1,Number(targetEnhancement)+1).reduce((sum,x)=>sum+x,0);
  const masteryLevels=Array.from({length:Math.max(0,Number(targetMastery)-Number(mastery))},(_,i)=>Number(mastery)+i+1);
@@ -160,13 +169,11 @@ export function HeroGearPlannerPage(){
  const affectedStat=(slot==="Helmet"||slot==="Boots")?"lethality":"health";
  const statGain=currentStat===null||projected===null?null:projected-currentStat;
  const projectedTotal=stats[affectedStat]===""||statGain===null?null:Number(stats[affectedStat])+statGain;
- const requiredMastery=Number(targetEnhancement)>=200?15:Number(targetEnhancement)>=180?14:Number(targetEnhancement)>=160?13:Number(targetEnhancement)>=140?12:Number(targetEnhancement)>=120?11:Number(targetEnhancement)>=101?10:0;
- const masteryReady=Number(targetMastery)>=requiredMastery;
  const imbuementTroopKey=hero?.troop==="archers"?"archers":hero?.troop==="cavalry"?"cavalry":"infantry";
  const imbuementSlotPair=(slot==="Helmet"||slot==="Chest")?"helmet_chest":"gloves_boots";
  const imbuementBuffRows=(imbuementReference?.imbuement_buffs?.[imbuementTroopKey]?.[imbuementSlotPair] as any[]|undefined)??[];
  const upcomingImbuementBuffs=imbuementBuffRows.filter(row=>Number(enhancement)<Number(row.level)&&Number(targetEnhancement)>=Number(row.level));
- const gearSummary=orderedHeroSlots(hero?.troop??"").reduce((sum:any,piece:string)=>{const savedPiece=(data.gear??[]).find((x:any)=>x.slot===piece)??{};const level=piece===slot?Number(enhancement):Number(savedPiece.enhancement??0);const masteryLevel=piece===slot?Number(mastery):Number(savedPiece.mastery??0);const value=gearStats(level,masteryLevel);if(value===null){sum.unknown+=1;return sum;}if(piece==="Helmet"||piece==="Boots")sum.lethality+=value;else sum.health+=value;return sum;},{health:0,lethality:0,unknown:0});
+ const gearSummary=orderedHeroSlots(hero?.troop??"").reduce((sum:any,piece:string)=>{const savedPiece=(data.gear??[]).find((x:any)=>x.slot===piece)??{};const level=piece===slot?Number(enhancement):Number(savedPiece.enhancement??0);const masteryLevel=piece===slot?Number(mastery):Number(savedPiece.mastery??0);const value=gearStats(level,masteryLevel,piece===slot?gearQuality:(savedPiece.rarity??"Unknown"));if(value===null){sum.unknown+=1;return sum;}if(piece==="Helmet"||piece==="Boots")sum.lethality+=value;else sum.health+=value;return sum;},{health:0,lethality:0,unknown:0});
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
  return <div className="space-y-4">
   <div><h2 className="text-xl font-bold">{ar?"معدات البطل والحاسبة":"Hero Gear & Upgrade Calculator"}</h2><p className="text-sm text-muted">{ar?"اختار البطل، سجل عتاده وسلاحه وإحصائياته، وشوف الزيادة المتوقعة قبل الترقية.":"Select a hero, save gear, exclusive weapon and stats, then preview upgrade gains."}</p></div>
@@ -193,7 +200,7 @@ export function HeroGearPlannerPage(){
     <div className="space-y-3">
      <div className="flex items-center justify-between"><b className="text-sm">{ar?"تعديل القطعة المحددة":"Selected piece settings"}</b><Badge>{slot}</Badge></div>
      <div className="grid grid-cols-2 gap-3">
-      <Field label={ar?"ندرة العتاد":"Gear rarity"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={gearQuality} onChange={e=>GQ(e.target.value)} disabled={Number(enhancement)>100}><option value="Grey">{ar?"عادي":"Common"} ({ar?"رمادي":"Grey"})</option><option value="Green">{ar?"غير شائع":"Uncommon"} ({ar?"أخضر":"Green"})</option><option value="Blue">{ar?"نادر":"Rare"} ({ar?"أزرق":"Blue"})</option><option value="Purple">{ar?"ملحمي":"Epic"} ({ar?"بنفسجي":"Purple"})</option><option value="Gold">{ar?"أسطوري":"Mythic"} ({ar?"ذهبي":"Gold"})</option><option value="Red" disabled={Number(enhancement)<=100}>{ar?"أسطوري أحمر":"Legendary"} ({ar?"أحمر":"Red"})</option></select></Field>
+      <Field label={ar?"ندرة العتاد":"Gear rarity"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={gearQuality} onChange={e=>GQ(e.target.value)} disabled={Number(enhancement)>100}><option value="Unknown" disabled>{ar?"حدد الندرة":"Set rarity"}</option><option value="Grey">{ar?"عادي":"Common"} ({ar?"رمادي":"Grey"})</option><option value="Green">{ar?"غير شائع":"Uncommon"} ({ar?"أخضر":"Green"})</option><option value="Blue">{ar?"نادر":"Rare"} ({ar?"أزرق":"Blue"})</option><option value="Purple">{ar?"ملحمي":"Epic"} ({ar?"بنفسجي":"Purple"})</option><option value="Gold">{ar?"أسطوري":"Mythic"} ({ar?"ذهبي":"Gold"})</option><option value="Red" disabled={Number(enhancement)<=100}>{ar?"أسطوري أحمر":"Legendary"} ({ar?"أحمر":"Red"})</option></select></Field>
       <Field label={ar?"التطوير الحالي":"Current enhancement"}><Input type="number" min="0" max="200" value={enhancement} onChange={e=>E(e.target.value)}/></Field>
       <Field label="Mastery"><Input type="number" min="0" max="20" value={mastery} onChange={e=>M(e.target.value)}/></Field>
       <Field label={ar?"التطوير المستهدف":"Target enhancement"}><Input type="number" min="0" max="200" value={targetEnhancement} onChange={e=>TE(e.target.value)}/></Field>
@@ -203,7 +210,7 @@ export function HeroGearPlannerPage(){
    </div>
    <div className="rounded-xl bg-panel2 p-3 text-sm"><div className="grid grid-cols-2 gap-2"><p>{ar?"قيمة القطعة الحالية":"Current piece stat"}: <b>{currentStat===null?"—":currentStat.toFixed(2)+"%"}</b></p><p>{ar?"بعد الترقية":"After upgrade"}: <b>{projected===null?"—":projected.toFixed(2)+"%"}</b></p></div><p className="mt-2 text-emerald-400">{ar?"الزيادة المتوقعة":"Projected gain"}: <b>{statGain===null?"—":ar?"+"+statGain.toFixed(2)+" نقطة مئوية":"+"+statGain.toFixed(2)+" percentage points"}</b></p><p>{ar?(affectedStat==="health"?"الصحة بعد الترقية":"الفتك بعد الترقية"):(affectedStat==="health"?"Health after upgrade":"Lethality after upgrade")}: <b>{projectedTotal===null?"—":projectedTotal.toFixed(2)+"%"}</b></p></div>
    {upcomingImbuementBuffs.length>0&&<div className="rounded-xl border border-line bg-panel2 p-3"><b className="text-sm">{ar?"مكافآت Imbuement التي ستفتحها":"Imbuement buffs unlocked by this upgrade"}</b><div className="mt-2 grid gap-2 sm:grid-cols-2">{upcomingImbuementBuffs.map((row:any)=><div key={row.level} className="rounded-lg bg-panel3 p-2 text-xs"><b>+{row.value_percent}% {row.stat}</b><p className="mt-1 text-muted">{ar?"المستوى ":"Level "}{row.level} · {row.scope}</p></div>)}</div></div>}
-   <p className="text-xs text-muted">{ar?"ندرة العتاد واحدة للأنواع الثلاثة: عادي (رمادي، حد +20)، غير شائع (أخضر، +40)، نادر (أزرق، +60)، ملحمي (بنفسجي، +80)، ميثيكي (ذهبي، +100)، أسطوري (أحمر، حتى +200 بعد الصعود). اسم الندرة هو الأساسي واللون للتوضيح. العتاد الذهبي يظل ميثيكيًا من +0 إلى +100؛ المستوى وحده لا يحدد الندرة.":"The same rarity ladder applies to Infantry, Cavalry and Archers: Common (Grey, max +20), Uncommon (Green, +40), Rare (Blue, +60), Epic (Purple, +80), Mythic (Gold, +100), Legendary (Red, up to +200 after ascension). The rarity name is primary; the color is shown only as a hint. Mythic gear remains Mythic from +0 to +100; level alone does not determine rarity."}</p>
+   <p className="text-xs text-muted">{ar?"ندرة العتاد لا تُستنتج من المستوى. صيغ الإحصائيات المتاحة حاليًا موثقة للملحمي والميثيكي والأحمر فقط؛ قيم الرمادي والأخضر والأزرق تظل غير محسوبة حتى يتوفر جدول موثوق. الميثيكي من 0 إلى 100، والأحمر بعد الصعود من 101 إلى 200.":"Rarity is not inferred from enhancement level. Verified stat formulas are currently available for Epic, Mythic and Red only; Grey, Green and Blue remain uncalculated until a reliable table is available. Mythic spans 0–100; Red spans 101–200 after ascension."}</p>
    {requiredMastery>0&&<p className={masteryReady?"text-xs text-emerald-400":"text-xs text-amber-400"}>{ar?"الـMastery المطلوبة للهدف: ":"Mastery required for target: "}{requiredMastery}{masteryReady?" ✓":ar?" — زوّد الـMastery قبل الوصول للهدف":" — raise Mastery before reaching this target"}</p>}
   </Card>
   <Card className="space-y-3"><h3 className="font-semibold">{ar?"ملخص إحصائيات عتاد البطل":"Hero gear stat summary"}</h3><p className="text-xs text-muted">{ar?"إجمالي مكافآت الصحة والفتك المحسوبة للقطع الأربع حسب جداول المستويات المتاحة. ده ملخص للإحصائيات وليس رقم القوة الخام في اللعبة.":"Combined Health and Lethality bonuses for the four pieces using available level tables. This is a stat summary, not the raw in-game Power number."}</p><div className="grid grid-cols-2 gap-2"><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"الصحة":"Health"}</p><b className="text-xl">{gearSummary.health.toFixed(2)}%</b></div><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"الفتك":"Lethality"}</p><b className="text-xl">{gearSummary.lethality.toFixed(2)}%</b></div></div><p className="text-xs text-amber-300">{gearSummary.unknown>0?(ar?"قطع غير محسوبة لعدم توفر جدول موثوق لمستواها: ":"Pieces excluded because no reliable level table is available: ")+gearSummary.unknown:ar?"القطع الأربع محسوبة من الجداول المتاحة.":"All four pieces are covered by available tables."}</p><p className="text-xs text-muted">{ar?"القوة الخام لكل قطعة وإحصائيات Conquest الإضافية غير متاحة بالكامل في المصادر الحالية؛ لن نحولها إلى تقدير ونقدمه كرقم مؤكد.":"Raw power per piece and additional Conquest stats are not fully available in current sources; they are intentionally not guessed or presented as confirmed."}</p></Card>
