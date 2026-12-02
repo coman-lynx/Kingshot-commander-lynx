@@ -417,7 +417,7 @@ function governorGearDetails(stepIndex:number){
  const partial=stepIndex>26?(stepIndex-26)%5:0;
  return {tier,stars,label:tier>0?`T${tier}_${stars}`:"",progress:partial>0?`${partial}/5`:""};
 }
-function governorGearStepLabel(stepIndex:number,ar:boolean){const step=GOVERNOR_GEAR_CALCULATOR_STEPS[stepIndex-1];if(!step)return ar?"غير مصنوع":"Not crafted";const baseName=governorGearName(step.name,ar);const details=governorGearDetails(stepIndex);return details.tier>0?`${baseName} · T${details.tier}_${details.stars}${details.progress?" · "+details.progress:""}`:baseName;}
+function governorGearStepLabel(stepIndex:number,ar:boolean){const step=GOVERNOR_GEAR_CALCULATOR_STEPS[stepIndex-1];if(!step)return ar?"غير مصنوع":"Not crafted";const details=governorGearDetails(stepIndex);const baseIndex=governorGearBaseTierIndex(stepIndex);const rawName=GOVERNOR_GEAR_NAMES[baseIndex]??step.name;if(details.tier>0){const colorName=rawName.replace(/ T\\d+.*$/,"");return `${governorGearName(colorName,ar)} · T${details.tier}_${details.stars}${details.progress?" · "+details.progress:""}`;}return governorGearName(rawName,ar);}
 function governorGearImage(slotKey:string,stepIndex:number){
  if(stepIndex<=0)return GOVERNOR_GEAR_SLOTS.find(x=>x.key===slotKey)?.image??"";
  const base=governorGearBaseTierIndex(stepIndex);
