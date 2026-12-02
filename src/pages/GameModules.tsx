@@ -102,8 +102,8 @@ const HERO_GEAR_XP_COSTS=[
 export function HeroGearPlannerPage(){
  const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
  const q=useRecords(activeAccount?.id,"heroes");const records=q.data??[];
- const gearReference=useQuery({queryKey:["game-reference","hero-gear-calculator"],queryFn:async()=>{const {data,error}=await supabase.from("game_reference_datasets").select("dataset_key,data").in("dataset_key",["hero_gear_xp","hero_gear_mastery"]);if(error)throw error;return Object.fromEntries((data??[]).map((row:any)=>[row.dataset_key,row.data]));}});
- const gearXPReference=gearReference.data?.hero_gear_xp;const masteryReference=gearReference.data?.hero_gear_mastery;
+ const gearReference=useQuery({queryKey:["game-reference","hero-gear-calculator"],queryFn:async()=>{const {data,error}=await supabase.from("game_reference_datasets").select("dataset_key,data").in("dataset_key",["hero_gear_xp","hero_gear_mastery","hero_gear_imbuement"]);if(error)throw error;return Object.fromEntries((data??[]).map((row:any)=>[row.dataset_key,row.data]));}});
+ const gearXPReference=gearReference.data?.hero_gear_xp;const masteryReference=gearReference.data?.hero_gear_mastery;const imbuementReference=gearReference.data?.hero_gear_imbuement;
  const [heroName,H]=useState("");const [slot,S]=useState("Helmet");
  const [enhancement,E]=useState("0");const [mastery,M]=useState("0");const [gearQuality,GQ]=useState("Gold");
  const [targetEnhancement,TE]=useState("0");const [targetMastery,TM]=useState("0");
@@ -148,6 +148,10 @@ export function HeroGearPlannerPage(){
  const projectedTotal=stats[affectedStat]===""||statGain===null?null:Number(stats[affectedStat])+statGain;
  const requiredMastery=Number(targetEnhancement)>=200?15:Number(targetEnhancement)>=180?14:Number(targetEnhancement)>=160?13:Number(targetEnhancement)>=140?12:Number(targetEnhancement)>=120?11:Number(targetEnhancement)>=101?10:0;
  const masteryReady=Number(targetMastery)>=requiredMastery;
+ const imbuementTroopKey=hero?.troop==="archers"?"archers":hero?.troop==="cavalry"?"cavalry":"infantry";
+ const imbuementSlotPair=(slot==="Helmet"||slot==="Chest")?"helmet_chest":"gloves_boots";
+ const imbuementBuffRows=(imbuementReference?.imbuement_buffs?.[imbuementTroopKey]?.[imbuementSlotPair] as any[]|undefined)??[];
+ const upcomingImbuementBuffs=imbuementBuffRows.filter(row=>Number(enhancement)<Number(row.level)&&Number(targetEnhancement)>=Number(row.level));
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
  return <div className="space-y-4">
   <div><h2 className="text-xl font-bold">{ar?"معدات البطل والحاسبة":"Hero Gear & Upgrade Calculator"}</h2><p className="text-sm text-muted">{ar?"اختار البطل، سجل عتاده وسلاحه وإحصائياته، وشوف الزيادة المتوقعة قبل الترقية.":"Select a hero, save gear, exclusive weapon and stats, then preview upgrade gains."}</p></div>
@@ -183,6 +187,7 @@ export function HeroGearPlannerPage(){
     </div>
    </div>
    <div className="rounded-xl bg-panel2 p-3 text-sm"><div className="grid grid-cols-2 gap-2"><p>{ar?"قيمة القطعة الحالية":"Current piece stat"}: <b>{currentStat===null?"—":currentStat.toFixed(2)+"%"}</b></p><p>{ar?"بعد الترقية":"After upgrade"}: <b>{projected===null?"—":projected.toFixed(2)+"%"}</b></p></div><p className="mt-2 text-emerald-400">{ar?"الزيادة المتوقعة":"Projected gain"}: <b>{statGain===null?"—":ar?"+"+statGain.toFixed(2)+" نقطة مئوية":"+"+statGain.toFixed(2)+" percentage points"}</b></p><p>{ar?(affectedStat==="health"?"الصحة بعد الترقية":"الفتك بعد الترقية"):(affectedStat==="health"?"Health after upgrade":"Lethality after upgrade")}: <b>{projectedTotal===null?"—":projectedTotal.toFixed(2)+"%"}</b></p></div>
+   {upcomingImbuementBuffs.length>0&&<div className="rounded-xl border border-line bg-panel2 p-3"><b className="text-sm">{ar?"مكافآت Imbuement التي ستفتحها":"Imbuement buffs unlocked by this upgrade"}</b><div className="mt-2 grid gap-2 sm:grid-cols-2">{upcomingImbuementBuffs.map((row:any)=><div key={row.level} className="rounded-lg bg-panel3 p-2 text-xs"><b>+{row.value_percent}% {row.stat}</b><p className="mt-1 text-muted">{ar?"المستوى ":"Level "}{row.level} · {row.scope}</p></div>)}</div></div>}
    <p className="text-xs text-muted">{ar?"جودة العتاد مستقلة عن مستوى التطوير: رمادي (حد +20)، أخضر (+40)، أزرق (+60)، بنفسجي (+80)، ذهبي / Mythic (+100)، أحمر / Legendary (+200). العتاد الذهبي يظل ذهبيًا من +0 إلى +100؛ المستوى وحده لا يحدد اللون. معاينة الإحصائيات متاحة للبنفسجي والذهبي والأحمر فقط لوجود معادلات موثقة لها.":"Gear quality is stored independently from enhancement: Grey (max +20), Green (+40), Blue (+60), Purple (+80), Gold / Mythic (+100), Red / Legendary (+200). Gold gear can be +0 to +100; level alone does not determine its color. Stat preview is shown only for Purple, Gold and Red, where a sourced percentage formula is available."}</p>
    {requiredMastery>0&&<p className={masteryReady?"text-xs text-emerald-400":"text-xs text-amber-400"}>{ar?"الـMastery المطلوبة للهدف: ":"Mastery required for target: "}{requiredMastery}{masteryReady?" ✓":ar?" — زوّد الـMastery قبل الوصول للهدف":" — raise Mastery before reaching this target"}</p>}
   </Card>
