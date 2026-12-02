@@ -15,6 +15,7 @@ import { HeroesManagerPage, HeroGearPlannerPage, PetsManagerPage, TroopTrainingC
 import { ChangeLogPage, SettingsPage, SnapshotsPage, SyncPage } from "./pages/SystemPages";
 import { ResearchPlannerPage } from "./pages/ResearchPlannerPage";
 import { PetAdvancementPlannerPage } from "./pages/PetAdvancementPlannerPage";
+import { HeroShardPlannerPage } from "./pages/HeroShardPlannerPage";
 
 const rootRoute = createRootRoute({ component: AppShell });
 const routeTree = rootRoute.addChildren([
@@ -22,6 +23,7 @@ const routeTree = rootRoute.addChildren([
  createRoute({getParentRoute:()=>rootRoute,path:"/accounts",component:AccountsPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/heroes",component:HeroesManagerPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/hero-gear",component:HeroGearPlannerPage}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/hero-shards",component:HeroShardPlannerPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/governor-gear",component:GovernorGearCalculatorPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/charms",component:GovernorCharmCalculatorPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/pets",component:PetsManagerPage}),
