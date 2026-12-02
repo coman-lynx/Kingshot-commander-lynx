@@ -71,7 +71,7 @@ export function AppShell() {
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <Button size="icon" variant="ghost" className="lg:hidden" onClick={() => setMobileMenu(true)} aria-label="Open navigation"><Menu/></Button>
-            <div className="min-w-0"><div className="text-[10px] font-bold uppercase tracking-[.2em] text-gold">LYNX INTELLIGENCE</div><h1 className="truncate text-lg font-bold sm:text-xl">{t(titleKey)}</h1></div>
+            <div className="min-w-0"><div className="text-[10px] font-bold uppercase tracking-[.2em] text-gold">KINGSHOT COMMAND CENTER</div><h1 className="truncate text-lg font-bold sm:text-xl">{t(titleKey)}</h1></div>
           </div>
           <div className="flex items-center gap-2">
             {accounts.length > 0 && <div className="relative hidden sm:block">
@@ -105,6 +105,6 @@ export function AppShell() {
 function Brand() {
   return <div className="flex items-center gap-3 px-2 py-2">
     <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#f0d38a] to-[#8b672a] text-xl font-black text-[#15110a] shadow-lg">♧</div>
-    <div><div className="text-[12px] font-black tracking-[.12em] text-ink">KINGSHOT</div><div className="text-[10px] tracking-[.16em] text-gold">COMMANDER LYNX</div></div>
+    <div><div className="text-[12px] font-black tracking-[.12em] text-ink">KINGSHOT</div><div className="text-[10px] tracking-[.16em] text-gold">PLAYER WORKSPACE</div></div>
   </div>;
 }
