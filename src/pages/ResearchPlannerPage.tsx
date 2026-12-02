@@ -30,7 +30,7 @@ export function ResearchPlannerPage(){
  const openedAt=String(activeAccount?.metadata?.kingdom_opened_at??"");const todayUtc=new Date().toISOString().slice(0,10);const kingdomAgeDays=/^\\d{4}-\\d{2}-\\d{2}$/.test(openedAt)?Math.floor((Date.parse(todayUtc+"T00:00:00Z")-Date.parse(openedAt+"T00:00:00Z"))/86400000)+1:null;
  const advancedWindowStart=478;const advancedWindowEnd=505;const inAdvancedWindow=kingdomAgeDays!==null&&kingdomAgeDays>=advancedWindowStart;
  const allTechnologies=dataset?.data?.technologies??[];
- const technologies=mode==="advanced_truegold_research"?(inAdvancedWindow&&advancedConfirmed?allTechnologies.filter(x=>x.unlock_day==null||Number(x.unlock_day)<=kingdomAgeDays):[]):allTechnologies;
+ const technologies=mode==="advanced_truegold_research"?(inAdvancedWindow&&advancedConfirmed?allTechnologies.filter(x=>x.unlock_day==null||Number(x.unlock_day)<=(kingdomAgeDays??0)):[]):allTechnologies;
  const trees=Array.from(new Set(technologies.map(x=>x.tree)));
  const filtered=technologies.filter(x=>tree==="All"||x.tree===tree);
  const selected=filtered.find(x=>x.id===techId)??filtered[0];
