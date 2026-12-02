@@ -28,21 +28,3 @@ export const PETS:PetCatalogItem[]=[
 {name:"Ironclad War Elephant",generation:6,maxLevel:100,skill:"Elephant's Guard — Squad Health +10%"},
 {name:"Ironclad War Bear",generation:7,maxLevel:100,skill:"Ursa's Rage — reduces Enemy Squad Defense by 10%"},
 ];
-export const KINGDOM_973_OPENED="2025-09-09";
-export const KINGDOM_973_MILESTONES=[
-{date:"2025-09-09",title:"Generation 1 heroes",type:"Heroes"},
-{date:"2025-10-20",title:"Generation 2 heroes",type:"Heroes"},
-{date:"2025-11-02",title:"Generation 1 pets",type:"Pets"},
-{date:"2025-11-19",title:"Generation 2 pets",type:"Pets"},
-{date:"2025-12-22",title:"Generation 3 heroes & pets",type:"Heroes & Pets"},
-{date:"2026-03-16",title:"Generation 4 heroes & pets",type:"Heroes & Pets"},
-{date:"2026-04-13",title:"War Academy",type:"Building"},
-{date:"2026-04-27",title:"First three Masters",type:"Masters"},
-{date:"2026-06-22",title:"Generation 5 heroes & pets",type:"Heroes & Pets"},
-{date:"2026-09-14",title:"Generation 6 heroes & pets",type:"Heroes & Pets"},
-{date:"2026-11-09",title:"9th & 10th Masters — Olander and Catherine",type:"Masters"},
-{date:"2026-12-07",title:"Generation 7 heroes & pets",type:"Heroes & Pets"},
-{date:"2027-01-18",title:"Advanced Truegold Research",type:"Research"},
-{date:"2027-03-01",title:"Generation 8 heroes",type:"Heroes"},
-{date:"2027-05-24",title:"Generation 9 heroes & Governor Gear Infusion",type:"Heroes & Gear"},
-];
