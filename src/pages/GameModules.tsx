@@ -298,14 +298,22 @@ export function GovernorCharmCalculatorPage(){
 
 const GOVERNOR_GEAR_STEPS=[
 [1500,15,0,1125,224400,9.35],[3800,40,0,1875,81600,12.75],[7000,70,0,3000,102000,17],[9700,95,0,4500,102000,21.25],
-[1000,10,45,5100,102000,25.5],[1000,10,50,5400,102000,29.75],[1500,15,60,3230,102000,34],[1500,15,70,3230,69360,36.89],
+[1000,10,45,5100,102000,25.5],[1000,10,50,5440,102000,29.75],[1500,15,60,3230,102000,34],[1500,15,70,3230,69360,36.89],
 [6500,65,40,3225,69360,39.78],[8000,80,50,3225,69360,42.67],[10000,95,60,3440,69360,45.56],[11000,110,70,3440,69360,48.45],
 [13000,130,85,4085,69360,51.34],[15000,160,100,4085,69360,54.23],[22000,220,40,6250,61200,56.78],[23000,230,40,6250,61200,59.33],
 [25000,250,45,6250,61200,61.88],[26000,260,45,6250,61200,64.43],[28000,280,45,6250,61200,66.98],[30000,300,55,6250,61200,69.53],
 [32000,320,55,6250,61200,72.08],[35000,340,55,6250,61200,74.63],[38000,360,55,6250,61200,77.18],[43000,430,75,6250,61200,79.73],
-[45000,460,80,6250,61200,82.28],[48000,500,85,6250,65280,84.83]
+[45000,460,80,6250,61200,82.28],[48000,500,85,6250,65280,84.83],
+[60000,600,120,9000,57120,87.38],[70000,700,140,9000,61200,89.93],[80000,800,160,9000,61200,92.48],[90000,900,180,9000,60480,95],
+[108000,1080,220,12000,60000,97.5],[114000,1140,230,12000,60000,100],[121000,1210,240,12000,60000,102.5],[128000,1280,250,12000,60000,105],
+[154000,1540,300,12000,60000,107.5],[163000,1630,320,12000,60000,110],[173000,1730,340,12000,60000,112.5],[183000,1830,360,12000,60000,115],
+[220000,2200,430,20000,60000,117.5],[233000,2330,460,20000,60000,120],[247000,2470,490,20000,60000,122.5],[264000,2640,520,20000,60000,125],
+[288000,2880,570,25000,66000,127.75],[302000,3020,600,25000,66000,130.5],[317000,3170,630,25000,66000,133.25],[333000,3330,660,25000,66000,136],
+[358000,3580,720,30000,66000,138.75],[384000,3840,770,30000,66000,141.5],[403000,4030,810,30000,66000,144.25],[423000,4230,850,30000,66000,147],
+[451000,4510,910,35000,72000,150],[479000,4790,970,35000,72000,153],[507000,5070,1030,35000,72000,156],[535000,5350,1090,35000,72000,159],
+[548000,5480,1110,40000,72000,162],[565000,5650,1140,40000,72000,165],[582000,5820,1170,40000,72000,168],[599000,5990,1210,40000,72000,171]
 ];
-const GOVERNOR_GEAR_NAMES=["Uncommon","Uncommon ★","Rare","Rare ★","Rare ★★","Rare ★★★","Epic","Epic ★","Epic ★★","Epic ★★★","Epic T1","Epic T1 ★","Epic T1 ★★","Epic T1 ★★★","Mythic","Mythic ★","Mythic ★★","Mythic ★★★","Mythic T1","Mythic T1 ★","Mythic T1 ★★","Mythic T1 ★★★","Mythic T2","Mythic T2 ★","Mythic T2 ★★","Mythic T2 ★★★"];
+const GOVERNOR_GEAR_NAMES=["Green","Green ★","Blue","Blue ★","Blue ★★","Blue ★★★","Purple","Purple ★","Purple ★★","Purple ★★★","Purple T1","Purple T1 ★","Purple T1 ★★","Purple T1 ★★★","Gold","Gold ★","Gold ★★","Gold ★★★","Gold T1","Gold T1 ★","Gold T1 ★★","Gold T1 ★★★","Gold T2","Gold T2 ★","Gold T2 ★★","Gold T2 ★★★","Gold T3","Gold T3 ★","Gold T3 ★★","Gold T3 ★★★","Red","Red ★","Red ★★","Red ★★★","Red T1","Red T1 ★","Red T1 ★★","Red T1 ★★★","Red T2","Red T2 ★","Red T2 ★★","Red T2 ★★★","Red T3","Red T3 ★","Red T3 ★★","Red T3 ★★★","Red T4","Red T4 ★","Red T4 ★★","Red T4 ★★★","Red T5","Red T5 ★","Red T5 ★★","Red T5 ★★★","Red T6","Red T6 ★","Red T6 ★★","Red T6 ★★★"];
 const GOVERNOR_GEAR_SLOTS=[{key:"coat",name:"Coat",troop:"Infantry"},{key:"pants",name:"Pants",troop:"Infantry"},{key:"belt",name:"Belt",troop:"Archers"},{key:"weapon",name:"Weapon",troop:"Archers"},{key:"cap",name:"Cap",troop:"Cavalry"},{key:"watch",name:"Watch",troop:"Cavalry"}];
 const GEAR_EVENT_MULTIPLIERS={hog:1800,kvk:36,sg:36,brawl:22};
 export function GovernorGearCalculatorPage(){
@@ -314,7 +322,7 @@ export function GovernorGearCalculatorPage(){
  const [event,setEvent]=useState<"hog"|"kvk"|"sg">("hog");
  const [owned,setOwned]=useState({satin:"0",threads:"0",vision:"0"});
  const nf=(v:number)=>Math.round(v).toLocaleString();
- const updatePlan=(key:string,field:"current"|"target",value:string)=>setPlans((p:any)=>({...p,[key]:{...p[key],[field]:Math.max(0,Math.min(26,Number(value)||0))}}));
+ const updatePlan=(key:string,field:"current"|"target",value:string)=>setPlans((p:any)=>({...p,[key]:{...p[key],[field]:Math.max(0,Math.min(58,Number(value)||0))}}));
  const rows=GOVERNOR_GEAR_SLOTS.map(slot=>{const current=plans[slot.key].current,target=Math.max(current,plans[slot.key].target);const steps=GOVERNOR_GEAR_STEPS.slice(current,target);const total=steps.reduce((a,x)=>({satin:a.satin+x[0],threads:a.threads+x[1],vision:a.vision+x[2],score:a.score+x[3],power:a.power+x[4]}),{satin:0,threads:0,vision:0,score:0,power:0});const stat=(target?GOVERNOR_GEAR_STEPS[target-1][5]:0)-(current?GOVERNOR_GEAR_STEPS[current-1][5]:0);return {...slot,current,target,total,stat};});
  const totals=rows.reduce((a,x)=>({satin:a.satin+x.total.satin,threads:a.threads+x.total.threads,vision:a.vision+x.total.vision,score:a.score+x.total.score,power:a.power+x.total.power,stats:a.stats+x.stat}),{satin:0,threads:0,vision:0,score:0,power:0,stats:0});
  const multiplier=GEAR_EVENT_MULTIPLIERS[event];const eventPoints=totals.score*multiplier;
@@ -342,7 +350,7 @@ export function GovernorGearCalculatorPage(){
    <Field label={ar?"الحدث":"Event"}><select className="h-10 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}><option value="hog">Hall of Governors · Day 6</option><option value="kvk">Kingdom of Power · Gear day</option><option value="sg">Strongest Governor · Gear day</option><option value="brawl">Alliance Brawl · Gear day</option></select></Field>
    <div className="grid grid-cols-2 gap-2">{[[ar?"Satin":"Satin",totals.satin],[ar?"Gilded Threads":"Gilded Threads",totals.threads],[ar?"Artisan's Vision":"Artisan's Vision",totals.vision],[ar?"القوة المكتسبة":"Power gained",totals.power],[ar?"زيادة الإحصائيات لكل القطع":"Combined stat gain",totals.stats.toFixed(2)+"%"]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{typeof value==="number"?nf(value):value}</b></div>)}</div>
    <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"نقاط الحدث المعروفة (بدون نقاط قوة البناء)":"Known event points (excludes construction power)"}</p><b className="text-2xl tabular-nums">{nf(eventPoints)}</b><p className="text-xs text-muted">{nf(totals.score)} gear score × {nf(multiplier)}</p></div>
-   <p className="text-xs text-muted">{ar?"البيانات المدمجة تغطي Green حتى Gold T2 ★★★ (26 خطوة أساسية). مراحل Red وما بعدها لها تقسيمات فرعية إضافية، وسيتم إدراجها بعد دمج جدولها الكامل والتحقق منه. مصدر التكاليف والقوة: KingshotPro، ومصدر نقاط الحدث: KingShot Toolkit.":"Bundled reference covers Green through Gold T2 ★★★ (26 base steps). Red and later tiers contain additional sub-steps and will be added after their full table is verified. Costs and power: KingshotPro; event scoring: KingShot Toolkit."}</p>
+   <p className="text-xs text-muted">{ar?"البيانات المدمجة تغطي 58 خطوة أساسية من Green حتى Red T6 ★★★. التقسيمات الفرعية الخماسية داخل بعض المراحل غير مدرجة في هذا الجدول الأساسي. مصدر التكاليف والقوة: KingshotPro، ومصدر نقاط الحدث: KingShot Toolkit.":"Bundled reference covers Green through Gold T2 ★★★ (26 base steps). Red and later tiers contain additional sub-steps and will be added after their full table is verified. Costs and power: KingshotPro; event scoring: KingShot Toolkit."}</p>
    <div className="flex justify-end"><Button variant="primary" disabled={save.isPending} onClick={()=>save.mutate()}>{ar?"حفظ الخطة للحساب النشط":"Save plan to active account"}</Button></div>
   </Card>
  </div>;
