@@ -1,7 +1,7 @@
 # Kingshot Game Data Master Index
 
 Last reviewed: 2026-12-02  
-Project: Kingshot Commander Lynx  
+Project: Kingshot Lynx Command Center  
 Supabase project: `eqsfjshkljvmlcvnwgco`  
 Reference notebook: [Kingshot Master Game Data & Calculator Reference](https://supabase.com/dashboard/project/eqsfjshkljvmlcvnwgco/explorer/notebook/4743160a-5ae0-4c86-aa3c-6748eda29386)
 
