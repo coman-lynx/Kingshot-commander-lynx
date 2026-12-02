@@ -27,7 +27,7 @@ export function ResearchPlannerPage(){
  const [mode,setMode]=useState<string>("war_academy_basic");const [tree,setTree]=useState("All");const [advancedConfirmed,setAdvancedConfirmed]=useState(false);const [warAcademyTier,setWarAcademyTier]=useState("0");const [techId,setTechId]=useState("");const [current,setCurrent]=useState("0");const [target,setTarget]=useState("1");const [speed,setSpeed]=useState("0");const [inventory,setInventory]=useState<ResourceCost>(zero);
  const datasets=useQuery({queryKey:["game-reference","research"],queryFn:async()=>{const keys=modes.map(x=>x.key);const {data,error}=await supabase.from("game_reference_datasets").select("dataset_key,display_name,status,confidence,source_url,notes,data").in("dataset_key",keys);if(error)throw error;return (data??[]) as ResearchDataset[];}});
  const saved=useRecords(activeAccount?.id);const dataset=datasets.data?.find(x=>x.dataset_key===mode);
- const openedAt=String(activeAccount?.metadata?.kingdom_opened_at??"");const todayUtc=new Date().toISOString().slice(0,10);const kingdomAgeDays=/^\\d{4}-\\d{2}-\\d{2}$/.test(openedAt)?Math.floor((Date.parse(todayUtc+"T00:00:00Z")-Date.parse(openedAt+"T00:00:00Z"))/86400000)+1:null;
+ const openedAt=String(activeAccount?.metadata?.kingdom_opened_at??"");const todayUtc=new Date().toISOString().slice(0,10);const kingdomAgeDays=/^\d{4}-\d{2}-\d{2}$/.test(openedAt)?Math.floor((Date.parse(todayUtc+"T00:00:00Z")-Date.parse(openedAt+"T00:00:00Z"))/86400000)+1:null;
  const warAcademyAtLeastTG8=Number(warAcademyTier)>=8;const advancedFeatureReady=warAcademyAtLeastTG8&&advancedConfirmed;
  const allTechnologies=dataset?.data?.technologies??[];
  const technologies=mode==="advanced_truegold_research"?(advancedFeatureReady?allTechnologies:[]):allTechnologies;
