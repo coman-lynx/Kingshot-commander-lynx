@@ -8,7 +8,8 @@ import {supabase} from "../lib/supabase";
 import {HEROES,PETS} from "../lib/game-data";
 import type {AccountRecord} from "../lib/types";
 const slots=["Helmet","Gloves","Chest","Boots"];
-const orderedHeroSlots=(_troop:string)=>slots;
+// Infantry gear follows the in-game/account standard order; cavalry and archers keep their own slot order.
+const orderedHeroSlots=(troop:string)=>troop==="infantry"?["Helmet","Chest","Gloves","Boots"]:slots;
 function starStageForCard(d:any,i:number){const stage=d.star_stage==null?Math.max(0,Math.min(30,Math.round(Number(d.stars??0)*6))):Number(d.star_stage);return stage>=(i+1)*6;}
 function useRecords(accountId:string|undefined,category:string){return useQuery({queryKey:["records",accountId,category],enabled:!!accountId,queryFn:async()=>{const {data,error}=await supabase.from("account_records").select("*").eq("account_id",accountId!).eq("category",category);if(error)throw error;return (data??[]) as AccountRecord[];}})}
 export function HeroesManagerPage(){
