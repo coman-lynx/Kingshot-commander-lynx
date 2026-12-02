@@ -44,7 +44,7 @@ export default function AccountsPage() {
   const [draft,setDraft]=useState<Draft>(emptyDraft);
   const [busy,setBusy]=useState(false);
   const start=(a?:PlayerAccount)=>{
-    const savedDate=String(a?.metadata?.kingdom_opening_date??"");
+    const savedDate=String(a?.metadata?.kingdom_opening_date??a?.metadata?.kingdom_opened_at??"");
     const [year="",month="",day=""]=savedDate?savedDate.split("-"):[];
     setEditing(a??null);
     setDraft(a?{
