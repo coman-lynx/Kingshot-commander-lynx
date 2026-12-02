@@ -5,7 +5,7 @@ import { useAppContext } from "../lib/app-context";
 import { toast } from "sonner";
 import { ShieldCheck } from "lucide-react";
 
-const passwordPolicy=(value:string)=>value.length>=12&&/[a-z]/.test(value)&&/[A-Z]/.test(value)&&/[0-9]/.test(value)&&/[^A-Za-z0-9]/.test(value);
+const passwordPolicy=(value:string)=>value.length>=12&&/[a-z]/.test(value)&&/[A-Z]/.test(value)&&/[0-9]/.test(value)&&value.split("").some(ch=>!/[A-Za-z0-9]/.test(ch)&&ch.trim()!=="");
 
 export default function AuthPage() {
   const { t, language } = useAppContext();
