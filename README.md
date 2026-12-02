@@ -6,7 +6,7 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 
 - Multi-account profiles with account switching and owner-scoped records.
 - Generic game roster data for heroes and pets; players enter their own progress.
-- Hero Gear planner, Governor Gear planner, Governor Charm calculator, troop training/promotion calculator, and building upgrade planner.
+- Hero Gear planner, six-piece Governor Gear planner, eighteen-slot Governor Charm planner, troop training/promotion calculator, and building upgrade planner.
 - Kingdom timeline calculated from the opening date entered by the player for the selected account.
 - Arabic and English interface with responsive mobile layout.
 - Event-point estimates for supported upgrade paths.
@@ -26,6 +26,7 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 - Truegold requirements are included only for buildings present in the source table. War Academy is handled separately from the regular Academy, with TG1–TG8 micro-stages and per-step power in its own route. Other buildings and unsupported tiers are intentionally not fabricated.
 - Building power is included for Town Center, Barracks, Infirmary and Storehouse from published per-level tables; regular Academy power remains unavailable until verified.
 - Governor Gear currently includes the verified base progression through Mythic T2 ★★★; later Red tiers and their intermediate sub-steps remain to be added.
+- Governor Charms support 18 independently planned slots and full levels 1–22. Intermediate 1/5–4/5 steps are not included until their complete cost table is verified.
 - Hero Gear power gain is not yet integrated; the planner currently shows material and stat estimates only.
 - Game data can change after game updates. Important upgrades should be checked against the live in-game preview.
 
