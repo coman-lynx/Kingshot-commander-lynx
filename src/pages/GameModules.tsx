@@ -270,8 +270,8 @@ export function GovernorCharmCalculatorPage(){
     <div className="grid gap-2 sm:grid-cols-3">
      {rows.filter(x=>x.piece===piece).map(slot=><div key={slot.key} className="rounded-lg border border-line p-2">
       <p className="mb-2 text-xs font-medium">{ar?"تميمة":"Charm"} {slot.number}</p>
-      <Field label={ar?"الحالي":"Current"}><select className="h-9 w-full rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={slot.current} onChange={e=>updatePlan(slot.key,"current",e.target.value)}>{labels.map((name,i)=><option key={i} value={i}>{i===0?(ar?"غير مطوّرة":"Not owned"):"Level "+i}</option>)}</select></Field>
-      <Field label={ar?"المستهدف":"Target"}><select className="h-9 w-full rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={slot.target} onChange={e=>updatePlan(slot.key,"target",e.target.value)}>{labels.map((name,i)=><option key={i} value={i} disabled={i<slot.current}>{i===0?(ar?"غير مطوّرة":"Not owned"):"Level "+i}</option>)}</select></Field>
+      <Field label={ar?"الحالي":"Current"}><select className="h-9 w-full rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={slot.current} onChange={e=>updatePlan(slot.key,"current",e.target.value)}>{labels.map((_,i)=><option key={i} value={i}>{i===0?(ar?"غير مطوّرة":"Not owned"):"Level "+i}</option>)}</select></Field>
+      <Field label={ar?"المستهدف":"Target"}><select className="h-9 w-full rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={slot.target} onChange={e=>updatePlan(slot.key,"target",e.target.value)}>{labels.map((_,i)=><option key={i} value={i} disabled={i<slot.current}>{i===0?(ar?"غير مطوّرة":"Not owned"):"Level "+i}</option>)}</select></Field>
       <p className="mt-2 text-xs text-muted">{nf(slot.total.guides)} Guides · {nf(slot.total.designs)} Designs · {nf(slot.total.power)} Power</p>
      </div>)}
     </div>
