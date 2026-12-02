@@ -643,6 +643,7 @@ export function BuildingsUpgradeCalculatorPage(){
  const sharedWarAcademyStages=sharedTruegoldData.war_academy_stage_rows??warAcademySteps;
  const buildingOrder=["Town Center","Embassy","Academy","Command Center","Range","Barracks","Stable","Infirmary","Storehouse","War Academy"];
  const buildingAr:any={"Town Center":"مركز المدينة","Embassy":"السفارة","Academy":"الأكاديمية","Command Center":"مركز القيادة","Range":"ميدان الرماة","Barracks":"الثكنة","Stable":"الإسطبل","Infirmary":"المستشفى","Storehouse":"المخزن","War Academy":"أكاديمية الحرب"};
+ const verifiedLevel30:any={"Town Center":[30,300000000,300000000,60000000,15000000,3472020],"Academy":[30,120000000,120000000,24000000,6000000,578400],"Infirmary":[30,75000000,75000000,15000000,3700000,486060],"Range":[30,100000000,100000000,21000000,5200000,578400]};
  const isTGBuilding=(name:string)=>["Town Center","Embassy","Command Center","Range","Barracks","Stable","Infirmary","War Academy"].includes(name);
  const formatStageLabel=(raw:any)=>String(raw??"").replace(/^30-(\\d)$/,"30.$1").replace(/^TG\\s*(\\d+)$/,"TG$1").replace(/^TG(\\d+)-(\\d+)$/,"TG$1.$2");
  const stageRowsFor=(name:string)=>{
@@ -656,7 +657,7 @@ export function BuildingsUpgradeCalculatorPage(){
      const value=totals[key]?.[tier];if(typeof value!=="number")return null;
      if(tier<5)return value/5;
      if(key==="gold")return final?value/9:value*2/9;
-     if(key==="tempered")return final?value/3:value/6;
+     if(key==="tempered"){const firstFour=Math.floor(value/6);return final?value-firstFour*4:firstFour;}
      return value/5;
     };
     const label=tier===0?(final?"TG1":`30.${step+1}`):(final?`TG${tier+1}`:`TG${tier}.${step+1}`);
@@ -667,6 +668,7 @@ export function BuildingsUpgradeCalculatorPage(){
  };
  const rowsByBuilding:any=Object.fromEntries(buildingOrder.map(name=>{
   const normal=(buildingCosts[name]??[]).map((r:any)=>({label:String(r[0]),bread:r[1],wood:r[2],stone:r[3],iron:r[4],time:r[5],gold:0,tempered:0,power:BUILDING_POWER[name]?.[Number(r[0])-1]??null}));
+  if(normal.length&&Number(normal[normal.length-1].label)<30){const r=verifiedLevel30[name]??[30,null,null,null,null,null];normal.push({label:"30",bread:r[1],wood:r[2],stone:r[3],iron:r[4],time:r[5],gold:0,tempered:0,power:BUILDING_POWER[name]?.[29]??null});}
   const tg=isTGBuilding(name)?stageRowsFor(name):[];
   const rows=[null,...normal,...tg];
   return [name,{normal,tg,rows,max:rows.length-1}];
