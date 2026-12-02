@@ -41,6 +41,24 @@ const gearStats=(level:number,mastery:number)=>{
  return base*(1+Math.max(0,Math.min(20,mastery))*.1);
 };
 const widgetCost=(from:number,to:number)=>Array.from({length:Math.max(0,to-from)},(_,i)=>(from+i+1)*5).reduce((a,b)=>a+b,0);
+const HERO_GEAR_XP_COSTS=[
+0,...Array.from({length:29},(_,i)=>10+i*5),
+160,170,180,190,200,210,220,230,240,250,
+270,290,310,330,350,370,390,410,430,450,470,490,510,530,550,570,590,610,630,650,
+680,710,740,770,800,830,860,890,920,950,990,1030,1070,1110,1150,1190,1230,1270,1310,1350,
+1400,1450,1500,1550,1600,1650,1700,1750,1800,1850,1900,1950,2000,2050,2100,2150,2200,2250,2300,2350,
+2400,0,
+2500,2550,2600,2650,2700,2750,2800,2850,2900,2950,3000,3050,3100,3150,3200,3250,3300,3350,
+0,
+3500,3550,3600,3650,3700,3750,3800,3850,3900,3950,4000,4050,4100,4150,4200,4250,4300,4350,4400,
+0,
+4450,4500,4550,4600,4650,4700,4750,4800,4850,4900,4950,5000,5050,5100,5150,5200,5250,5300,5350,
+0,
+5500,5600,5700,5800,5900,6000,6100,6200,6300,6400,6500,6600,6700,6800,6900,7000,7100,7200,7300,
+0,
+7500,7600,7700,7800,7900,8000,8100,8200,8300,8400,8500,8600,8700,8800,8900,9000,9100,9200,9300,
+0
+];
 export function HeroGearPlannerPage(){
  const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
  const q=useRecords(activeAccount?.id,"heroes");const records=q.data??[];
@@ -71,7 +89,7 @@ export function HeroGearPlannerPage(){
  },onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"heroes"]});toast.success(ar?"تم حفظ بيانات البطل":"Hero details saved");},onError:e=>toast.error(e.message)});
  const valid=Number(enhancement)>=0&&Number(enhancement)<=200&&Number(mastery)>=0&&Number(mastery)<=20&&Number(targetEnhancement)>=Number(enhancement)&&Number(targetEnhancement)<=200&&Number(targetMastery)>=Number(mastery)&&Number(targetMastery)<=20&&Number(weapon)>=0&&Number(weapon)<=10&&Number(targetWeapon)>=Number(weapon)&&Number(targetWeapon)<=10;
  const currentStat=gearStats(Number(enhancement),Number(mastery));const projected=gearStats(Number(targetEnhancement),Number(targetMastery));
- const widgets=widgetCost(Number(weapon),Number(targetWeapon));
+ const widgets=widgetCost(Number(weapon),Number(targetWeapon));const enhancementXPRequired=HERO_GEAR_XP_COSTS.slice(Number(enhancement)+1,Number(targetEnhancement)+1).reduce((sum,x)=>sum+x,0);
  const masteryLevels=Array.from({length:Math.max(0,Number(targetMastery)-Number(mastery))},(_,i)=>Number(mastery)+i+1);
  const forgehammersRequired=masteryLevels.reduce((sum,level)=>sum+level*10,0);
  const mythicGearForMastery=masteryLevels.reduce((sum,level)=>sum+Math.max(0,level-10),0);
@@ -80,7 +98,7 @@ export function HeroGearPlannerPage(){
  const imbuementIndices=imbuementLevels.map((level,i)=>Number(enhancement)<level&&Number(targetEnhancement)>=level?i:-1).filter(i=>i>=0);
  const mithrilRequired=imbuementIndices.reduce((sum,i)=>sum+mithrilCosts[i],0);
  const mythicGearForImbuement=imbuementIndices.reduce((sum,i)=>sum+gearCosts[i],0);
- const HERO_GEAR_EVENT_POINTS={hog:{hammer:150000,widget:300000,mithril:1500000},kvk:{hammer:4000,widget:8000,mithril:40000},sg:{hammer:4000,widget:8000,mithril:40000},brawl:{hammer:1875,widget:3750,mithril:18750}};const eventRates=HERO_GEAR_EVENT_POINTS[event];const eventPoints=forgehammersRequired*eventRates.hammer+widgets*eventRates.widget+mithrilRequired*eventRates.mithril;
+ const HERO_GEAR_EVENT_POINTS={hog:{hammer:150000,widget:300000,mithril:1500000,xp:300},kvk:{hammer:4000,widget:8000,mithril:40000,xp:0},sg:{hammer:4000,widget:8000,mithril:40000,xp:0},brawl:{hammer:1875,widget:3750,mithril:18750,xp:0}};const eventRates=HERO_GEAR_EVENT_POINTS[event];const eventPoints=forgehammersRequired*eventRates.hammer+widgets*eventRates.widget+mithrilRequired*eventRates.mithril+enhancementXPRequired*eventRates.xp;
  
  const affectedStat=(slot==="Helmet"||slot==="Boots")?"lethality":"health";
  const statGain=projected-currentStat;
@@ -115,9 +133,9 @@ export function HeroGearPlannerPage(){
    <h3 className="font-semibold">{ar?"الموارد ونقاط الحدث":"Upgrade materials & event points"}</h3>
    <Field label={ar?"الحدث":"Event"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}><option value="hog">Hall of Governors</option><option value="kvk">Kingdom of Power</option><option value="sg">Strongest Governor</option><option value="brawl">Alliance Brawl</option></select></Field>
    <div className="grid grid-cols-2 gap-2">
-    {[[ar?"Forgehammers":"Forgehammers",forgehammersRequired],[ar?"Mythic Gear للـMastery":"Mythic Gear for Mastery",mythicGearForMastery],[ar?"Mithril للـImbuement":"Mithril for Imbuement",mithrilRequired],[ar?"Mythic Gear للترقية الحمراء":"Mythic Gear for Ascension / Imbuement",ascensionNeeded+mythicGearForImbuement],[ar?"القوة المكتسبة":"Power gained",ar?"غير مدمجة بعد":"Not integrated yet"]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{Number(value).toLocaleString()}</b></div>)}
+    {[[ar?"Enhancement XP المطلوبة":"Enhancement XP required",enhancementXPRequired],[ar?"Forgehammers":"Forgehammers",forgehammersRequired],[ar?"Mythic Gear للـMastery":"Mythic Gear for Mastery",mythicGearForMastery],[ar?"Mithril للـImbuement":"Mithril for Imbuement",mithrilRequired],[ar?"Mythic Gear للترقية الحمراء":"Mythic Gear for Ascension / Imbuement",ascensionNeeded+mythicGearForImbuement],[ar?"القوة المكتسبة":"Power gained",ar?"غير مدمجة بعد":"Not integrated yet"]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{Number(value).toLocaleString()}</b></div>)}
    </div>
-   <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"نقاط الحدث المتوقعة":"Estimated event points"}</p><b className="text-2xl tabular-nums">{Math.round(eventPoints).toLocaleString()}</b><p className="text-xs text-muted">{ar?"مبنية على عدد الـForgehammers والـWidgets والـMithril المطلوبة.":"Based on calculated Forgehammers, Widgets and Mithril requirements."}</p></div>
+   <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"نقاط الحدث المتوقعة":"Estimated event points"}</p><b className="text-2xl tabular-nums">{Math.round(eventPoints).toLocaleString()}</b><p className="text-xs text-muted">{ar?"مبنية على Enhancement XP والـForgehammers والـWidgets والـMithril. نقاط HoG الخاصة بالـXP تفترض استخدام قطع XP؛ دمج عتاد فائض قد لا يمنح نفس النقاط.":"Based on Enhancement XP, Forgehammers, Widgets and Mithril. HoG XP points assume the XP is used through Enhancement XP Parts; merging spare gear may not score the same."}</p></div>
    <p className="text-xs text-muted">{ar?"قوة الحساب الكلية من Hero Gear لم تُعرض كرقم هنا لأن جدول القوة التفصيلي لكل مستوى/قطعة لم يُدمج بعد؛ المعروض أعلاه تكلفة المواد ونقاط الحدث فقط.":"Total account power from Hero Gear is not shown yet because the full per-level/per-piece power table has not been integrated. The values above are material requirements and event points only. Reference costs and effects are based on KingShot Toolkit and Kingshot Veterans; verify against the live in-game preview."}</p>
   </Card>
   <Card className="space-y-3">
