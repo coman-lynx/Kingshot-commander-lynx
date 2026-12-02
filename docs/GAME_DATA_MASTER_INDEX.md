@@ -1,0 +1,115 @@
+# Kingshot Game Data Master Index
+
+Last reviewed: 2026-12-02  
+Project: Kingshot Commander Lynx  
+Supabase project: `eqsfjshkljvmlcvnwgco`  
+Reference notebook: [Kingshot Master Game Data & Calculator Reference](https://supabase.com/dashboard/project/eqsfjshkljvmlcvnwgco/explorer/notebook/4743160a-5ae0-4c86-aa3c-6748eda29386)
+
+## Source priority
+
+1. **Official game / Century Games Help Center** — game rules and system behavior. The game client is the final authority for live numeric values.
+   - https://centurygames.helpshift.com/hc/en/140-kingshot/
+2. **Kingshot Optimizer** — primary community dataset source. Its database hub says it publishes the data used by its tools, validates values against the mobile game, and updates when game data changes.
+   - https://kingshotoptimizer.com/database/
+   - https://kingshotoptimizer.com/calculators/how-it-works/
+   - https://kingshotoptimizer.com/data/academy-research/
+   - https://kingshotoptimizer.com/data/war-academy-research
+   - https://kingshotoptimizer.com/data/advanced-truegold-research/
+   - https://kingshotoptimizer.com/governor-gear/references/
+   - https://kingshotoptimizer.com/charms/references/
+   - https://kingshotoptimizer.com/database/pets/
+   - https://kingshotoptimizer.com/calculators/buildings/
+3. **Kingshot.net** — independent calculator and database cross-check.
+   - https://kingshot.net/database
+   - https://kingshot.net/calculators
+   - https://kingshot.net/database/truegold-requirements
+   - https://kingshot.net/database/advanced-truegold-research
+4. **KingShot Toolkit** — broad data catalogue and cross-check.
+   - https://ks-toolkit.com/data/
+   - https://ks-toolkit.com/data/research/
+   - https://ks-toolkit.com/data/buildings/
+   - https://ks-toolkit.com/data/pets/
+   - https://ks-toolkit.com/data/gear/
+   - https://ks-toolkit.com/data/systems/
+5. Secondary cross-checks:
+   - https://kingshotlab.com/database
+   - https://www.kingshotapp.com/calculator
+
+## Data already persisted in Supabase
+
+Two shared, read-only reference catalog tables were added without modifying player-data tables or weakening their RLS:
+
+- `public.game_reference_sources`: source name, URL, source type, authority rank and notes.
+- `public.game_reference_datasets`: domain, source, dataset URL, status, confidence, record count, JSON payload and verification timestamps.
+
+Both tables have RLS enabled and SELECT-only policies for `anon` and `authenticated`; no client write policies are provided. Only trusted administrative/database workflows should write shared game data.
+
+Imported from the current app's calculator constants:
+- `governor_gear`: 58 base tier rows expanded into 186 calculator steps, including Red T6 3-star and the app's five-part progression interpolation. Status remains **partial / cross-checked** because interpolated fractional stage costs and stats still need direct in-game validation.
+- `governor_charms`: 22 base levels expanded into 90 calculator steps for the existing planner. Status remains **partial / cross-checked** because intermediate fractional steps are derived by equal division and need in-game validation.
+
+The source registry currently contains 6 sources and 24 dataset domains. The other 22 datasets are catalogued but not yet imported as complete per-level payloads.
+
+## Dataset coverage required
+
+- Heroes: generations, rarity, troop type, stats, skills, exclusive weapons/widgets and unlock windows.
+- Hero gear: White/Green/Blue/Purple/Gold/Red rarity; all four slots; XP, enhancement, mastery, forgehammers, Mythic Gear, Mithril, imbuement, stat and power tables.
+- Governor gear: six slots; all quality/tier/star stages through Red T6; five substeps where applicable; Satin, Gilded Threads, Artisan's Vision; per-piece stats, 3-piece defense and 6-piece attack bonuses.
+- Governor charms: 18 slots, levels 1–22, Charm Guides/Designs, stat bonuses and event rates.
+- Buildings: every normal level, prerequisite, cost, time, power, Truegold and Tempered Truegold stage.
+- Academy research: Growth, Economy and Battle, every tech and level, costs, time, power, effect and prerequisites.
+- War Academy basic research: Infantry, Cavalry and Archer trees, Truegold Dust and resource costs, time, power and T11 gates.
+- Advanced Truegold research: all techs, Tempered Truegold, Dust, prerequisites and effects.
+- Alliance research: Growth, Territory and Battle, alliance resources, contributions, time and prerequisites.
+- Troops: training, promotion, speedup budgeting, resources, time, power, tier unlocks and event points.
+- Pets: all generations, level caps, food, manuals, potions, medallions, refinement and event points.
+- Hero shards, skills and widgets: star-up costs, generic/specific shards, skill books, generation widgets and event points.
+- Events: localized names, stages, per-task rates, caps, multipliers, milestones, rewards and timing.
+- Combat: march formations, troop splits, march capacity, rally/garrison, Bear Hunt, Vikings and Mystic Trials.
+- Progression: VIP, transfer passes, kingdom unlock timelines, Truegold refining, shop exchange rates, buffs and speed modifiers.
+
+## Calculator release requirements
+
+Every calculator must provide:
+- Current and target level/state.
+- Prerequisite and unlock warnings.
+- Itemized and aggregate costs.
+- Base and modified time.
+- Construction/research/training speed and cost modifiers.
+- Stat/power gain where data exists.
+- Per-event points from a central versioned event-rate source.
+- Inventory owned, shortage and remaining stock.
+- Save/restore per active player account and safe account switching.
+- Clear data provenance and a visible provisional/unverified marker.
+
+Unknown data must be labelled unavailable or provisional, never guessed. Do not copy third-party proprietary code; independently implement using verified game facts and formulas.
+
+## App gaps observed at review
+
+- `/research` is currently a SimpleTrackerPage, not a complete Academy / War Academy calculator.
+- `/resources` is a SimpleTrackerPage.
+- `/mystery-trials` is a SimpleTrackerPage, not a team optimizer.
+- `/upgrade-planner` is a SimpleTrackerPage.
+- Pet module tracks owned pet level/skill but is not a full pet material calculator.
+- Hero shard, skill book and exclusive widget calculators are not yet complete.
+- Troop training exists; multi-mode train/promote/speedup and event score coverage need validation.
+- Hero Gear power/stat tables and exact optimizer are not fully integrated.
+- Governor gear and charms calculators exist; validate every source value, fractional step, event rate and set-bonus boundary.
+
+## Release blockers
+
+1. Test signup, sign-in, OAuth redirect, session restore and sign-out on web and mobile.
+2. Verify strict cross-user isolation and active-account switching for every saved category.
+3. Verify every calculator with known in-game examples and source fixtures.
+4. Test save/reload, browser refresh, second device, export/import, snapshots and restore.
+5. Test mobile layouts, RTL/LTR, accessibility and error states.
+6. Resolve leaked-password protection warning after reviewing signup/password-change impact.
+7. Review the account_snapshots RLS initplan performance warning without changing ownership semantics.
+8. Verify the GitHub Pages deployment and the separate Supabase Edge Function deployment are both current.
+
+## Data safety
+
+- Keep global game reference data separate from player-specific `account_records`.
+- Do not seed any player's name, kingdom, power, heroes, gear or resources into public defaults.
+- Never drop/reset production tables or weaken existing ownership RLS.
+- Record source URL, retrieval date, source version, confidence and change notes for every dataset.
