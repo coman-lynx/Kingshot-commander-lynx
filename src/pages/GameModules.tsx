@@ -626,7 +626,7 @@ const TRUEGOLD_BUILDINGS=["Town Center","Embassy","Command Center","Range","Barr
 const BUILDING_AR:any={"Town Center":"مركز المدينة","Embassy":"السفارة","Academy":"الأكاديمية","Command Center":"مركز القيادة","Range":"ميدان الرماة","Barracks":"الثكنة","Stable":"الإسطبل","Infirmary":"المستشفى","Storehouse":"المخزن","War Academy":"أكاديمية الحرب"};
 const BUILDING_IMAGES:any={"Town Center":"https://kingshotdata.com/uploads/2025/03/town-center-kingshot.webp","Barracks":"https://got-global-wiki.s3.us-west-1.amazonaws.com/wp-content/uploads/2025/10/builddes_icon_321.png","Infirmary":"https://got-global-wiki.s3.us-west-1.amazonaws.com/wp-content/uploads/2025/10/builddes_icon_324.png","Embassy":"https://kingshotdata.kr/img/buildings/embassy-kingshot.webp","Academy":"https://kingshotdata.kr/img/buildings/academy-kingshot.webp","Command Center":"https://www.kingshotguide.org/images/buildings/command-center-kingshot.webp?q=75&w=256","Range":"https://kingshotdata.kr/img/buildings/range.webp","Stable":"https://www.kingshotguide.org/images/buildings/stable-kingshot.webp?q=75&w=640","Storehouse":"https://kingshotdata.kr/img/buildings/storehouse.webp","War Academy":"https://kingshotdata.com/uploads/2025/09/war-academy-1.webp"};
 const fmtBuildTime=(seconds:number)=>{const n=Math.max(0,Math.floor(seconds));const d=Math.floor(n/86400),h=Math.floor(n%86400/3600),m=Math.floor(n%3600/60);return [d?d+"d":"",h?h+"h":"",m?m+"m":""].filter(Boolean).join(" ")||"0m";};
-const TG_STAGE_LABELS=["0",...Array.from({length:8},(_,i)=>{const tier=i+1;return ["TG"+tier+".1","TG"+tier+".2","TG"+tier+".3","TG"+tier+".4",tier===8?"TG8":"TG"+(tier+1)];}).flat()];
+const TG_STAGE_LABELS=["0","TG1",...Array.from({length:7},(_,i)=>{const tier=i+1;return ["TG"+tier+".1","TG"+tier+".2","TG"+tier+".3","TG"+tier+".4","TG"+(tier+1)];}).flat()];
 const normalizeStage=(v:any)=>String(v??"").replace(/\s/g,"").replace(/-(\d)/g,".$1");
 const stageTier=(v:string)=>{const m=v.match(/^TG(\d+)/);return m?Number(m[1]):0;};
 export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"truegold"}={}){
@@ -634,7 +634,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
  const savedBuildings=useRecords(activeAccount?.id,"buildings");
  const buildingReference=useQuery({queryKey:["game-reference","building-calculators"],queryFn:async()=>{const {data,error}=await supabase.from("game_reference_datasets").select("dataset_key,data").in("dataset_key",["buildings","truegold_buildings"]);if(error)throw error;return Object.fromEntries((data??[]).map((row:any)=>[row.dataset_key,row.data]));},staleTime:300000});
  const sharedBuildingData=(buildingReference.data?.buildings??{}) as any;
- const buildingCosts=sharedBuildingData.buildings??BUILDING_COSTS;
+ const buildingCosts=sharedBuildingData.buildings??({...BUILDING_COSTS,Stable:[],Range:[]});
  const sharedTruegoldData=(buildingReference.data?.truegold_buildings??{}) as any;
  const truegoldTotals=sharedTruegoldData.per_building_tier_totals??BUILDING_TRUEGOLD;
  const stableRangeStages=sharedTruegoldData.stable_range_stage_rows??STABLE_RANGE_TG_STEPS;
