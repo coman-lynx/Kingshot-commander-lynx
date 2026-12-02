@@ -77,6 +77,15 @@ function heroGearPieceName(troop:string|undefined,slot:string,ar:boolean){
  return ar?arabic[slot]+" · "+english:english;
 }
 const HERO_GEAR_IMAGES:any={Helmet:"https://kingshotoptimizer.com/images/icons/gear-pieces/infantry-helm.png",Gloves:"https://kingshotoptimizer.com/images/icons/gear-pieces/infantry-gloves.png",Chest:"https://kingshotoptimizer.com/images/icons/gear-pieces/infantry-chest.png",Boots:"https://kingshotoptimizer.com/images/icons/gear-pieces/infantry-boots.png"};
+const HERO_GEAR_SPRITE=`${import.meta.env.BASE_URL}assets/hero-gear-sprite.webp`;
+const HERO_GEAR_SPRITE_POS:any={
+ archers:{Helmet:"0% 0%",Gloves:"33.333% 0%",Chest:"66.666% 0%",Boots:"100% 0%"},
+ cavalry:{Helmet:"0% 100%",Gloves:"33.333% 100%",Chest:"66.666% 100%",Boots:"100% 100%"}
+};
+function heroGearSpriteStyle(troop:string|undefined,slot:string){
+ const position=HERO_GEAR_SPRITE_POS[troop??""]?.[slot];
+ return position?{backgroundImage:`url(${HERO_GEAR_SPRITE})`,backgroundSize:"400% 200%",backgroundPosition:position}:null;
+}
 const GAME_EVENT_NAMES:any={hog:{en:"Hall of Governors",ar:"قاعة الحكام"},kvk:{en:"Kingdom of Power",ar:"مملكة القوة"},sg:{en:"Strongest Governor",ar:"أقوى حاكم"},brawl:{en:"Alliance Brawl",ar:"شجار التحالف"},officer:{en:"Officer Project",ar:"مشروع الضباط"},hog30:{en:"Hall of Governors · 30 pts / power",ar:"قاعة الحكام · 30 نقطة لكل قوة"},hog45:{en:"Early Hall of Governors · 45 pts / power",ar:"قاعة الحكام المبكرة · 45 نقطة لكل قوة"},powerup:{en:"Power Up",ar:"زيادة القوة"},plancity:{en:"Plan Your City",ar:"خطّط لمدينتك"}};
 function gameEventName(key:string,ar:boolean){return GAME_EVENT_NAMES[key]?.[ar?"ar":"en"]??key;}
 function governorGearName(name:string,ar:boolean){if(!ar)return name;return name.replace(/Green/g,"أخضر").replace(/Blue/g,"أزرق").replace(/Purple/g,"بنفسجي").replace(/Gold/g,"ذهبي").replace(/Red/g,"أحمر").replace(/T(\d)/g,"فئة $1");}
@@ -163,14 +172,14 @@ export function HeroGearPlannerPage(){
    <div className="flex items-center justify-between gap-2"><div><h3 className="font-semibold">{ar?"عتاد البطل":"Hero Gear"}</h3><p className="text-xs text-muted">{ar?"الأربع قطع ظاهرة مع لون ندرتها ومستواها. اختار قطعة لتعديلها ومعاينة شكلها.":"All four pieces show their rarity color and level. Select one to edit and preview it."}</p></div><Badge>{ar?"4 قطع":"4 pieces"}</Badge></div>
    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
     {slots.map((piece)=>{const savedPiece=(data.gear??[]).find((x:any)=>x.slot===piece)??{};const level=piece===slot?Number(enhancement):Number(savedPiece.enhancement??0);const masteryLevel=piece===slot?Number(mastery):Number(savedPiece.mastery??0);const rarity=heroGearRarity(piece===slot?gearQuality:savedPiece.rarity,level,masteryLevel,ar);return <button type="button" key={piece} onClick={()=>S(piece)} className={`rounded-xl border-2 p-3 text-left transition-all ${piece===slot?"ring-2 ring-primary ring-offset-2 ring-offset-background ":""}${rarity.border} ${rarity.bg}`}>
-     <div className="flex items-center justify-between"><img src={HERO_GEAR_IMAGES[piece]} alt={piece} className="h-12 w-12 rounded-lg object-contain"/><span className={`text-[10px] font-semibold uppercase tracking-wide ${rarity.text}`}>{rarity.label}</span></div>
+     <div className="flex items-center justify-between">{hero?.troop==="infantry"||!hero?.troop?<img src={HERO_GEAR_IMAGES[piece]} alt={piece} className="h-12 w-12 rounded-lg object-contain"/>:<div role="img" aria-label={heroGearPieceName(hero?.troop,piece,ar)} className="h-12 w-12 rounded-lg bg-no-repeat" style={heroGearSpriteStyle(hero?.troop,piece)??{}}/>}<span className={`text-[10px] font-semibold uppercase tracking-wide ${rarity.text}`}>{rarity.label}</span></div>
      <b className="mt-2 block text-sm">{heroGearPieceName(hero?.troop,piece,ar)}</b>
      <p className="mt-1 text-xs text-muted">+{level} · M{masteryLevel}</p>
     </button>})}
    </div>
    <div className="grid gap-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
     <div className={`flex min-h-44 flex-col items-center justify-center rounded-2xl border-2 p-4 text-center ${heroGearRarity(Number(targetEnhancement)>100?"Red":gearQuality,Number(targetEnhancement),Number(targetMastery),ar).border} ${heroGearRarity(Number(targetEnhancement)>100?"Red":gearQuality,Number(targetEnhancement),Number(targetMastery),ar).bg}`}>
-     <img src={HERO_GEAR_IMAGES[slot]} alt={slot} className="h-24 w-24 rounded-xl object-contain"/>
+     {hero?.troop==="infantry"||!hero?.troop?<img src={HERO_GEAR_IMAGES[slot]} alt={slot} className="h-24 w-24 rounded-xl object-contain"/>:<div role="img" aria-label={heroGearPieceName(hero?.troop,slot,ar)} className="h-24 w-24 rounded-xl bg-no-repeat" style={heroGearSpriteStyle(hero?.troop,slot)??{}}/>}
      <b className="mt-2">{heroGearPieceName(hero?.troop,slot,ar)}</b>
      <p className="mt-1 text-sm font-semibold">{ar?"معاينة بعد الترقية":"Upgrade preview"} · +{targetEnhancement}</p>
      <p className={`text-xs font-semibold ${heroGearRarity(Number(targetEnhancement)>100?"Red":gearQuality,Number(targetEnhancement),Number(targetMastery),ar).text}`}>{heroGearRarity(Number(targetEnhancement)>100?"Red":gearQuality,Number(targetEnhancement),Number(targetMastery),ar).full} · {ar?"المستوى":"Level"} {targetEnhancement} · Mastery {targetMastery}</p>
