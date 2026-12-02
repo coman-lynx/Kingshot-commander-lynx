@@ -51,10 +51,17 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 
 ## Known module boundaries
 
-- Resources, Mystery Trials and Upgrade Planner are currently manual record trackers, not automated calculators or optimizers.
-- Formations and Bear Hunt optimization are not implemented as full interactive modules yet; their reference datasets remain pending.
+- Formations Builder now saves account-scoped troop ratios, march size, purpose and notes; it validates that the three troop ratios total exactly 100%. It is a formation workspace, not yet a battle simulator.
+- Bear Hunt Planner saves multiple named attempts, accepts march/rally sizes, troop allocation weights and observed scores, and calculates troop counts from the user-entered weights. It does not claim to predict damage or automatically select heroes/tiers until a verified combat model is available.
+- Mystic Trials Planner tracks completed and best stages for all six towers and shows community starter ratios, weekly UTC availability and the stat category each tower checks. Starter ratios are not guaranteed best splits; the full 231-split battle simulator and hero lineup optimizer are not implemented.
+- Resources and Upgrade Planner remain manual record trackers, not automated calculators.
 - Game sync is not connected. The Sync screen is an audit/status surface and does not fetch player data from the game.
-- Hero Gear total power gain, exact per-slot Conquest stats, Governor Gear intermediate substep costs, Pet Food XP between breakthrough milestones, and some building Truegold power values remain unavailable or partial by source.
+- Game sync is not connected. The Sync screen is an audit/status surface and does not fetch player data from the game.
+- Hero Gear total power gain, exact per-slot Conquest stats, Governor Gear intermediate substep costs and set bonuses, Pet Food XP between breakthrough milestones, and some building Truegold power values remain unavailable or partial by source.
+- Basic War Academy timing audit remains partial; advanced War Academy totals match the current community reference dataset but should be rechecked after game updates.
+- Leaked Password Protection remains disabled in Supabase Auth and must be enabled in the Supabase Dashboard under Authentication → Security and Protection. Three currently unused indexes are informational and have not been dropped.
+- Google OAuth provider configuration and account deletion UI still require verification/implementation.
+- Mystic Trials starter ratios and schedules are community reference data, not an in-game guarantee. See Kingshot Optimizer and KingShot Toolkit before treating them as authoritative.
 
 ## Development
 
