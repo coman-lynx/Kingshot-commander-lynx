@@ -231,7 +231,7 @@ export function TroopTrainingCalculatorPage(){
  </div>;
 }
 
-const GOVERNOR_CHARM_STEPS=[
+const GOVERNOR_CHARM_BASE_STEPS=[
 [5,5,205700,9,625],[40,15,82300,3,1250],[60,40,82000,4,3125],[80,100,82000,3,8750],
 [100,200,124000,6,11250],[120,300,124000,5,12500],[140,400,124000,5,12500],[200,400,124000,5,13000],
 [300,400,124000,5,14000],[420,420,124000,5,15000],[560,420,124000,5,16000],[580,600,96000,4,18000],
@@ -239,40 +239,64 @@ const GOVERNOR_CHARM_STEPS=[
 [780,1500,96000,4,33000],[835,1680,96000,4,36000],[895,1860,96000,4,39000],[960,2040,96000,4,42000],
 [1030,2220,96000,4,45000],[1105,2400,96000,4,48000]
 ];
+const GOVERNOR_CHARM_STEPS:any[]=[
+ ...GOVERNOR_CHARM_BASE_STEPS.slice(0,5).map((x:any,i:number)=>[...x,"Level "+(i+1)]),
+ ...GOVERNOR_CHARM_BASE_STEPS.slice(5).flatMap((x:any,i:number)=>Array.from({length:5},(_,n)=>[x[0]/5,x[1]/5,x[2]/5,x[3]/5,x[4]/5,n===4?"Level "+(i+6):"Level "+(i+6)+" · "+(n+1)+"/5"]))
+];
 const CHARM_EVENT_MULTIPLIERS={hog:3500,kvk:70,sg:70,brawl:45,officer:70};
 const GOVERNOR_CHARM_SLOTS=[
- ...["Coat","Pants"].flatMap(piece=>[1,2,3].map(n=>({key:piece.toLowerCase()+"_"+n,piece,troop:"Infantry",number:n}))),
- ...["Belt","Weapon"].flatMap(piece=>[1,2,3].map(n=>({key:piece.toLowerCase()+"_"+n,piece,troop:"Archers",number:n}))),
- ...["Cap","Watch"].flatMap(piece=>[1,2,3].map(n=>({key:piece.toLowerCase()+"_"+n,piece,troop:"Cavalry",number:n})))
+ {key:"hood",piece:"Hood",troop:"Cavalry",type:"Keenness",icon:"https://kingshotoptimizer.com/images/charms-cards/cavalry_lvl1.webp"},
+ {key:"charmstone",piece:"Charmstone",troop:"Cavalry",type:"Keenness",icon:"https://kingshotoptimizer.com/images/charms-cards/cavalry_lvl1.webp"},
+ {key:"cloak",piece:"Cloak",troop:"Infantry",type:"Protection",icon:"https://kingshotoptimizer.com/images/charms-cards/infantry_lvl1.webp"},
+ {key:"breeches",piece:"Breeches",troop:"Infantry",type:"Protection",icon:"https://kingshotoptimizer.com/images/charms-cards/infantry_lvl1.webp"},
+ {key:"ring",piece:"Ring",troop:"Archers",type:"Vision",icon:"https://kingshotoptimizer.com/images/charms-cards/archery_lvl1.webp"},
+ {key:"staff",piece:"Staff",troop:"Archers",type:"Vision",icon:"https://kingshotoptimizer.com/images/charms-cards/archery_lvl1.webp"}
 ];
 export function GovernorCharmCalculatorPage(){
  const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
- const [plans,setPlans]=useState<any>(()=>Object.fromEntries(GOVERNOR_CHARM_SLOTS.map(x=>[x.key,{current:0,target:0}])));
+ const [plans,setPlans]=useState<any>(()=>Object.fromEntries(GOVERNOR_CHARM_SLOTS.flatMap(x=>[1,2,3].map(n=>[x.key+"_"+n,{current:0,target:0}]))));
  const [event,setEvent]=useState<"hog"|"kvk"|"sg"|"brawl"|"officer">("hog");
  const [guides,setGuides]=useState("0");const [designs,setDesigns]=useState("0");
+ const [pieceTargets,setPieceTargets]=useState<any>({});const [troopTargets,setTroopTargets]=useState<any>({Infantry:0,Cavalry:0,Archers:0});const [allTarget,setAllTarget]=useState(0);
  const nf=(v:number)=>Math.round(v).toLocaleString();
- const updatePlan=(key:string,field:"current"|"target",value:string)=>setPlans((p:any)=>({...p,[key]:{...p[key],[field]:Math.max(0,Math.min(22,Number(value)||0))}}));
- const rows=GOVERNOR_CHARM_SLOTS.map(slot=>{const current=plans[slot.key].current,target=Math.max(current,plans[slot.key].target);const steps=GOVERNOR_CHARM_STEPS.slice(current,target);const total=steps.reduce((a,x)=>({guides:a.guides+x[0],designs:a.designs+x[1],power:a.power+x[2],score:a.score+x[4]}),{guides:0,designs:0,power:0,score:0});const stats=steps.reduce((v,x)=>v+x[3],0);return {...slot,current,target,total,stats};});
- const totals=rows.reduce((a,x)=>({guides:a.guides+x.total.guides,designs:a.designs+x.total.designs,power:a.power+x.total.power,score:a.score+x.total.score}),{guides:0,designs:0,power:0,score:0});
- const statsByTroop:any=rows.reduce((a:any,x:any)=>({...a,[x.troop]:a[x.troop]+x.stats}),{Infantry:0,Archers:0,Cavalry:0});
+ const updatePlan=(key:string,field:"current"|"target",value:string)=>setPlans((p:any)=>({...p,[key]:{...p[key],[field]:Math.max(0,Math.min(GOVERNOR_CHARM_STEPS.length,Number(value)||0))}}));
+ const applyKeys=(keys:string[],target:number)=>setPlans((p:any)=>{const next={...p};keys.forEach(k=>{next[k]={...next[k],target:Math.max(next[k].current,Math.min(GOVERNOR_CHARM_STEPS.length,target))}});return next;});
+ const rows=GOVERNOR_CHARM_SLOTS.map(slot=>{const charms=[1,2,3].map(number=>{const key=slot.key+"_"+number;const current=plans[key]?.current??0,target=Math.max(current,plans[key]?.target??0);const steps=GOVERNOR_CHARM_STEPS.slice(current,target);const total=steps.reduce((a:any,x:any)=>({guides:a.guides+x[0],designs:a.designs+x[1],power:a.power+x[2],score:a.score+x[4],stats:a.stats+x[3]}),{guides:0,designs:0,power:0,score:0,stats:0});return {key,number,current,target,steps,total};});const total=charms.reduce((a:any,x:any)=>({guides:a.guides+x.total.guides,designs:a.designs+x.total.designs,power:a.power+x.total.power,score:a.score+x.total.score,stats:a.stats+x.total.stats}),{guides:0,designs:0,power:0,score:0,stats:0});return {...slot,charms,total};});
+ const totals=rows.reduce((a:any,x:any)=>({guides:a.guides+x.total.guides,designs:a.designs+x.total.designs,power:a.power+x.total.power,score:a.score+x.total.score,stats:a.stats+x.total.stats}),{guides:0,designs:0,power:0,score:0,stats:0});
+ const statsByTroop:any=rows.reduce((a:any,x:any)=>({...a,[x.troop]:a[x.troop]+x.total.stats}),{Infantry:0,Archers:0,Cavalry:0});
  const multiplier=CHARM_EVENT_MULTIPLIERS[event];const eventPoints=totals.score*multiplier;
  const eventName=ar?({hog:"قاعة الحكام",kvk:"الاستعداد لـ KvK",sg:"أقوى حاكم",brawl:"معركة التحالف",officer:"مشروع الضباط"} as any)[event]:({hog:"Hall of Governors",kvk:"Kingdom of Power",sg:"Strongest Governor",brawl:"Alliance Brawl",officer:"Officer Project"} as any)[event];
  const save=useMutation({mutationFn:async()=>{if(!activeAccount)throw Error("No active account");const payload={record_name:"Governor Charms Plan",data:{pieces:plans,event,inventory:{guides:Number(guides)||0,designs:Number(designs)||0},updated_at:new Date().toISOString()}};const old=await supabase.from("account_records").select("id").eq("account_id",activeAccount.id).eq("category","charms").eq("record_name",payload.record_name).maybeSingle();const res=old.data?await supabase.from("account_records").update({data:payload.data}).eq("id",old.data.id).eq("account_id",activeAccount.id):await supabase.from("account_records").insert({account_id:activeAccount.id,category:"charms",...payload});if(res.error)throw res.error;},onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"charms"]});toast.success(ar?"تم حفظ خطة التمائم":"Charm plan saved");},onError:e=>toast.error(e.message)});
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
- const labels=["Not owned",...Array.from({length:22},(_,i)=>"Level "+(i+1))];
- const pieceGroups=["Coat","Pants","Belt","Weapon","Cap","Watch"];
+ const labels=[{value:0,label:ar?"غير مطوّرة":"Not owned"},...GOVERNOR_CHARM_STEPS.map((x:any,i:number)=>({value:i+1,label:x[5]}))];
+ const troopGroups=["Infantry","Cavalry","Archers"];const troopLabel:any={Infantry:ar?"المشاة":"Infantry",Cavalry:ar?"الفرسان":"Cavalry",Archers:ar?"الرماة":"Archers"};
+ const applyPiece=(key:string)=>applyKeys([1,2,3].map(n=>key+"_"+n),Number(pieceTargets[key]??0));
+ const applyTroop=(troop:string)=>applyKeys(rows.filter(x=>x.troop===troop).flatMap(x=>x.charms.map((c:any)=>c.key)),Number(troopTargets[troop]??0));
  return <div className="space-y-4">
-  <div><h2 className="text-xl font-bold">{ar?"حاسبة تمائم الحاكم":"Governor Charm Calculator"}</h2><p className="text-sm text-muted">{ar?"خطط لكل واحدة من التمائم الـ18 بشكل مستقل، واحسب القوة والمواد ونقاط الحدث حسب نوع القوات.":"Plan all 18 charms independently and calculate power, materials and event points by troop type."}</p></div>
+  <div><h2 className="text-xl font-bold">{ar?"حاسبة تمائم الحاكم":"Governor Charm Calculator"}</h2><p className="text-sm text-muted">{ar?"18 تميمة موزعة على 6 قطع؛ كل قطعة 3 تمائم. حدّد كل تميمة وحدها أو استخدم أدوات التطوير الجماعي.":"18 charms across 6 gear pieces, with 3 charms per piece. Set each charm individually or use independent bulk-upgrade tools."}</p></div>
   <Card className="space-y-3">
-   <h3 className="font-semibold">{ar?"التمائم حسب القطعة":"Charms by gear piece"}</h3>
-   {pieceGroups.map(piece=><div key={piece} className="space-y-2 rounded-xl bg-panel2 p-3">
-    <div className="flex items-center justify-between"><b>{piece}</b><span className="text-xs text-muted">{GOVERNOR_CHARM_SLOTS.find(x=>x.piece===piece)?.troop}</span></div>
+   <h3 className="font-semibold">{ar?"تطوير جماعي — كل أداة مستقلة":"Bulk upgrade — independent controls"}</h3>
+   <div className="grid gap-3 sm:grid-cols-2">
+    {rows.map(slot=><div key={slot.key} className="rounded-xl bg-panel2 p-3 space-y-2">
+      <div className="flex items-center gap-2"><img src={slot.icon} alt={slot.type+" charm"} className="h-10 w-10 object-contain"/><div><b>{slot.piece}</b><p className="text-xs text-muted">{troopLabel[slot.troop]} · {slot.type} Charm · 3/3</p></div></div>
+      <div className="flex gap-2"><select className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={pieceTargets[slot.key]??0} onChange={e=>setPieceTargets((p:any)=>({...p,[slot.key]:Number(e.target.value)}))}>{labels.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select><Button size="sm" variant="secondary" onClick={()=>applyPiece(slot.key)}>{ar?"تطبيق على الثلاثة":"Apply to 3"}</Button></div>
+    </div>)}
+   </div>
+   <div className="grid gap-3 sm:grid-cols-3">
+    {troopGroups.map(troop=><div key={troop} className="rounded-xl border border-line p-3 space-y-2"><b className="text-sm">{troopLabel[troop]} · 6 {ar?"تمائم":"charms"}</b><select className="h-9 w-full rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={troopTargets[troop]} onChange={e=>setTroopTargets((p:any)=>({...p,[troop]:Number(e.target.value)}))}>{labels.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select><Button block size="sm" variant="secondary" onClick={()=>applyTroop(troop)}>{ar?"تطبيق على الستة":"Apply to 6"}</Button></div>)}
+   </div>
+   <div className="rounded-xl border border-line p-3 space-y-2"><b className="text-sm">{ar?"كل التمائم الـ18":"All 18 charms"}</b><div className="flex gap-2"><select className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={allTarget} onChange={e=>setAllTarget(Number(e.target.value))}>{labels.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select><Button size="sm" variant="primary" onClick={()=>applyKeys(rows.flatMap(x=>x.charms.map((c:any)=>c.key)),allTarget)}>{ar?"تطبيق على الكل":"Apply to all 18"}</Button></div></div>
+  </Card>
+  <Card className="space-y-3">
+   <h3 className="font-semibold">{ar?"القطع الست — 3 / 3 لكل قطعة":"Six gear pieces — 3 / 3 each"}</h3>
+   {rows.map(slot=><div key={slot.key} className="space-y-3 rounded-xl bg-panel2 p-3">
+    <div className="flex items-center gap-3"><img src={slot.icon} alt={slot.type+" charm icon"} className="h-12 w-12 object-contain"/><div><b>{slot.piece}</b><p className="text-xs text-muted">{troopLabel[slot.troop]} · {slot.type} Charm · 3 / 3</p></div><div className="ml-auto text-right text-xs text-muted">{nf(slot.total.guides)} Guides<br/>{nf(slot.total.designs)} Designs</div></div>
     <div className="grid gap-2 sm:grid-cols-3">
-     {rows.filter(x=>x.piece===piece).map(slot=><div key={slot.key} className="rounded-lg border border-line p-2">
-      <p className="mb-2 text-xs font-medium">{ar?"تميمة":"Charm"} {slot.number}</p>
-      <Field label={ar?"الحالي":"Current"}><select className="h-9 w-full rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={slot.current} onChange={e=>updatePlan(slot.key,"current",e.target.value)}>{labels.map((_,i)=><option key={i} value={i}>{i===0?(ar?"غير مطوّرة":"Not owned"):"Level "+i}</option>)}</select></Field>
-      <Field label={ar?"المستهدف":"Target"}><select className="h-9 w-full rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={slot.target} onChange={e=>updatePlan(slot.key,"target",e.target.value)}>{labels.map((_,i)=><option key={i} value={i} disabled={i<slot.current}>{i===0?(ar?"غير مطوّرة":"Not owned"):"Level "+i}</option>)}</select></Field>
-      <p className="mt-2 text-xs text-muted">{nf(slot.total.guides)} Guides · {nf(slot.total.designs)} Designs · {nf(slot.total.power)} Power</p>
+     {slot.charms.map((charm:any)=><div key={charm.key} className="rounded-lg border border-line p-2">
+      <div className="mb-2 flex items-center gap-2"><img src={slot.icon} alt="" className="h-7 w-7 object-contain"/><b className="text-xs">{ar?"تميمة":"Charm"} {charm.number}</b></div>
+      <Field label={ar?"الحالي":"Current"}><select className="h-9 w-full rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={charm.current} onChange={e=>updatePlan(charm.key,"current",e.target.value)}>{labels.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select></Field>
+      <Field label={ar?"المستهدف":"Target"}><select className="h-9 w-full rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={charm.target} onChange={e=>updatePlan(charm.key,"target",e.target.value)}>{labels.map(x=><option key={x.value} value={x.value} disabled={x.value<charm.current}>{x.label}</option>)}</select></Field>
+      <p className="mt-2 text-xs text-muted">{nf(charm.total.guides)} Guides · {nf(charm.total.designs)} Designs · {nf(charm.total.power)} Power</p><p className="text-xs text-muted">+{charm.total.stats.toFixed(2)}% H/L</p>
      </div>)}
     </div>
    </div>)}
@@ -288,9 +312,9 @@ export function GovernorCharmCalculatorPage(){
   <Card className="space-y-3">
    <h3 className="font-semibold">{ar?"إجمالي الخطة":"Plan totals"}</h3>
    <div className="grid grid-cols-2 gap-2">{[[ar?"أدلة مطلوبة":"Guides required",totals.guides],[ar?"تصميمات مطلوبة":"Designs required",totals.designs],[ar?"القوة المكتسبة":"Power gained",totals.power],[ar?"نقاط الحدث":"Event points · "+eventName,eventPoints]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{nf(value)}</b></div>)}</div>
-   <div className="grid grid-cols-3 gap-2">{[["Infantry",statsByTroop.Infantry],["Cavalry",statsByTroop.Cavalry],["Archers",statsByTroop.Archers]].map(([name,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{name} · H/L</p><b>{value.toFixed(2)}%</b></div>)}</div>
+   <div className="grid grid-cols-3 gap-2">{troopGroups.map(troop=><div key={troop} className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{troopLabel[troop]} · H/L</p><b>{statsByTroop[troop].toFixed(2)}%</b></div>)}</div>
    <div className="grid grid-cols-2 gap-2 text-sm"><p>{ar?"نقص الأدلة: ":"Guides short: "}<b>{nf(Math.max(0,totals.guides-(Number(guides)||0)))}</b></p><p>{ar?"نقص التصميمات: ":"Designs short: "}<b>{nf(Math.max(0,totals.designs-(Number(designs)||0)))}</b></p></div>
-   <p className="text-xs text-muted">{ar?"القيم الحالية تغطي المستويات الكاملة 1–22. المستويات الفرعية 1/5 إلى 4/5 بعد المستوى 5 غير مضافة بعد لعدم توفر جدول كامل موثوق؛ لا يتم تقدير تكلفتها. نقاط الحدث تستخدم مضاعف التقييم المنشور لليوم المختار. بيانات المواد والقوة: Kingshot.net وKingShot Toolkit.":"Current data covers full levels 1–22. Intermediate 1/5–4/5 steps after level 5 are not included until a complete verified table is available; their costs are not guessed. Event points use the published score multiplier for the selected event day. Materials and power: Kingshot.net and KingShot Toolkit."}</p>
+   <p className="text-xs text-muted">{ar?"تُحسب الخطوات الفرعية 1/5 إلى 4/5 من المستوى 6 حتى 22 منفصلةً، والخطوة الخامسة تُكمل المستوى. بيانات التكلفة والقوة والتقييم من Kingshot.net؛ صور التمائم من Kingshot Optimizer.":"Intermediate 1/5–4/5 steps from levels 6–22 are calculated separately; the fifth step completes the level. Cost, power and rating data: Kingshot.net; charm artwork: Kingshot Optimizer."}</p>
    <div className="flex justify-end"><Button variant="primary" disabled={save.isPending} onClick={()=>save.mutate()}>{ar?"حفظ الخطة للحساب النشط":"Save plan to active account"}</Button></div>
   </Card>
  </div>;
@@ -314,12 +338,12 @@ const GOVERNOR_GEAR_STEPS=[
 [548000,5480,1110,40000,72000,162],[565000,5650,1140,40000,72000,165],[582000,5820,1170,40000,72000,168],[599000,5990,1210,40000,72000,171]
 ];
 const GOVERNOR_GEAR_NAMES=["Green","Green ★","Blue","Blue ★","Blue ★★","Blue ★★★","Purple","Purple ★","Purple ★★","Purple ★★★","Purple T1","Purple T1 ★","Purple T1 ★★","Purple T1 ★★★","Gold","Gold ★","Gold ★★","Gold ★★★","Gold T1","Gold T1 ★","Gold T1 ★★","Gold T1 ★★★","Gold T2","Gold T2 ★","Gold T2 ★★","Gold T2 ★★★","Gold T3","Gold T3 ★","Gold T3 ★★","Gold T3 ★★★","Red","Red ★","Red ★★","Red ★★★","Red T1","Red T1 ★","Red T1 ★★","Red T1 ★★★","Red T2","Red T2 ★","Red T2 ★★","Red T2 ★★★","Red T3","Red T3 ★","Red T3 ★★","Red T3 ★★★","Red T4","Red T4 ★","Red T4 ★★","Red T4 ★★★","Red T5","Red T5 ★","Red T5 ★★","Red T5 ★★★","Red T6","Red T6 ★","Red T6 ★★","Red T6 ★★★"];
-const GOVERNOR_GEAR_SLOTS=[{key:"coat",name:"Coat",troop:"Infantry"},{key:"pants",name:"Pants",troop:"Infantry"},{key:"belt",name:"Belt",troop:"Archers"},{key:"weapon",name:"Weapon",troop:"Archers"},{key:"cap",name:"Cap",troop:"Cavalry"},{key:"watch",name:"Watch",troop:"Cavalry"}];
+const GOVERNOR_GEAR_SLOTS=[{key:"cap",name:"Hood",troop:"Cavalry",image:"https://kingshotoptimizer.com/images/governor-gear-cards/cavalry_gear_2_green_t0_s0.webp"},{key:"watch",name:"Charmstone",troop:"Cavalry",image:"https://kingshotoptimizer.com/images/governor-gear-cards/cavalry_gear_2_green_t0_s0.webp"},{key:"coat",name:"Cloak",troop:"Infantry",image:"https://kingshotoptimizer.com/images/governor-gear-cards/infantry_gear_1_red_t0_s1.webp"},{key:"pants",name:"Breeches",troop:"Infantry",image:"https://kingshotdata.com/uploads/2025/03/governor-gear-icon.webp"},{key:"belt",name:"Ring",troop:"Archers",image:"https://kingshotdata.com/uploads/2025/03/governor-gear-icon.webp"},{key:"weapon",name:"Staff",troop:"Archers",image:"https://kingshotdata.com/uploads/2025/03/governor-gear-icon.webp"}];
 const GEAR_EVENT_MULTIPLIERS={hog:1800,kvk:36,sg:36,brawl:22};
 export function GovernorGearCalculatorPage(){
  const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
  const [plans,setPlans]=useState<any>(()=>Object.fromEntries(GOVERNOR_GEAR_SLOTS.map(x=>[x.key,{current:0,target:0}])));
- const [event,setEvent]=useState<"hog"|"kvk"|"sg">("hog");
+ const [event,setEvent]=useState<"hog"|"kvk"|"sg"|"brawl">("hog");
  const [owned,setOwned]=useState({satin:"0",threads:"0",vision:"0"});
  const nf=(v:number)=>Math.round(v).toLocaleString();
  const updatePlan=(key:string,field:"current"|"target",value:string)=>setPlans((p:any)=>({...p,[key]:{...p[key],[field]:Math.max(0,Math.min(58,Number(value)||0))}}));
@@ -334,7 +358,7 @@ export function GovernorGearCalculatorPage(){
   <Card className="space-y-3">
    <h3 className="font-semibold">{ar?"القطع الست":"Six-piece loadout"}</h3>
    {rows.map(slot=><div key={slot.key} className="grid gap-2 rounded-xl bg-panel2 p-3 sm:grid-cols-[1fr_1fr_1fr]">
-    <div><b>{slot.name}</b><p className="text-xs text-muted">{slot.troop}</p></div>
+    <div className="flex items-center gap-2"><img src={slot.image} alt={slot.name} className="h-12 w-12 rounded-lg object-contain"/><div><b>{slot.name}</b><p className="text-xs text-muted">{slot.troop}</p></div></div>
     <Field label={ar?"المستوى الحالي":"Current tier"}><select className="h-10 w-full rounded-xl border border-line bg-[#0b1422] px-2 text-sm" value={slot.current} onChange={e=>updatePlan(slot.key,"current",e.target.value)}>{labels.map((name,i)=><option key={i} value={i}>{i===0?(ar?"غير مصنوع":"Not crafted"):name}</option>)}</select></Field>
     <Field label={ar?"المستوى المستهدف":"Target tier"}><select className="h-10 w-full rounded-xl border border-line bg-[#0b1422] px-2 text-sm" value={slot.target} onChange={e=>updatePlan(slot.key,"target",e.target.value)}>{labels.map((name,i)=><option key={i} value={i} disabled={i<slot.current}>{i===0?(ar?"غير مصنوع":"Not crafted"):name}</option>)}</select></Field>
     <p className="text-xs text-muted sm:col-span-3">{ar?"التكلفة لهذه القطعة: ":"Piece cost: "}{nf(slot.total.satin)} Satin · {nf(slot.total.threads)} Threads · {nf(slot.total.vision)} Vision · {nf(slot.total.power)} Power · {slot.stat.toFixed(2)}% {ar?"زيادة إحصائيات":"stat gain"}</p>
