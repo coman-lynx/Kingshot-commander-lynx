@@ -35,9 +35,13 @@ export function HeroesManagerPage(){
  </div>;
 }
 
-const gearStats=(level:number,mastery:number)=>{
+const gearStats=(level:number,mastery:number):number|null=>{
  const l=Math.max(0,Math.min(200,level));
- const base=l<=100?15+l*.35:50+(l-100)*.5;
+ let base:number;
+ if(l>=61&&l<=80)base=9+l*.21;
+ else if(l>=81&&l<=100)base=15+l*.35;
+ else if(l>=101)base=50+(l-100)*.5;
+ else return null;
  return base*(1+Math.max(0,Math.min(20,mastery))*.1);
 };
 const widgetCost=(from:number,to:number)=>Array.from({length:Math.max(0,to-from)},(_,i)=>(from+i+1)*5).reduce((a,b)=>a+b,0);
@@ -115,8 +119,8 @@ export function HeroGearPlannerPage(){
  const HERO_GEAR_EVENT_POINTS={hog:{hammer:150000,widget:300000,mithril:1500000,xp:300},kvk:{hammer:4000,widget:8000,mithril:40000,xp:0},sg:{hammer:4000,widget:8000,mithril:40000,xp:0},brawl:{hammer:1875,widget:3750,mithril:18750,xp:0}};const eventRates=HERO_GEAR_EVENT_POINTS[event];const eventPoints=forgehammersRequired*eventRates.hammer+widgets*eventRates.widget+mithrilRequired*eventRates.mithril+enhancementXPRequired*eventRates.xp;
  
  const affectedStat=(slot==="Helmet"||slot==="Boots")?"lethality":"health";
- const statGain=projected-currentStat;
- const projectedTotal=stats[affectedStat]===""?null:Number(stats[affectedStat])+statGain;
+ const statGain=currentStat===null||projected===null?null:projected-currentStat;
+ const projectedTotal=stats[affectedStat]===""||statGain===null?null:Number(stats[affectedStat])+statGain;
  const requiredMastery=Number(targetEnhancement)>=200?15:Number(targetEnhancement)>=180?14:Number(targetEnhancement)>=160?13:Number(targetEnhancement)>=140?12:Number(targetEnhancement)>=120?11:Number(targetEnhancement)>=101?10:0;
  const masteryReady=Number(targetMastery)>=requiredMastery;
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
@@ -152,8 +156,8 @@ export function HeroGearPlannerPage(){
      </div>
     </div>
    </div>
-   <div className="rounded-xl bg-panel2 p-3 text-sm"><div className="grid grid-cols-2 gap-2"><p>{ar?"قيمة القطعة الحالية":"Current piece stat"}: <b>{currentStat.toFixed(2)}%</b></p><p>{ar?"بعد الترقية":"After upgrade"}: <b>{projected.toFixed(2)}%</b></p></div><p className="mt-2 text-emerald-400">{ar?"الزيادة المتوقعة":"Projected gain"}: <b>+{(projected-currentStat).toFixed(2)} نقطة مئوية</b></p><p>{ar?(affectedStat==="health"?"الصحة بعد الترقية":"الفتك بعد الترقية"):(affectedStat==="health"?"Health after upgrade":"Lethality after upgrade")}: <b>{projectedTotal===null?"—":projectedTotal.toFixed(2)+"%"}</b></p></div>
-   <p className="text-xs text-muted">{ar?"ألوان العتاد: أبيض (0–20)، أخضر (21–40)، أزرق (41–60)، بنفسجي (61–80)، ذهبي (81–100)، أحمر (101–200).":"Gear colors: White (0–20), Green (21–40), Blue (41–60), Purple (61–80), Gold (81–100), Red (101–200)."}</p>
+   <div className="rounded-xl bg-panel2 p-3 text-sm"><div className="grid grid-cols-2 gap-2"><p>{ar?"قيمة القطعة الحالية":"Current piece stat"}: <b>{currentStat===null?"—":currentStat.toFixed(2)+"%"}</b></p><p>{ar?"بعد الترقية":"After upgrade"}: <b>{projected===null?"—":projected.toFixed(2)+"%"}</b></p></div><p className="mt-2 text-emerald-400">{ar?"الزيادة المتوقعة":"Projected gain"}: <b>+{(projected-currentStat).toFixed(2)} نقطة مئوية</b></p><p>{ar?(affectedStat==="health"?"الصحة بعد الترقية":"الفتك بعد الترقية"):(affectedStat==="health"?"Health after upgrade":"Lethality after upgrade")}: <b>{projectedTotal===null?"—":projectedTotal.toFixed(2)+"%"}</b></p></div>
+   <p className="text-xs text-muted">{ar?"ألوان العتاد: أبيض (0–20)، أخضر (21–40)، أزرق (41–60)، بنفسجي (61–80)، ذهبي (81–100)، أحمر (101–200). معاينة الإحصائيات متاحة للبنفسجي والذهبي والأحمر فقط لوجود معادلات موثقة لها.":"Gear colors: White (0–20), Green (21–40), Blue (41–60), Purple (61–80), Gold (81–100), Red (101–200). Stat preview is shown only for Purple, Gold and Red, where a sourced percentage formula is available."}</p>
    {requiredMastery>0&&<p className={masteryReady?"text-xs text-emerald-400":"text-xs text-amber-400"}>{ar?"الـMastery المطلوبة للهدف: ":"Mastery required for target: "}{requiredMastery}{masteryReady?" ✓":ar?" — زوّد الـMastery قبل الوصول للهدف":" — raise Mastery before reaching this target"}</p>}
   </Card>
   {hero?.rarity==="Mythic"&&<Card className="space-y-3">
