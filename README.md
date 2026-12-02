@@ -20,7 +20,13 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 - A new user starts with empty account records. Unknown or unsupported game values remain blank or are clearly marked unavailable; they are not guessed.
 - Never add a real player's account data as a public default or sample fixture.
 
-## Research planner coverage\n\n- The research planner is connected to the shared read-only game reference catalog and saves each player’s current/target level, research speed and inventory under that player’s selected account.\n- Academy reference data currently includes a clearly marked partial seed of two technologies (Bandaging I and Camp Expansion I, six level rows). It is not the complete 191-tech / 714-level tree.\n- War Academy (30 techs), Advanced Truegold (92 techs) and Alliance (60 techs) are catalogued but their complete per-level data has not yet been imported. The UI shows unavailable data rather than inventing costs or times.\n\n- Pet advancement data currently covers only Generation 1 Gray Wolf, Lynx and Bison breakthrough milestones. Pet Food totals are cumulative at each milestone; the calculator subtracts cumulative values and does not estimate per-level food outside those milestones.
+## Research planner coverage
+
+- The research planner is connected to the shared read-only game reference catalog and saves each player’s current/target level, research speed and inventory under that player’s selected account.
+- Academy reference data currently includes a clearly marked partial seed of two technologies (Bandaging I and Camp Expansion I, six level rows). It is not the complete 191-tech / 714-level tree.
+- War Academy (30 techs), Advanced Truegold (92 techs) and Alliance (60 techs) are catalogued but their complete per-level data has not yet been imported. The UI shows unavailable data rather than inventing costs or times.
+
+- Pet advancement data currently covers only Generation 1 Gray Wolf, Lynx and Bison breakthrough milestones. Pet Food totals are cumulative at each milestone; the calculator subtracts cumulative values and does not estimate per-level food outside those milestones.
 
 ## Game-data references and limitations
 
