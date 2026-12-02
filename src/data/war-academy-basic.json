@@ -6,7 +6,21 @@
     "updated": "2026-06-14",
     "verified": "2026-06-18",
     "repository_snapshot": "awalker0878/kingshot-alliance/resources/data/progression/kingshot-2026-08-23-v2/war_academy.json",
-    "time_unit_normalization": "Imported source values were minutes; normalized to seconds by multiplying every level time by 60. Cross-checked against Kingshot Database and Kingshot Optimizer published level times and tree totals."
+    "time_unit_normalization": "Imported source values were minutes; normalized to seconds by multiplying every level time by 60. Cross-checked against Kingshot Database and Kingshot Optimizer published level times and tree totals.",
+    "level_time_audit": {
+      "reference": "https://kingshotdata.com/war-academy-research/",
+      "checked": "2026-12-02",
+      "verified_corrections": [
+        "Truegold Shields L2 1800m -> 1680m",
+        "Truegold Infantry L1 131500m -> 131535m",
+        "Truegold Farriery L2 1800m -> 1680m",
+        "Truegold Cavalry L1 131500m -> 131535m",
+        "Truegold Bracers L2 1800m -> 1680m",
+        "Truegold Archer L1 131500m -> 131535m"
+      ],
+      "status": "partial",
+      "note": "Only individually cross-checked corrections are applied. Remaining per-level values are not certified; do not treat the branch total as final until all 264 levels are audited."
+    }
   },
   "technologies": [
     {
@@ -132,7 +146,7 @@
             "dust": 56,
             "temperedGold": 0
           },
-          "time_seconds": 108000,
+          "time_seconds": 100800,
           "power": null,
           "effect": null,
           "requirement": null
@@ -993,7 +1007,7 @@
             "dust": 2236,
             "temperedGold": 0
           },
-          "time_seconds": 7890000,
+          "time_seconds": 7892100,
           "power": null,
           "effect": null,
           "requirement": null
@@ -1630,7 +1644,7 @@
             "dust": 56,
             "temperedGold": 0
           },
-          "time_seconds": 108000,
+          "time_seconds": 100800,
           "power": null,
           "effect": null,
           "requirement": null
@@ -2491,7 +2505,7 @@
             "dust": 2236,
             "temperedGold": 0
           },
-          "time_seconds": 7890000,
+          "time_seconds": 7892100,
           "power": null,
           "effect": null,
           "requirement": null
@@ -3128,7 +3142,7 @@
             "dust": 56,
             "temperedGold": 0
           },
-          "time_seconds": 108000,
+          "time_seconds": 100800,
           "power": null,
           "effect": null,
           "requirement": null
@@ -3989,7 +4003,7 @@
             "dust": 2236,
             "temperedGold": 0
           },
-          "time_seconds": 7890000,
+          "time_seconds": 7892100,
           "power": null,
           "effect": null,
           "requirement": null
