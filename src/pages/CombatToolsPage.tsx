@@ -14,12 +14,12 @@ const troopNames: Record<Troop, { en: string; ar: string }> = {
   archers: { en: "Archers", ar: "الرماة" },
 };
 const trialFloors = [
-  { key: "colosseum", en: "Colosseum", ar: "الكولوسيوم" },
-  { key: "forest", en: "Forest of Life", ar: "غابة الحياة" },
-  { key: "crystal", en: "Crystal Cave", ar: "الكهف البلوري" },
-  { key: "knowledge", en: "Knowledge Center", ar: "مركز المعرفة" },
-  { key: "molten", en: "Molten Fortress", ar: "القلعة المنصهرة" },
-  { key: "radiation", en: "Radiation Tower", ar: "برج الإشعاع" },
+  { key: "colosseum", en: "Colosseum", ar: "الكولوسيوم", stats: "Heroes · Hero Gear · Widgets", days: "Mon–Tue UTC", ratio: "50 / 10 / 40" },
+  { key: "forest", en: "Forest of Life", ar: "غابة الحياة", stats: "Pets", days: "Wed–Thu UTC", ratio: "50 / 15 / 35" },
+  { key: "crystal", en: "Crystal Cave", ar: "الكهف البلوري", stats: "Governor Charms", days: "Wed–Thu UTC", ratio: "60 / 20 / 20" },
+  { key: "knowledge", en: "Knowledge Nexus", ar: "مركز المعرفة", stats: "Academy · War Academy", days: "Fri–Sat UTC", ratio: "50 / 20 / 30" },
+  { key: "molten", en: "Molten Fort", ar: "القلعة المنصهرة", stats: "Governor Gear", days: "Fri–Sat UTC", ratio: "60 / 15 / 25" },
+  { key: "radiation", en: "Radiant Spire", ar: "البرج المشع", stats: "Almost all account stats", days: "Sun UTC", ratio: "50 / 15 / 35" },
 ] as const;
 
 function useSavedRecords(accountId: string | undefined, category: string) {
@@ -174,7 +174,7 @@ export function MysticTrialsPlannerPage() {
   return <div className="space-y-4">
     <div><h2 className="text-xl font-bold">{ar?"مخطط الاختبارات الغامضة":"Mystic Trials Planner"}</h2><p className="mt-1 text-sm text-muted">{ar?"تابع التقدم في الأبراج الستة واحفظ أفضل مرحلة وصلت لها. حقول التقدم يدوية؛ لا توجد توصيات تشكيل تلقائية قبل توثيق بيانات المراحل ومتطلبات كل مرحلة." : "Track progress across all six towers and save your best stage. Progress is manual; formation recommendations are withheld until stage requirements are verified."}</p></div>
     <div className="grid gap-3 sm:grid-cols-2"><Card><p className="text-xs text-muted">{ar?"مجموع المراحل المنجزة":"Total completed stages"}</p><p className="mt-1 text-2xl font-bold tabular-nums">{totalCompleted.toLocaleString()}</p></Card><Card><p className="text-xs text-muted">{ar?"مجموع أفضل المراحل":"Combined best-stage entries"}</p><p className="mt-1 text-2xl font-bold tabular-nums">{bestTotal.toLocaleString()}</p></Card></div>
-    <Card className="space-y-3"><div className="grid gap-2 sm:grid-cols-2">{trialFloors.map(f=><div key={f.key} className="rounded-xl border border-line p-3"><b className="text-sm">{ar?f.ar:f.en}</b><div className="mt-2 grid grid-cols-2 gap-2"><Field label={ar?"مراحل مكتملة":"Completed"}><Input type="number" min="0" value={values[f.key] ?? String(data.floors?.[f.key]?.completed ?? "")} onChange={e=>setValues(p=>({...p,[f.key]:e.target.value}))}/></Field><Field label={ar?"أفضل مرحلة":"Best stage"}><Input type="number" min="0" value={values[f.key+"_best"] ?? String(data.floors?.[f.key]?.best_stage ?? "")} onChange={e=>setValues(p=>({...p,[f.key+"_best"]:e.target.value}))}/></Field></div></div>)}</div>
+    <Card className="space-y-3"><div className="grid gap-2 sm:grid-cols-2">{trialFloors.map(f=><div key={f.key} className="rounded-xl border border-line p-3"><b className="text-sm">{ar?f.ar:f.en}</b><p className="mt-1 text-[10px] text-muted">{f.stats} · {f.days}</p><p className="mt-1 text-[10px] text-gold">{ar?"نسبة بداية مقترحة (مش أفضل تشكيل مضمون): ":"Suggested starting split (not guaranteed best): "}{f.ratio}</p><div className="mt-2 grid grid-cols-2 gap-2"><Field label={ar?"مراحل مكتملة":"Completed"}><Input type="number" min="0" value={values[f.key] ?? String(data.floors?.[f.key]?.completed ?? "")} onChange={e=>setValues(p=>({...p,[f.key]:e.target.value}))}/></Field><Field label={ar?"أفضل مرحلة":"Best stage"}><Input type="number" min="0" value={values[f.key+"_best"] ?? String(data.floors?.[f.key]?.best_stage ?? "")} onChange={e=>setValues(p=>({...p,[f.key+"_best"]:e.target.value}))}/></Field></div></div>)}</div>
       <Field label={ar?"ملاحظات عامة":"Notes"}><Input value={notes} onChange={e=>setNotes(e.target.value)}/></Field>
       <div className="flex justify-end"><Button variant="primary" disabled={save.isPending} onClick={()=>save.mutate()}><Trophy size={16}/>{ar?"حفظ التقدم":"Save progress"}</Button></div>
     </Card>
