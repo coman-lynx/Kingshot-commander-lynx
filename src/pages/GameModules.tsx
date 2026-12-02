@@ -241,7 +241,7 @@ const GOVERNOR_CHARM_BASE_STEPS=[
 ];
 const GOVERNOR_CHARM_STEPS:any[]=[
  ...GOVERNOR_CHARM_BASE_STEPS.slice(0,5).map((x:any,i:number)=>[...x,"Level "+(i+1)]),
- ...GOVERNOR_CHARM_BASE_STEPS.slice(5).flatMap((x:any,i:number)=>Array.from({length:5},(_,n)=>[x[0]/5,x[1]/5,x[2]/5,x[3]/5,x[4]/5,n===4?"Level "+(i+6):"Level "+(i+6)+" · "+(n+1)+"/5"]))
+ ...GOVERNOR_CHARM_BASE_STEPS.slice(5).flatMap((x:any,i:number)=>Array.from({length:5},(_,n)=>[x[0]/5,x[1]/5,x[2]/5,x[3]/5,x[4]/5,n===4?"Level "+(i+6):"Level "+(i+5)+" · "+(n+1)+"/5"]))
 ];
 const CHARM_EVENT_MULTIPLIERS={hog:3500,kvk:70,sg:70,brawl:45,officer:70};
 const GOVERNOR_CHARM_SLOTS=[
