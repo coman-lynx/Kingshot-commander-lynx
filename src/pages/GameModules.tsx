@@ -728,7 +728,7 @@ export function BuildingsUpgradeCalculatorPage(){
   <div><h2 className="text-xl font-bold">{ar?"حاسبة تطوير المباني":"Building Upgrade Calculator"}</h2><p className="text-sm text-muted">{ar?"قسمين منفصلين وبسيطين: تطوير المباني العادية حتى 30، أو الذهب الحقيقي حتى TG8.":"Two simple, separate options: normal buildings to level 30, or Truegold to TG8."}</p></div>
   <div className="grid grid-cols-2 gap-2">
    <Button variant={mode==="normal"?"primary":"secondary"} onClick={()=>setMode("normal")}>{ar?"المباني 1–30":"Buildings 1–30"}</Button>
-   <Button variant={mode==="truegold"?"primary":"secondary"} onClick={()=>setMode("truegold")}>{ar?"الذهب الحقيقي TG1–8":"Truegold TG1–8"}</Button>
+   <Button variant={mode==="truegold"?"primary":"secondary"} onClick={()=>setMode("truegold")}>{ar?"حاسبة الذهب الحقيقي":"Truegold TG1–8"}</Button>
   </div>
   {mode==="normal"?<Card className="space-y-3">
    <h3 className="font-semibold">{ar?"ترقية مبنى إلى المستوى 30":"Upgrade a building to level 30"}</h3>
@@ -737,7 +737,7 @@ export function BuildingsUpgradeCalculatorPage(){
    {normalCalc&&<><div className="flex items-center justify-between rounded-xl bg-panel2 p-3"><span className="text-sm">{ar?"من المستوى":"From level"} {normalCalc.from} → {ar?"المستوى الأقصى":"MAX 30"}</span><Badge>{normalCalc.steps} {ar?"ترقية":"upgrades"}</Badge></div>{resultGrid(normalCalc,["bread","wood","stone","iron","time","power"])}</>}
    <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted">{ar?"الحاسبة تجمع تكلفة كل مستوى حتى 30؛ البيانات الناقصة موضحة ولا تُحسب صفرًا.":"Costs are summed through level 30; missing source values are flagged, not treated as zero."}</p>{saveButton}</div>
   </Card>:<Card className="space-y-3">
-   <h3 className="font-semibold">{ar?"حاسبة الذهب الحقيقي حتى TG8":"Truegold calculator to TG8"}</h3>
+   <h3 className="font-semibold">{ar?"حاسبة الذهب الحقيقي":"Truegold calculator to TG8"}</h3>
    <Field label={ar?"اختر المبنى":"Choose building"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={truegoldBuilding} onChange={e=>setTruegoldBuilding(e.target.value)}>{truegoldBuildings.map(name=><option key={name} value={name}>{ar?buildingAr[name]:name}</option>)}</select></Field>
    <Field label={ar?"مستوى الذهب الحالي":"Current Truegold tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={truegoldLevels[truegoldBuilding]??""} onChange={e=>setTruegoldLevels((p:any)=>({...p,[truegoldBuilding]:e.target.value}))}><option value="">{ar?"اختر مستواك الحالي":"Select current tier"}</option><option value="0">{ar?"قبل TG1":"Before TG1"}</option>{Array.from({length:8},(_,i)=>i+1).map(v=><option key={v} value={v}>TG{v}</option>)}</select></Field>
    {tgCalc&&<><div className="flex items-center justify-between rounded-xl bg-panel2 p-3"><span className="text-sm">{ar?"من":"From"} {tgCalc.from===0?(ar?"قبل TG1":"Before TG1"):`TG${tgCalc.from}`} → TG8</span><Badge>{tgCalc.steps} {ar?"مستوى":"tiers"}</Badge></div>{resultGrid(tgCalc,["gold","tempered","bread","wood","stone","iron","time","power"])}</>}
