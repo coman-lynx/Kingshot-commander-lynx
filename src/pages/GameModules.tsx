@@ -306,7 +306,6 @@ export function GovernorCharmCalculatorPage(){
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
  const labels=[{value:0,label:ar?"غير مطوّرة":"Not owned"},...GOVERNOR_CHARM_STEPS.map((x:any,i:number)=>({value:i+1,label:x[5]}))];
  const troopGroups=["Infantry","Cavalry","Archers"];const troopLabel:any={Infantry:ar?"المشاة":"Infantry",Cavalry:ar?"الفرسان":"Cavalry",Archers:ar?"الرماة":"Archers"};
- const applyPiece=(key:string)=>applyKeys([1,2,3].map(n=>key+"_"+n),Number(pieceTargets[key]??0));
  const applyTroop=(troop:string)=>applyKeys(rows.filter(x=>x.troop===troop).flatMap(x=>x.charms.map((c:any)=>c.key)),Number(troopTargets[troop]??0));
  return <div className="space-y-4">
   <div><h2 className="text-xl font-bold">{ar?"حاسبة تمائم الحاكم":"Governor Charm Calculator"}</h2><p className="text-sm text-muted">{ar?"18 تميمة موزعة على 6 قطع؛ كل قطعة 3 تمائم. حدّد كل تميمة وحدها أو استخدم أدوات التطوير الجماعي.":"18 charms across 6 gear pieces, with 3 charms per piece. Set each charm individually or use independent bulk-upgrade tools."}</p></div>
