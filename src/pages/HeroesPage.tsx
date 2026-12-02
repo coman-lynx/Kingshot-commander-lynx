@@ -5,6 +5,7 @@ import { Pencil, Plus, Search, Swords, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, Badge, Card, Dialog, EmptyState, Field, Input } from "../components/ui";
 import { useAppContext } from "../lib/app-context";
+import { HEROES } from "../lib/game-data";
 import { heroSchema, optionalNumber, type HeroInput } from "../lib/validation";
 import { deleteAccountRecord, listAccountRecords, saveValidatedRecord } from "../lib/record-store";
 import type { AccountRecord } from "../lib/types";
@@ -36,6 +37,8 @@ export default function HeroesPage() {
  });
  const remove=async(r:AccountRecord)=>{if(!window.confirm(t("confirmDelete")))return;try{await deleteAccountRecord({accountId:activeAccount!.id,category:"heroes",recordId:r.id});}catch(e){toast.error(e instanceof Error?e.message:t("error"));return;}await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"heroes"]});await qc.invalidateQueries({queryKey:["dashboard-records",activeAccount?.id]});toast.success(t("heroDeleted"));};
  const filtered=useMemo(()=>query.data?.filter(r=>(r.record_name+" "+JSON.stringify(r.data)).toLowerCase().includes(search.toLowerCase()))??[],[query.data,search]);
+ const generations=useMemo(()=>Array.from(new Set(HEROES.map(h=>h.generation))).sort((a,b)=>a-b),[]);
+ const generationHeroes=useMemo(()=>HEROES.filter(h=>h.generation===Number(draft.generation)),[draft.generation]);
  const start=(r?:AccountRecord)=>{setEditing(r??null);setDraft(r?fromRecord(r):blank);setOpen(true);};
  const set=(key:keyof HeroDraft,value:string)=>setDraft(p=>({...p,[key]:value}));
  const save=(e:FormEvent)=>{
@@ -71,9 +74,9 @@ export default function HeroesPage() {
   })}</div>:<EmptyState title={t("noHeroes")} detail={search?t("noResults"):t("heroVerifiedOnly")}/>}
   <Dialog open={open} onOpenChange={setOpen} title={editing?t("edit"):t("addHero")}>
    <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
-    <div className="sm:col-span-2"><Field label={t("heroName")}><Input required value={draft.hero_name} onChange={e=>set("hero_name",e.target.value)}/></Field></div>
+    <div className="sm:col-span-2"><Field label={t("generation")}><select required className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3 text-sm" value={draft.generation} onChange={e=>{setDraft(p=>({...p,generation:e.target.value,hero_name:""}));}}><option value="">اختر الجيل أولًا</option>{generations.map(g=><option key={g} value={g}>Generation {g}</option>)}</select></Field>
+    <Field label={t("heroName")}><select required disabled={!draft.generation} className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3 text-sm disabled:opacity-50" value={draft.hero_name} onChange={e=>{const h=generationHeroes.find(x=>x.name===e.target.value);setDraft(p=>({...p,hero_name:e.target.value,troop_type:h?.troop??p.troop_type,rarity:h?.rarity??p.rarity}));}}><option value="">اختر البطل</option>{generationHeroes.map(h=><option key={h.name} value={h.name}>{h.name} · {h.troop} · {h.rarity}</option>)}{editing&&draft.hero_name&&!generationHeroes.some(h=>h.name===draft.hero_name)&&<option value={draft.hero_name}>{draft.hero_name}</option>}</select></Field></div>
     <Field label={t("troopType")}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3 text-sm" value={draft.troop_type} onChange={e=>set("troop_type",e.target.value)}><option value="">—</option><option value="infantry">{t("infantry")}</option><option value="cavalry">{t("cavalry")}</option><option value="archers">{t("archers")}</option></select></Field>
-    <Field label={t("generation")}><Input inputMode="numeric" value={draft.generation} onChange={e=>set("generation",e.target.value)} placeholder="—"/></Field>
     <Field label={t("rarity")}><Input value={draft.rarity} onChange={e=>set("rarity",e.target.value)} placeholder="—"/></Field>
     <Field label={t("stars")}><Input inputMode="numeric" value={draft.stars} onChange={e=>set("stars",e.target.value)} placeholder="0–5"/></Field>
     <Field label={t("level")}><Input inputMode="numeric" value={draft.level} onChange={e=>set("level",e.target.value)} placeholder="—"/></Field>
