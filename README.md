@@ -1,85 +1,53 @@
-# Kingshot Commander Lynx
+# Kingshot Command Center
 
-A private, multi-account Kingshot workspace built around the user's existing Supabase project.
+A public, multi-user planning workspace for Kingshot players. Each player signs in, creates their own account profiles, and keeps their saved progression private to their authenticated user.
 
-## Phase 1 scope
+## What the app includes
 
-- Email/password authentication and Google OAuth entry point.
-- First-account onboarding, account CRUD, primary-account selection and account switcher.
-- Real-data dashboard with saved-record coverage and recent database-generated changes.
-- Complete 37-hero roster with stars and hero gear managed together; pets roster with levels and skills; kingdom-age timeline for Kingdom 973; troop training/promotion calculator using user-entered in-game costs and time.
-- Roadmap placeholders remain for Governor Gear, Charms, Buildings, Research, Resources and Mystery Trials. No separate troop formations module is included.
-- Manual snapshots, read-only change log, read-only sync history, language preference and JSON export.
-- English and Arabic UI foundation with RTL document direction and mobile-first navigation.
+- Multi-account profiles with account switching and owner-scoped records.
+- Generic game roster data for heroes and pets; players enter their own progress.
+- Hero Gear planner, Governor Gear planner, Governor Charm calculator, troop training/promotion calculator, and building upgrade planner.
+- Kingdom timeline calculated from the opening date entered by the player for the selected account.
+- Arabic and English interface with responsive mobile layout.
+- Event-point estimates for supported upgrade paths.
 
-## Existing Supabase project
+## Public game data vs. player data
 
-- Project ref: `eqsfjshkljvmlcvnwgco`
-- Project URL: `https://eqsfjshkljvmlcvnwgco.supabase.co`
-- Existing tables used: `player_accounts`, `account_records`, `account_change_log`, `account_snapshots`, `account_sync_runs`.
-- Existing RLS policies remain in place. The frontend relies on authenticated Supabase access and RLS ownership checks.
-- No new tables, migrations, database resets, policy changes, or new Supabase projects are part of Phase 1.
+- The app does **not** ship with a prefilled player account, player name, kingdom number, hero progression, inventory, troop count, or personal upgrade levels.
+- Bundled reference tables contain game-wide data only: upgrade costs, published stats, power values where available, and event scoring.
+- All player-specific values are entered by the player. Saving a plan writes it under that player's selected account; the UI queries records using the selected account ID and existing Supabase row-level security.
+- A new user starts with empty account records. Unknown or unsupported game values remain blank or are clearly marked unavailable; they are not guessed.
+- Never add a real player's account data as a public default or sample fixture.
 
-## Important data and security rules
+## Game-data references and limitations
 
-- The app starts without sample Kingshot data. Existing account rows are preserved and loaded only for the authenticated owner.
-- Unknown values stay blank/null; the UI must not infer or invent game values.
-- The app uses only a Supabase publishable key in the browser. Never place a service-role or secret key in frontend code, `.env`, or Git.
-- `account_change_log` and `account_sync_runs` are displayed read-only in the app.
-- Snapshots are manual copies of the currently saved app data and are marked `partial`; they are not game captures.
-- No verified Kingshot game-data provider is connected. The UI explicitly says **Game Data Provider Not Connected** and does not create fake sync runs.
-- Google sign-in works only after enabling/configuring Google under Supabase Auth providers.
-- The database's existing `account_records` category constraint includes the current categories; Phase 1 writes only `heroes`.
+- Governor Gear and Charm reference values: KingshotPro (CC BY 4.0), with event scoring cross-checked against KingShot Toolkit and Kingshot.net.
+- Core building costs and construction times currently cover Town Center, War Academy, Barracks, Infirmary and Storehouse from KingshotPro (CC BY 4.0).
+- Truegold requirements are included only for buildings present in the source table. Other buildings and unsupported tiers are intentionally not fabricated.
+- Building power is not shown until a complete, reliable per-level power table is integrated.
+- Governor Gear currently includes the verified base progression through Mythic T2 ★★★; later Red tiers and their intermediate sub-steps remain to be added.
+- Hero Gear power gain is not yet integrated; the planner currently shows material and stat estimates only.
+- Game data can change after game updates. Important upgrades should be checked against the live in-game preview.
 
-## Frontend structure
+## Supabase and security
 
-```
-src/
-  App.tsx
-  main.tsx
-  components/
-    AppShell.tsx
-    ui.tsx
-  lib/
-    app-context.tsx
-    i18n.ts
-    supabase.ts
-    types.ts
-    validation.ts
-  pages/
-    AccountsPage.tsx
-    AuthPage.tsx
-    DashboardPage.tsx
-    HeroesPage.tsx
-    OnboardingPage.tsx
-    SystemPages.tsx
-  styles.css
-supabase/
-  config.toml
-  functions/
-    command-center-web/
-      index.ts
-      public/ (generated by Vite during CI build)
-```
+- Uses the existing Supabase project configured for this repository.
+- Existing tables: `player_accounts`, `account_records`, `account_change_log`, `account_snapshots`, and `account_sync_runs`.
+- Existing row-level security policies must remain enabled and owner-scoped. Do not weaken RLS or expose service-role credentials.
+- The browser uses only the Supabase publishable key. Never put a service-role or secret key in frontend code or Git.
+- No database reset, user-data seed, public sample account, or destructive migration is part of calculator work.
 
-The React frontend uses TypeScript, Tailwind CSS, Radix/shadcn-style primitives, TanStack Query, TanStack Router, Supabase JS, Zod and Recharts. Vite writes the production bundle into the existing `command-center-web` Edge Function. The function serves hashed assets with long-lived caching and sends client-side routes back to the SPA entry point.
-
-## Local development
+## Development
 
 1. Copy `.env.example` to `.env.local`.
-2. Set:
-   - `VITE_SUPABASE_URL=https://eqsfjshkljvmlcvnwgco.supabase.co`
-   - `VITE_SUPABASE_PUBLISHABLE_KEY=<your project's publishable key>`
-3. Install pinned dependencies with `npm install`.
+2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+3. Install dependencies with `npm install`.
 4. Run `npm run dev`.
 5. Run `npm run typecheck` and `npm run build` before deployment.
 
 ## Deployment
 
-- GitHub Actions runs TypeScript checks and builds the React app on pushes and pull requests to `Main`.
-- On pushes to `Main`, the same workflow deploys only `command-center-web` to the existing Supabase project when the GitHub repository secret `SUPABASE_ACCESS_TOKEN` is configured.
-- The deploy command is pinned to Supabase CLI 3.0.0 and uses `--remote=eqsfjshkljvmlcvnwgco --yes` for an explicit target and non-interactive consent.
-- The function keeps `verify_jwt = false` as before. The app itself enforces authentication through Supabase Auth and existing RLS policies.
-- No database migration, schema push, RLS change, or new project is part of this deploy workflow.
-- The previous HTML files remain in the repository as a rollback reference; the deployed function serves the generated React bundle after the workflow deploys successfully.
-- Browser end-to-end testing remains required after first production deployment.
+- GitHub Actions type-checks and builds the React app on pushes and pull requests to `Main`.
+- Deployment uses the existing configured Supabase Edge Function and GitHub Pages workflow.
+- Keep the GitHub Pages source set to GitHub Actions and do not add a custom domain unless explicitly requested.
+- Browser end-to-end testing is still required after production deployments.
