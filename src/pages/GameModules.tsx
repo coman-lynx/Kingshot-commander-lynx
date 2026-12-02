@@ -46,12 +46,12 @@ const gearStats=(level:number,mastery:number):number|null=>{
 };
 const widgetCost=(from:number,to:number)=>Array.from({length:Math.max(0,to-from)},(_,i)=>(from+i+1)*5).reduce((a,b)=>a+b,0);
 const HERO_GEAR_RARITIES=[
- {key:"Grey",en:"Grey",ar:"رمادي",subEn:"Common",subAr:"عادي",border:"border-slate-300",bg:"bg-slate-100/10",text:"text-slate-200"},
- {key:"Green",en:"Green",ar:"أخضر",subEn:"Uncommon",subAr:"غير شائع",border:"border-emerald-500",bg:"bg-emerald-500/10",text:"text-emerald-400"},
- {key:"Blue",en:"Blue",ar:"أزرق",subEn:"Rare",subAr:"نادر",border:"border-sky-500",bg:"bg-sky-500/10",text:"text-sky-400"},
- {key:"Purple",en:"Purple",ar:"بنفسجي",subEn:"Epic",subAr:"ملحمي",border:"border-violet-500",bg:"bg-violet-500/10",text:"text-violet-400"},
- {key:"Gold",en:"Gold",ar:"ذهبي",subEn:"Mythic",subAr:"أسطوري",border:"border-amber-400",bg:"bg-amber-400/10",text:"text-amber-300"},
- {key:"Red",en:"Red",ar:"أحمر",subEn:"Legendary",subAr:"أسطوري أحمر",border:"border-rose-500",bg:"bg-rose-500/10",text:"text-rose-400"}
+ {key:"Grey",colorEn:"Grey",colorAr:"رمادي",en:"Common",ar:"عادي",border:"border-slate-300",bg:"bg-slate-100/10",text:"text-slate-200",max:20},
+ {key:"Green",colorEn:"Green",colorAr:"أخضر",en:"Uncommon",ar:"غير شائع",border:"border-emerald-500",bg:"bg-emerald-500/10",text:"text-emerald-400",max:40},
+ {key:"Blue",colorEn:"Blue",colorAr:"أزرق",en:"Rare",ar:"نادر",border:"border-sky-500",bg:"bg-sky-500/10",text:"text-sky-400",max:60},
+ {key:"Purple",colorEn:"Purple",colorAr:"بنفسجي",en:"Epic",ar:"ملحمي",border:"border-violet-500",bg:"bg-violet-500/10",text:"text-violet-400",max:80},
+ {key:"Gold",colorEn:"Gold",colorAr:"ذهبي",en:"Mythic",ar:"ميثيكي",border:"border-amber-400",bg:"bg-amber-400/10",text:"text-amber-300",max:100},
+ {key:"Red",colorEn:"Red",colorAr:"أحمر",en:"Legendary",ar:"أسطوري",border:"border-rose-500",bg:"bg-rose-500/10",text:"text-rose-400",max:200}
 ];
 function inferHeroGearQuality(quality:any,level:number,mastery:number){
  const q=String(quality??"").toLowerCase();
@@ -64,7 +64,7 @@ function inferHeroGearQuality(quality:any,level:number,mastery:number){
 function heroGearRarity(quality:any,level:number,mastery:number,ar:boolean){
  const key=level>100?"Red":inferHeroGearQuality(quality,level,mastery);
  const tier=HERO_GEAR_RARITIES.find(x=>x.key===key)??HERO_GEAR_RARITIES[0];
- return {...tier,label:ar?tier.ar:tier.en,full:ar?tier.ar+" · "+tier.subAr:tier.en+" · "+tier.subEn};
+ return {...tier,label:ar?tier.ar:tier.en,colorLabel:ar?tier.colorAr:tier.colorEn,full:ar?tier.ar+" ("+tier.colorAr+")":tier.en+" ("+tier.colorEn+")"};
 }
 function heroGearPieceName(troop:string|undefined,slot:string,ar:boolean){
  const names:any={
@@ -112,7 +112,7 @@ export function HeroGearPlannerPage(){
  const gearReference=useQuery({queryKey:["game-reference","hero-gear-calculator"],queryFn:async()=>{const {data,error}=await supabase.from("game_reference_datasets").select("dataset_key,data").in("dataset_key",["hero_gear_xp","hero_gear_mastery","hero_gear_imbuement"]);if(error)throw error;return Object.fromEntries((data??[]).map((row:any)=>[row.dataset_key,row.data]));}});
  const gearXPReference=gearReference.data?.hero_gear_xp;const masteryReference=gearReference.data?.hero_gear_mastery;const imbuementReference=gearReference.data?.hero_gear_imbuement;
  const [heroName,H]=useState("");const [slot,S]=useState("Helmet");
- const [enhancement,E]=useState("0");const [mastery,M]=useState("0");const [gearQuality,GQ]=useState("Gold");
+ const [enhancement,E]=useState("0");const [mastery,M]=useState("0");const [gearQuality,GQ]=useState("Grey");
  const [targetEnhancement,TE]=useState("0");const [targetMastery,TM]=useState("0");
  const [weapon,W]=useState("0");const [targetWeapon,TW]=useState("0");const [event,setEvent]=useState<"hog"|"kvk"|"sg"|"brawl">("hog");
  const [stats,ST]=useState({attack:"",defense:"",health:"",lethality:""});
@@ -185,7 +185,7 @@ export function HeroGearPlannerPage(){
     <div className="space-y-3">
      <div className="flex items-center justify-between"><b className="text-sm">{ar?"تعديل القطعة المحددة":"Selected piece settings"}</b><Badge>{slot}</Badge></div>
      <div className="grid grid-cols-2 gap-3">
-      <Field label={ar?"جودة العتاد":"Gear quality"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={gearQuality} onChange={e=>GQ(e.target.value)} disabled={Number(enhancement)>100}><option value="Grey">Grey · {ar?"رمادي":"Common"}</option><option value="Green">Green · {ar?"أخضر":"Uncommon"}</option><option value="Blue">Blue · {ar?"أزرق":"Rare"}</option><option value="Purple">Purple · {ar?"بنفسجي":"Epic"}</option><option value="Gold">Gold · {ar?"ذهبي":"Mythic"}</option><option value="Red">Red · {ar?"أحمر":"Legendary"}</option></select></Field>
+      <Field label={ar?"ندرة العتاد":"Gear rarity"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={gearQuality} onChange={e=>GQ(e.target.value)} disabled={Number(enhancement)>100}><option value="Grey">{ar?"عادي":"Common"} ({ar?"رمادي":"Grey"})</option><option value="Green">{ar?"غير شائع":"Uncommon"} ({ar?"أخضر":"Green"})</option><option value="Blue">{ar?"نادر":"Rare"} ({ar?"أزرق":"Blue"})</option><option value="Purple">{ar?"ملحمي":"Epic"} ({ar?"بنفسجي":"Purple"})</option><option value="Gold">{ar?"ميثيكي":"Mythic"} ({ar?"ذهبي":"Gold"})</option><option value="Red">{ar?"أسطوري":"Legendary"} ({ar?"أحمر":"Red"})</option></select></Field>
       <Field label={ar?"التطوير الحالي":"Current enhancement"}><Input type="number" min="0" max="200" value={enhancement} onChange={e=>E(e.target.value)}/></Field>
       <Field label="Mastery"><Input type="number" min="0" max="20" value={mastery} onChange={e=>M(e.target.value)}/></Field>
       <Field label={ar?"التطوير المستهدف":"Target enhancement"}><Input type="number" min="0" max="200" value={targetEnhancement} onChange={e=>TE(e.target.value)}/></Field>
@@ -195,7 +195,7 @@ export function HeroGearPlannerPage(){
    </div>
    <div className="rounded-xl bg-panel2 p-3 text-sm"><div className="grid grid-cols-2 gap-2"><p>{ar?"قيمة القطعة الحالية":"Current piece stat"}: <b>{currentStat===null?"—":currentStat.toFixed(2)+"%"}</b></p><p>{ar?"بعد الترقية":"After upgrade"}: <b>{projected===null?"—":projected.toFixed(2)+"%"}</b></p></div><p className="mt-2 text-emerald-400">{ar?"الزيادة المتوقعة":"Projected gain"}: <b>{statGain===null?"—":ar?"+"+statGain.toFixed(2)+" نقطة مئوية":"+"+statGain.toFixed(2)+" percentage points"}</b></p><p>{ar?(affectedStat==="health"?"الصحة بعد الترقية":"الفتك بعد الترقية"):(affectedStat==="health"?"Health after upgrade":"Lethality after upgrade")}: <b>{projectedTotal===null?"—":projectedTotal.toFixed(2)+"%"}</b></p></div>
    {upcomingImbuementBuffs.length>0&&<div className="rounded-xl border border-line bg-panel2 p-3"><b className="text-sm">{ar?"مكافآت Imbuement التي ستفتحها":"Imbuement buffs unlocked by this upgrade"}</b><div className="mt-2 grid gap-2 sm:grid-cols-2">{upcomingImbuementBuffs.map((row:any)=><div key={row.level} className="rounded-lg bg-panel3 p-2 text-xs"><b>+{row.value_percent}% {row.stat}</b><p className="mt-1 text-muted">{ar?"المستوى ":"Level "}{row.level} · {row.scope}</p></div>)}</div></div>}
-   <p className="text-xs text-muted">{ar?"جودة العتاد مستقلة عن مستوى التطوير: رمادي (حد +20)، أخضر (+40)، أزرق (+60)، بنفسجي (+80)، ذهبي / Mythic (+100)، أحمر / Legendary (+200). العتاد الذهبي يظل ذهبيًا من +0 إلى +100؛ المستوى وحده لا يحدد اللون. معاينة الإحصائيات متاحة للبنفسجي والذهبي والأحمر فقط لوجود معادلات موثقة لها.":"Gear quality is stored independently from enhancement: Grey (max +20), Green (+40), Blue (+60), Purple (+80), Gold / Mythic (+100), Red / Legendary (+200). Gold gear can be +0 to +100; level alone does not determine its color. Stat preview is shown only for Purple, Gold and Red, where a sourced percentage formula is available."}</p>
+   <p className="text-xs text-muted">{ar?"ندرة العتاد واحدة للأنواع الثلاثة: عادي (رمادي، حد +20)، غير شائع (أخضر، +40)، نادر (أزرق، +60)، ملحمي (بنفسجي، +80)، ميثيكي (ذهبي، +100)، أسطوري (أحمر، حتى +200 بعد الصعود). اسم الندرة هو الأساسي واللون للتوضيح. العتاد الذهبي يظل ميثيكيًا من +0 إلى +100؛ المستوى وحده لا يحدد الندرة.":"The same rarity ladder applies to Infantry, Cavalry and Archers: Common (Grey, max +20), Uncommon (Green, +40), Rare (Blue, +60), Epic (Purple, +80), Mythic (Gold, +100), Legendary (Red, up to +200 after ascension). The rarity name is primary; the color is shown only as a hint. Mythic gear remains Mythic from +0 to +100; level alone does not determine rarity."}</p>
    {requiredMastery>0&&<p className={masteryReady?"text-xs text-emerald-400":"text-xs text-amber-400"}>{ar?"الـMastery المطلوبة للهدف: ":"Mastery required for target: "}{requiredMastery}{masteryReady?" ✓":ar?" — زوّد الـMastery قبل الوصول للهدف":" — raise Mastery before reaching this target"}</p>}
   </Card>
   {hero?.rarity==="Mythic"&&<Card className="space-y-3">
