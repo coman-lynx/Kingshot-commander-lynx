@@ -300,7 +300,8 @@ export function GovernorGearCalculatorPage(){
  const a=Math.max(0,Math.min(26,Number(from)||0)),b=Math.max(a,Math.min(26,Number(to)||0)),n=Math.max(0,Math.min(6,Math.floor(Number(pieces)||0)));
  const steps=GOVERNOR_GEAR_STEPS.slice(a,b);
  const totals=steps.reduce((acc,x)=>({satin:acc.satin+x[0],threads:acc.threads+x[1],vision:acc.vision+x[2],score:acc.score+x[3],power:acc.power+x[4],stats:acc.stats+x[5]}),{satin:0,threads:0,vision:0,score:0,power:0,stats:0});
- const statsGain=(b>0?Number(GOVERNOR_GEAR_STEPS[b-1]?.[5]??0):0)-(a>0?Number(GOVERNOR_GEAR_STEPS[a-1]?.[5]??0):0);\n const multiplier=(GEAR_EVENT_MULTIPLIERS as any)[event]??1800;const nf=(v:number)=>Math.round(v).toLocaleString();
+ const statsGain=(b>0?Number(GOVERNOR_GEAR_STEPS[b-1]?.[5]??0):0)-(a>0?Number(GOVERNOR_GEAR_STEPS[a-1]?.[5]??0):0);
+ const multiplier=(GEAR_EVENT_MULTIPLIERS as any)[event]??1800;const nf=(v:number)=>Math.round(v).toLocaleString();
  const save=useMutation({mutationFn:async()=>{
   if(!activeAccount)throw Error("No active account");
   const payload={record_name:"Governor Gear Plan",data:{current_step:a,target_step:b,piece_count:n,event,updated_at:new Date().toISOString()}};
