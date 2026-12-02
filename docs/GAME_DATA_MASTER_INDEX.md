@@ -44,9 +44,10 @@ Two shared, read-only reference catalog tables were added without modifying play
 
 Both tables have RLS enabled and SELECT-only policies for `anon` and `authenticated`; no client write policies are provided. Only trusted administrative/database workflows should write shared game data.
 
-Imported from the current app's calculator constants:
+Imported from the current app's calculator constants and source-checked game reference tables:
 - `governor_gear`: 58 base tier rows expanded into 186 calculator steps, including Red T6 3-star and the app's five-part progression interpolation. Status remains **partial / cross-checked** because interpolated fractional stage costs and stats still need direct in-game validation.
 - `governor_charms`: 22 base levels expanded into 90 calculator steps for the existing planner. Status remains **partial / cross-checked** because intermediate fractional steps are derived by equal division and need in-game validation.
+- `pets`: Generation 1 Gray Wolf, Lynx and Bison milestone tables (17 cumulative breakthrough rows) with Pet Food, Growth Manuals, Nutrient Potions, Promotion Medallions and SG/KvK/Brawl event points. Status remains **partial / cross-checked**; later generations and per-level food XP are not yet imported.
 
 The source registry currently contains 6 sources and 24 dataset domains. The other 22 datasets are catalogued but not yet imported as complete per-level payloads.
 
@@ -90,7 +91,7 @@ Unknown data must be labelled unavailable or provisional, never guessed. Do not 
 - `/resources` is a SimpleTrackerPage.
 - `/mystery-trials` is a SimpleTrackerPage, not a team optimizer.
 - `/upgrade-planner` is a SimpleTrackerPage.
-- Pet module tracks owned pet level/skill but is not a full pet material calculator.
+- `/pet-planner` now calculates Generation 1 breakthrough materials and event points using cumulative milestone differences, compares inventory, and saves per-account plans. Other generations and per-level food costs remain pending. `/pets` continues to track owned pet level/skill.
 - Hero shard, skill book and exclusive widget calculators are not yet complete.
 - Troop training exists; multi-mode train/promote/speedup and event score coverage need validation.
 - Hero Gear power/stat tables and exact optimizer are not fully integrated.
