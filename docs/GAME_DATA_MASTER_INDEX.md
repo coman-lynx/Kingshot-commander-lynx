@@ -61,10 +61,10 @@ The source registry currently contains 6 sources and 24 dataset domains. The oth
 - Governor gear: six slots; all quality/tier/star stages through Red T6; five substeps where applicable; Satin, Gilded Threads, Artisan's Vision; per-piece stats, 3-piece defense and 6-piece attack bonuses.
 - Governor charms: 18 slots, levels 1–22, Charm Guides/Designs, stat bonuses and event rates.
 - Buildings: every normal level, prerequisite, cost, time, power, Truegold and Tempered Truegold stage.
-- Academy research: Growth, Economy and Battle, every tech and level, costs, time, power, effect and prerequisites.
-- War Academy basic research: Infantry, Cavalry and Archer trees, Truegold Dust and resource costs, time, power and T11 gates.
-- Advanced Truegold research: all techs, Tempered Truegold, Dust, prerequisites and effects.
-- Alliance research: Growth, Territory and Battle, alliance resources, contributions, time and prerequisites.
+- Ordinary Academy research: out of scope by user decision; no further import planned.
+- War Academy basic research: 30 technologies / 264 levels across Infantry, Cavalry and Archer trees, Truegold Dust and resource costs, time, power and T11 gates.
+- Advanced War Academy (Advanced Truegold): all 92 technologies, Tempered Truegold, Dust, prerequisites, effects and kingdom-age release timing; require in-game confirmation because the release window is approximate.
+- Alliance research: out of scope by user decision; no further import planned.
 - Troops: training, promotion, speedup budgeting, resources, time, power, tier unlocks and event points.
 - Pets: all generations, level caps, food, manuals, potions, medallions, refinement and event points.
 - Hero shards, skills and widgets: star-up costs, generic/specific shards, skill books, generation widgets and event points.
