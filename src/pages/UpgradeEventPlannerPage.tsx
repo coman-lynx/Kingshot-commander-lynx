@@ -1,0 +1,69 @@
+import { useMemo, useState } from "react";
+import { Badge, Button, Card, EmptyState, Field, Input } from "../components/ui";
+import { useAppContext } from "../lib/app-context";
+
+type UpgradeKey =
+ | "construction_speedups" | "research_speedups" | "training_speedups"
+ | "truegold" | "truegold_dust" | "tempered_truegold"
+ | "forgehammers" | "widgets" | "mithril" | "gear_xp"
+ | "rare_shards" | "epic_shards" | "mythic_shards" | "roulette"
+ | "pet_score" | "advanced_marks" | "common_marks"
+ | "charm_score" | "governor_gear_score" | "infusion_score"
+ | "construction_power" | "research_power" | "troop_power";
+
+const FIELDS: { key: UpgradeKey; ar: string; en: string; unit?: string }[] = [
+ {key:"construction_speedups",ar:"تسريعات البناء المستخدمة",en:"Construction speedups used",unit:"min"},
+ {key:"research_speedups",ar:"تسريعات الأبحاث المستخدمة",en:"Research speedups used",unit:"min"},
+ {key:"training_speedups",ar:"تسريعات تدريب القوات المستخدمة",en:"Troop training speedups used",unit:"min"},
+ {key:"truegold",ar:"الذهب الحقيقي المستخدم في البناء",en:"Truegold spent on buildings"},
+ {key:"tempered_truegold",ar:"الذهب الحقيقي المعالج",en:"Tempered Truegold used"},
+ {key:"truegold_dust",ar:"غبار الذهب الحقيقي للأبحاث",en:"Truegold Dust used for research"},
+ {key:"construction_power",ar:"القوة المكتسبة من البناء",en:"Power gained from construction"},
+ {key:"research_power",ar:"القوة المكتسبة من الأبحاث",en:"Power gained from research"},
+ {key:"troop_power",ar:"القوة المكتسبة من تدريب/ترقية القوات",en:"Power gained from troop training/promotion"},
+ {key:"forgehammers",ar:"مطارق عتاد الأبطال",en:"Hero Gear Forgehammers"},
+ {key:"widgets",ar:"Widgets السلاح الحصري",en:"Exclusive Gear Widgets"},
+ {key:"mithril",ar:"الميثريل",en:"Mithril"},
+ {key:"gear_xp",ar:"خبرة تطوير عتاد الأبطال",en:"Hero Gear Enhancement XP"},
+ {key:"rare_shards",ar:"شظايا أبطال نادرة",en:"Rare Hero Shards"},
+ {key:"epic_shards",ar:"شظايا أبطال ملحمية",en:"Epic Hero Shards"},
+ {key:"mythic_shards",ar:"شظايا أبطال أسطورية",en:"Mythic Hero Shards"},
+ {key:"roulette",ar:"مرات عجلة الأبطال",en:"Hero Roulette spins"},
+ {key:"pet_score",ar:"نقاط تطوير الحيوانات",en:"Pet advancement score"},
+ {key:"advanced_marks",ar:"علامات ترويض متقدمة",en:"Advanced Taming Marks"},
+ {key:"common_marks",ar:"علامات ترويض عادية",en:"Common Taming Marks"},
+ {key:"charm_score",ar:"زيادة نقاط التعويذات",en:"Governor Charm score gained"},
+ {key:"governor_gear_score",ar:"زيادة نقاط عتاد الحاكم",en:"Governor Gear max score gained"},
+ {key:"infusion_score",ar:"نقاط Imbuement لعتاد الحاكم",en:"Governor Gear Infusion points gained"},
+];
+
+type Rates = Partial<Record<UpgradeKey, number>>;
+const EVENTS: {key:string; ar:string; en:string; noteAr:string; noteEn:string; rates:Rates}[] = [
+ {key:"hog30",ar:"قاعة الحكام · 30 نقطة للقوة",en:"Hall of Governors · 30 points/power",noteAr:"النسخة المعتادة؛ النقاط تُحتسب فقط في المرحلة التي تسمح بالفعل.",noteEn:"Standard scoring variant; actions score only on their eligible stage.",rates:{construction_speedups:1500,research_speedups:1500,training_speedups:1500,truegold:100000,tempered_truegold:1500000,truegold_dust:50000,construction_power:30,research_power:30,troop_power:20,forgehammers:150000,widgets:300000,mithril:1500000,gear_xp:300,rare_shards:17500,epic_shards:61000,mythic_shards:152000,roulette:400000,pet_score:2500,advanced_marks:750000,common_marks:55000,charm_score:3500,governor_gear_score:1800,infusion_score:1800}},
+ {key:"hog45",ar:"قاعة الحكام المبكرة · 45 نقطة للقوة",en:"Early Hall of Governors · 45 points/power",noteAr:"استخدمها فقط إذا كانت مرحلة مملكتك تعرض 45 نقطة لكل قوة بناء/بحث.",noteEn:"Use only if your kingdom's active HoG stage shows 45 points per construction/research power.",rates:{construction_speedups:1500,research_speedups:1500,training_speedups:1500,truegold:100000,tempered_truegold:1500000,truegold_dust:50000,construction_power:45,research_power:45,troop_power:20,forgehammers:150000,widgets:300000,mithril:1500000,gear_xp:300,rare_shards:17500,epic_shards:61000,mythic_shards:152000,roulette:400000,pet_score:2500,advanced_marks:750000,common_marks:55000,charm_score:3500,governor_gear_score:1800,infusion_score:1800}},
+ {key:"sg",ar:"أقوى حاكم",en:"Strongest Governor",noteAr:"تختلف الأيام حسب جدول الحدث؛ لا تستخدم الموارد خارج يومها.",noteEn:"Eligible actions vary by day; spend only during the matching stage.",rates:{construction_speedups:30,research_speedups:30,training_speedups:30,truegold:2000,tempered_truegold:30000,truegold_dust:1000,forgehammers:4000,widgets:8000,mithril:40000,rare_shards:350,epic_shards:1220,mythic_shards:3040,roulette:8000,pet_score:50,advanced_marks:15000,common_marks:1150,charm_score:70,governor_gear_score:36,infusion_score:36}},
+ {key:"kvk",ar:"مملكة القوة · KvK",en:"Kingdom of Power · KvK",noteAr:"نقاط مرحلة الاستعداد فقط، وفي الأيام المخصصة لكل نوع ترقية.",noteEn:"Preparation-phase points only, on the days assigned to each upgrade type.",rates:{construction_speedups:30,research_speedups:30,training_speedups:30,truegold:2000,tempered_truegold:30000,truegold_dust:1000,forgehammers:4000,widgets:8000,mithril:40000,rare_shards:350,epic_shards:1220,mythic_shards:3040,roulette:8000,pet_score:50,advanced_marks:15000,common_marks:1150,charm_score:70,governor_gear_score:36,infusion_score:36}},
+ {key:"brawl",ar:"شجار التحالف",en:"Alliance Brawl",noteAr:"تتغير المهام حسب اليوم؛ تسريعات البناء/البحث/التدريب لا تسجل إلا في أيامها.",noteEn:"Tasks vary by day; construction/research/training speedups score only on their assigned days.",rates:{construction_speedups:18,research_speedups:18,training_speedups:18,truegold:1250,tempered_truegold:18750,truegold_dust:625,forgehammers:1875,widgets:3750,mithril:18750,rare_shards:210,epic_shards:750,mythic_shards:1875,pet_score:30,advanced_marks:9370,common_marks:680,charm_score:45,governor_gear_score:22,infusion_score:22}},
+];
+
+const EMPTY: Record<UpgradeKey,string> = Object.fromEntries(FIELDS.map(f=>[f.key,""])) as Record<UpgradeKey,string>;
+const fmt=(n:number)=>Math.round(n).toLocaleString();
+
+export function UpgradeEventPlannerPage(){
+ const {activeAccount,language,t}=useAppContext();
+ const ar=language==="ar";
+ const [values,setValues]=useState<Record<UpgradeKey,string>>(EMPTY);
+ const totals=useMemo(()=>EVENTS.map(event=>{
+  const contributions=FIELDS.map(field=>({key:field.key,label:ar?field.ar:field.en,amount:Number(values[field.key]||0),points:Number(values[field.key]||0)*Number(event.rates[field.key]??0)})).filter(x=>x.amount>0&&x.points>0);
+  return {...event,points:contributions.reduce((sum,x)=>sum+x.points,0),contributions};
+ }),[values,ar]);
+ const anyValue=FIELDS.some(f=>Number(values[f.key]||0)>0);
+ if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
+ return <div className="space-y-4">
+  <div><h2 className="text-xl font-bold">{ar?"حاسبة نقاط الترقيات والأحداث":"Upgrade & Event Points Planner"}</h2><p className="text-sm text-muted">{ar?"أدخل الكميات التي تنوي استخدامها، وشوف نقاط كل حدث جنب بعض مع تفصيل مساهمة كل ترقية.":"Enter the amounts you plan to spend and compare every event's points side by side, with a breakdown by upgrade."}</p></div>
+  <Card className="space-y-3"><div className="flex items-center justify-between gap-2"><h3 className="font-semibold">{ar?"الكميات المخطط استخدامها":"Planned upgrade quantities"}</h3><Button size="sm" variant="secondary" onClick={()=>setValues(EMPTY)}>{ar?"مسح الكل":"Clear all"}</Button></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{FIELDS.map(field=><Field key={field.key} label={ar?field.ar:field.en}><div className="relative"><Input type="number" min="0" value={values[field.key]} onChange={e=>setValues(p=>({...p,[field.key]:e.target.value}))} placeholder="0"/>{field.unit&&<span className="pointer-events-none absolute end-3 top-3 text-xs text-muted">{field.unit}</span>}</div></Field>)}</div><p className="text-xs text-muted">{ar?"أدخل الزيادة الفعلية أو عدد العناصر المستخدمة، وليس رصيدك الإجمالي. خانات الكميات الفارغة تُحسب صفرًا.":"Enter the amount you will actually use, not your total inventory. Blank quantities count as zero."}</p></Card>
+  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{totals.map(event=><Card key={event.key} className="space-y-3"><div className="flex items-start justify-between gap-2"><h3 className="font-semibold">{ar?event.ar:event.en}</h3><Badge>{event.contributions.length} {ar?"مصدر نقاط":"scoring inputs"}</Badge></div><p className="text-2xl font-bold tabular-nums">{fmt(event.points)} <span className="text-xs font-normal text-muted">{ar?"نقطة":"points"}</span></p>{event.contributions.length?<div className="space-y-2">{event.contributions.map(item=><div key={item.key} className="flex items-start justify-between gap-3 text-xs"><span className="text-muted">{item.label} × {fmt(item.amount)}</span><b className="shrink-0 tabular-nums">{fmt(item.points)}</b></div>)}</div>:<p className="text-xs text-muted">{ar?"أدخل كميات في الأعلى لعرض التفاصيل.":"Enter quantities above to see the breakdown."}</p>}<p className="border-t border-line pt-2 text-[11px] text-muted">{ar?event.noteAr:event.noteEn}</p></Card>)}</div>
+  {!anyValue&&<p className="text-center text-xs text-muted">{ar?"ابدأ بإدخال كميات الترقيات التي تفكر في استخدامها.":"Start by entering the upgrade amounts you are considering."}</p>}
+  <p className="text-xs text-muted">{ar?"تنبيه: الحاسبة تعرض النقاط النظرية عند استخدام العنصر في يومه الصحيح. بعض المهام تُفتح فقط بعد عمر مملكة معين؛ مثل غبار الذهب الحقيقي والذهب المعالج وInfusion. تحقق من شاشة الحدث داخل اللعبة قبل الصرف.":"Note: these are theoretical points when an item is used on its eligible event day. Some tasks unlock only after a kingdom-age threshold, including Truegold Dust, Tempered Truegold and Infusion. Confirm the live in-game event screen before spending."}</p>
+ </div>;
+}
