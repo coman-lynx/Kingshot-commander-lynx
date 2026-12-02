@@ -131,7 +131,7 @@ export function HeroGearPlannerPage(){
   const g=(d.gear??[]).find((x:any)=>x.slot===slot)??{};
   E(g.enhancement==null?"0":String(g.enhancement));M(g.mastery==null?"0":String(g.mastery));GQ(inferHeroGearQuality(g.rarity,Number(g.enhancement??0),Number(g.mastery??0)));TE(g.enhancement==null?"0":String(g.enhancement));TM(g.mastery==null?"0":String(g.mastery));
   W(d.weapon_level==null?"0":String(d.weapon_level));
-  ST({attack:d.stats?.attack==null?(heroBaseStats.attack==null?"":String(heroBaseStats.attack)):String(d.stats.attack),defense:d.stats?.defense==null?(heroBaseStats.defense==null?"":String(heroBaseStats.defense)):String(d.stats.defense),health:d.stats?.health==null?(heroBaseStats.health==null?"":String(heroBaseStats.health)):String(d.stats.health),lethality:d.stats?.lethality==null?"":String(d.stats.lethality)});
+  ST({attack:d.stats?.attack==null?"":String(d.stats.attack),defense:d.stats?.defense==null?"":String(d.stats.defense),health:d.stats?.health==null?"":String(d.stats.health),lethality:d.stats?.lethality==null?"":String(d.stats.lethality)});
  },[heroName,slot,records,gearReference.data]);
  const save=useMutation({mutationFn:async()=>{
   if(!activeAccount||!hero)throw Error("Select a hero");
@@ -221,9 +221,10 @@ export function HeroGearPlannerPage(){
    <p className="text-xs text-muted">{ar?"القوة الخام لكل قطعة غير متاحة في المراجع؛ الملخص أعلاه يعرض فقط مكافآت الصحة والفتك المحسوبة من المستويات التي لها جداول موثوقة.":"Raw power per piece is not available in the references; the summary above shows only Health and Lethality bonuses calculated from levels with reliable tables. Reference costs and effects are based on KingShot Toolkit and Kingshot Veterans; verify against the live in-game preview."}</p>
   </Card>
   <Card className="space-y-3">
-   <h3 className="font-semibold">{ar?"إحصائيات البطل الحالية":"Hero stats"}</h3>
+   <h3 className="font-semibold">{ar?"إحصائيات البطل":"Hero stats"}</h3>
+   <div className="rounded-xl bg-panel2 p-3"><p className="mb-2 text-xs font-semibold text-muted">{ar?"مرجع البطل · أقصى مستوى ونجوم (Conquest)":"Hero reference · max level and stars (Conquest)"}</p><div className="grid grid-cols-3 gap-2"><div><p className="text-[10px] text-muted">{ar?"هجوم":"Attack"}</p><b>{heroBaseStats.attack??"—"}</b></div><div><p className="text-[10px] text-muted">{ar?"دفاع":"Defense"}</p><b>{heroBaseStats.defense??"—"}</b></div><div><p className="text-[10px] text-muted">{ar?"صحة":"Health"}</p><b>{heroBaseStats.health??"—"}</b></div></div></div>
    <div className="grid grid-cols-2 gap-3">{(["attack","defense","health","lethality"] as const).map(k=><Field label={ar?({attack:"الهجوم",defense:"الدفاع",health:"الصحة",lethality:"الفتك"} as any)[k]:k[0].toUpperCase()+k.slice(1)}><Input type="number" value={stats[k]} onChange={e=>ST(p=>({...p,[k]:e.target.value}))} placeholder="—"/></Field>)}</div>
-   <p className="text-xs text-muted">{ar?"الهجوم والدفاع والصحة تُملأ تلقائيًا من مرجع البطل عند أقصى مستوى ونجوم، ويمكنك استبدالها بقيم حسابك الحالية. الفتك لا يُستنتج من الجيل؛ أدخله من صفحة إحصائيات Expedition/العتاد.":"Attack, Defense and Health default to the hero reference at max level and stars; replace them with your account values if needed. Lethality is not inferred from generation—enter the value shown in Expedition/gear stats."}</p>
+   <p className="text-xs text-muted">{ar?"القيم المرجعية أعلاه لأقصى مستوى ونجوم. أدخل هنا إحصائيات حسابك الحالية؛ الفتك يُؤخذ من Expedition/العتاد ولا يُستنتج من الجيل.":"The reference values above are for max level and stars. Enter your current account stats here; Lethality comes from Expedition/gear and is not inferred from generation."}</p>
   </Card>
   <div className="flex justify-end"><Button variant="primary" disabled={save.isPending||!valid||!hero} onClick={()=>save.mutate()}>{save.isPending?(ar?"جارٍ الحفظ":"Saving…"):(ar?"حفظ بيانات البطل":"Save hero data")}</Button></div>
  </div>;
