@@ -294,7 +294,8 @@ const GOVERNOR_CHARM_STEPS:any[]=[
  ...GOVERNOR_CHARM_BASE_STEPS.slice(5).flatMap((x:any,i:number)=>Array.from({length:5},(_,n)=>[x[0]/5,x[1]/5,x[2]/5,x[3]/5,x[4]/5,n===4?"Level "+(i+6):"Level "+(i+5)+" · "+(n+1)+"/5"]))
 ];
 const CHARM_EVENT_MULTIPLIERS={hog:3500,kvk:70,sg:70,brawl:45,officer:70};
-function governorCharmDisplayLevel(stepIndex:number){if(stepIndex<=0)return 0;if(stepIndex<=5)return stepIndex;return 5+Math.ceil((stepIndex-5)/5);}\nfunction governorCharmImage(troop:string,stepIndex:number){const level=governorCharmDisplayLevel(stepIndex);const quality=level<=2?1:level<=4?3:level<=7?5:8;const family=troop==="Infantry"?"infantry":troop==="Archers"?"archer":"cavalry";return `https://kingshot.net/images/governor-charms/${family}-level-${quality}.png`;}
+function governorCharmDisplayLevel(stepIndex:number){if(stepIndex<=0)return 0;if(stepIndex<=5)return stepIndex;return 5+Math.ceil((stepIndex-5)/5);}
+function governorCharmImage(troop:string,stepIndex:number){const level=governorCharmDisplayLevel(stepIndex);const quality=level<=2?1:level<=4?3:level<=7?5:8;const family=troop==="Infantry"?"infantry":troop==="Archers"?"archer":"cavalry";return `https://kingshot.net/images/governor-charms/${family}-level-${quality}.png`;}
 function governorCharmQuality(stepIndex:number,ar:boolean){const level=governorCharmDisplayLevel(stepIndex);const q=level<=2?{en:"Uncommon",ar:"غير شائع",cls:"text-slate-300"}:level<=4?{en:"Rare",ar:"نادر",cls:"text-sky-400"}:level<=7?{en:"Epic",ar:"ملحمي",cls:"text-violet-400"}:{en:"Mythic",ar:"أسطوري",cls:"text-amber-300"};return {...q,label:ar?q.ar:q.en};}
 const GOVERNOR_CHARM_SLOTS=[
  {key:"hood",piece:"Hood",arPiece:"غطاء الرأس",troop:"Cavalry",type:"Keenness",arType:"الحِدّة",icon:"https://kingshotoptimizer.com/images/charms-cards/cavalry_lvl1.webp"},
@@ -416,7 +417,8 @@ function governorGearDetails(stepIndex:number){
  const partial=stepIndex>26?(stepIndex-26)%5:0;
  return {tier,stars,label:tier>0?`T${tier}_${stars}`:"",progress:partial>0?`${partial}/5`:""};
 }
-function governorGearStepLabel(stepIndex:number,ar:boolean){const step=GOVERNOR_GEAR_CALCULATOR_STEPS[stepIndex-1];if(!step)return ar?"غير مصنوع":"Not crafted";const baseName=governorGearName(step.name,ar);const details=governorGearDetails(stepIndex);return details.tier>0?`${baseName} · T${details.tier}_${details.stars}${details.progress?" · "+details.progress:""}`:baseName;}\nfunction governorGearImage(slotKey:string,stepIndex:number){
+function governorGearStepLabel(stepIndex:number,ar:boolean){const step=GOVERNOR_GEAR_CALCULATOR_STEPS[stepIndex-1];if(!step)return ar?"غير مصنوع":"Not crafted";const baseName=governorGearName(step.name,ar);const details=governorGearDetails(stepIndex);return details.tier>0?`${baseName} · T${details.tier}_${details.stars}${details.progress?" · "+details.progress:""}`:baseName;}
+function governorGearImage(slotKey:string,stepIndex:number){
  if(stepIndex<=0)return GOVERNOR_GEAR_SLOTS.find(x=>x.key===slotKey)?.image??"";
  const base=governorGearBaseTierIndex(stepIndex);
  const color=base<=1?"green":base<=5?"blue":base<=13?"purple":base<=29?"gold":"red";
