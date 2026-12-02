@@ -23,11 +23,11 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 ## Research planner coverage
 
 - The research planner is connected to the shared read-only game reference catalog and saves each player’s current/target level, research speed and inventory under that player’s selected account.
-- Academy reference data currently includes a clearly marked partial seed of two technologies (Bandaging I and Camp Expansion I, six level rows). It is not the complete 191-tech / 714-level tree.
-- War Academy (30 techs), Advanced Truegold (92 techs) and Alliance (60 techs) are catalogued but their complete per-level data has not yet been imported. The UI shows unavailable data rather than inventing costs or times.
+- Ordinary Academy and Alliance research are out of scope. The active planner covers basic War Academy (Infantry, Cavalry, Archers) and Advanced War Academy only. The basic dataset contains 30 technologies / 264 levels; the advanced dataset contains 92 technologies. Full per-level imports are still pending.
 
 - Hero Gear reference data includes 201 enhancement XP target-level entries, six rarity caps, merge XP values, Purple/Gold/Red percentage formulas, 20 mastery levels, ascension/imbuement gates and 10 exclusive-weapon widget costs. Flat per-slot Conquest stats and power remain unavailable.
-- Hero shard reference data includes 30 star tiers, recruit exceptions (Amadeus/Chenko), universal-shard exceptions (Amadeus/Helga), and Grow Your Heroes scoring rates (community-sourced).\n- Research scope is limited to War Academy basic research and Advanced War Academy research gated by verified kingdom-age unlock days. Ordinary Academy and Alliance research are out of scope.\n- Pet advancement data covers 14 pets across Generations 1–7 (117 cumulative breakthrough milestone rows). Pet Food totals are cumulative at each milestone; the calculator subtracts cumulative values and does not estimate per-level food XP outside those milestones. Random refinement is excluded.
+- Hero shard reference data includes 30 star tiers, recruit exceptions (Amadeus/Chenko), universal-shard exceptions (Amadeus/Helga), and Grow Your Heroes scoring rates (community-sourced).
+- Research scope is limited to War Academy basic research and Advanced War Academy research gated by verified kingdom-age unlock days. Ordinary Academy and Alliance research are out of scope.\n- Pet advancement data covers 14 pets across Generations 1–7 (117 cumulative breakthrough milestone rows). Pet Food totals are cumulative at each milestone; the calculator subtracts cumulative values and does not estimate per-level food XP outside those milestones. Random refinement is excluded.
 
 ## Game-data references and limitations
 
