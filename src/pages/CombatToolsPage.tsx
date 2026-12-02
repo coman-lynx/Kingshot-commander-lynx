@@ -86,7 +86,7 @@ export function FormationBuilderPage() {
   const [notes, setNotes] = useState("");
   const total = numberValue(infantry) + numberValue(cavalry) + numberValue(archers);
   const valid = [infantry, cavalry, archers].every(v => v.trim() !== "" && Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= 100) && total === 100;
-  const save = useSaveRecord(activeAccount?.id ?? "", "formations", "Bear Hunt: " + name.trim() + " · " + attemptStamp, {
+  const save = useSaveRecord(activeAccount?.id ?? "", "formations", name.trim(), {
     purpose, ratios: { infantry: numberValue(infantry), cavalry: numberValue(cavalry), archers: numberValue(archers) },
     march_size: marchSize.trim() ? numberValue(marchSize) : null, notes: notes.trim(), updated_at: new Date().toISOString(),
   }, () => { setName(""); setNotes(""); });
