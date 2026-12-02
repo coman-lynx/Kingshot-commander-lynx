@@ -66,7 +66,7 @@ export type SyncRun = {
 };
 
 export const RECORD_CATEGORIES = [
-  "heroes", "hero_gear", "pets", "governor_gear", "charms", "buildings",
+  "heroes", "hero_gear", "hero_shards", "pets", "governor_gear", "charms", "buildings",
   "research", "troops", "resources", "mystery_trials", "formations",
   "upgrades", "sources", "masters", "buffs",
 ] as const;
