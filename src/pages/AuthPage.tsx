@@ -30,7 +30,7 @@ export default function AuthPage() {
   };
   return <div className="grid min-h-[78vh] place-items-center">
     <Card className="w-full max-w-[430px] p-6 sm:p-8">
-      <div className="mb-7 flex items-center gap-3"><div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-[#f0d38a] to-[#8b672a] text-xl font-black text-[#15110a]">♧</div><div><p className="text-xs font-black tracking-[.14em]">KINGSHOT COMMANDER</p><p className="text-[10px] tracking-[.18em] text-gold">LYNX WORKSPACE</p></div></div>
+      <div className="mb-7 flex items-center gap-3"><div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-[#f0d38a] to-[#8b672a] text-xl font-black text-[#15110a]">♧</div><div><p className="text-xs font-black tracking-[.14em]">KINGSHOT LYNX</p><p className="text-[10px] tracking-[.18em] text-gold">COMMAND CENTER</p></div></div>
       <div className="mb-5 flex items-center gap-2 text-gold"><ShieldCheck size={17}/><span className="text-xs font-semibold">{t("privateWorkspace")}</span></div>
       <h2 className="text-2xl font-bold">{mode === "signin" ? t("welcome") : t("createWorkspace")}</h2>
       <p className="mb-6 mt-1 text-sm text-muted">{mode === "signin" ? t("authSignInDescription") : t("authSignUpDescription")}</p>
