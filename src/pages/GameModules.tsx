@@ -644,7 +644,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
  const sharedTruegoldData=(buildingReference.data?.truegold_buildings??{}) as any;
  const sharedBuildingSteps=(buildingReference.data?.building_upgrade_steps??BUILDING_UPGRADE_STEPS) as any;
  const stableRangeStages=sharedTruegoldData.stable_range_stage_rows??STABLE_RANGE_TG_STEPS;
- const warAcademyStages=sharedTruegoldData.war_academy_stage_rows??WAR_ACADEMY_STEPS;
+ const warAcademyStages=sharedTruegoldData.war_academy_stage_rows??[];
  const [mode,setMode]=useState<"normal"|"truegold">(modeOnly??"normal");
  const [normalLevels,setNormalLevels]=useState<Record<string,string>>({});
  const [normalTargets,setNormalTargets]=useState<Record<string,string>>({});
