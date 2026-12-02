@@ -27,7 +27,8 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 
 - Hero Gear reference data includes 201 enhancement XP target-level entries, six rarity caps, merge XP values, Purple/Gold/Red percentage formulas, 20 mastery levels, ascension/imbuement gates and 10 exclusive-weapon widget costs. Flat per-slot Conquest stats and power remain unavailable.
 - Hero shard reference data includes 30 star tiers, recruit exceptions (Amadeus/Chenko), universal-shard exceptions (Amadeus/Helga), and Grow Your Heroes scoring rates (community-sourced).
-- Research scope is limited to War Academy basic research and Advanced War Academy research gated by verified kingdom-age unlock days. Ordinary Academy and Alliance research are out of scope.\n- Pet advancement data covers 14 pets across Generations 1–7 (117 cumulative breakthrough milestone rows). Pet Food totals are cumulative at each milestone; the calculator subtracts cumulative values and does not estimate per-level food XP outside those milestones. Random refinement is excluded.
+- Research scope is limited to War Academy basic research and Advanced War Academy research gated by verified kingdom-age unlock days. Ordinary Academy and Alliance research are out of scope.
+- Pet advancement data covers 14 pets across Generations 1–7 (117 cumulative breakthrough milestone rows). Pet Food totals are cumulative at each milestone; the calculator subtracts cumulative values and does not estimate per-level food XP outside those milestones. Random refinement is excluded.
 
 ## Game-data references and limitations
 
