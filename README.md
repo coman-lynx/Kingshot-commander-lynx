@@ -7,6 +7,7 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 - Multi-account profiles with account switching and owner-scoped records.
 - Generic game roster data for heroes and pets; players enter their own progress.
 - Hero Gear planner, six-piece Governor Gear planner, eighteen-slot Governor Charm planner, troop training/promotion calculator, building upgrade planner, and a unified data-driven research planner (Academy / War Academy / Advanced Truegold / Alliance).
+- Generation 1 Pet Advancement planner with breakthrough material, inventory shortage and event-point calculations; later-generation costs remain pending verification.
 - Kingdom timeline calculated from the opening date entered by the player for the selected account.
 - Arabic and English interface with responsive mobile layout.
 - Event-point estimates for supported upgrade paths.
@@ -19,7 +20,9 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 - A new user starts with empty account records. Unknown or unsupported game values remain blank or are clearly marked unavailable; they are not guessed.
 - Never add a real player's account data as a public default or sample fixture.
 
-## Research planner coverage\n\n- The research planner is connected to the shared read-only game reference catalog and saves each player’s current/target level, research speed and inventory under that player’s selected account.\n- Academy reference data currently includes a clearly marked partial seed of two technologies (Bandaging I and Camp Expansion I, six level rows). It is not the complete 191-tech / 714-level tree.\n- War Academy (30 techs), Advanced Truegold (92 techs) and Alliance (60 techs) are catalogued but their complete per-level data has not yet been imported. The UI shows unavailable data rather than inventing costs or times.\n\n## Game-data references and limitations
+## Research planner coverage\n\n- The research planner is connected to the shared read-only game reference catalog and saves each player’s current/target level, research speed and inventory under that player’s selected account.\n- Academy reference data currently includes a clearly marked partial seed of two technologies (Bandaging I and Camp Expansion I, six level rows). It is not the complete 191-tech / 714-level tree.\n- War Academy (30 techs), Advanced Truegold (92 techs) and Alliance (60 techs) are catalogued but their complete per-level data has not yet been imported. The UI shows unavailable data rather than inventing costs or times.\n\n- Pet advancement data currently covers only Generation 1 Gray Wolf, Lynx and Bison breakthrough milestones. Pet Food totals are cumulative at each milestone; the calculator subtracts cumulative values and does not estimate per-level food outside those milestones.
+
+## Game-data references and limitations
 
 - Governor Gear and Charm reference values: KingshotPro (CC BY 4.0), with event scoring cross-checked against KingShot Toolkit and Kingshot.net.
 - Core building costs and construction times cover Town Center, Academy, Barracks, Infirmary, Storehouse, Embassy, Command Center, Stable and Range.
