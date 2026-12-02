@@ -63,7 +63,7 @@ The source registry currently contains 6 sources and 24 dataset domains. The oth
 - Buildings: every normal level, prerequisite, cost, time, power, Truegold and Tempered Truegold stage.
 - Ordinary Academy research: out of scope by user decision; no further import planned.
 - War Academy basic research: 30 technologies / 264 levels across Infantry, Cavalry and Archer trees, Truegold Dust and resource costs, time, power and T11 gates.
-- Advanced War Academy (Advanced Truegold): all 92 technologies, Tempered Truegold, Dust, prerequisites, effects and kingdom-age release timing; require in-game confirmation because the release window is approximate.
+- Advanced War Academy (Advanced Truegold): 92 technologies / 1,010 levels; aggregate totals are catalogued, but per-level costs are not yet imported. Feature rollout is TG8 → Advanced Truegold Research → TG10. Individual technology TG gates and prerequisites are separate; UI requires in-game confirmation and must not assume a fixed kingdom-age day.
 - Alliance research: out of scope by user decision; no further import planned.
 - Troops: training, promotion, speedup budgeting, resources, time, power, tier unlocks and event points.
 - Pets: all generations, level caps, food, manuals, potions, medallions, refinement and event points.
