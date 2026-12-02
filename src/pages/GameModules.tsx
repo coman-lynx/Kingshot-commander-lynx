@@ -47,7 +47,7 @@ export function HeroGearPlannerPage(){
  const [heroName,H]=useState("");const [slot,S]=useState("Helmet");
  const [enhancement,E]=useState("0");const [mastery,M]=useState("0");
  const [targetEnhancement,TE]=useState("0");const [targetMastery,TM]=useState("0");
- const [weapon,W]=useState("0");const [targetWeapon,TW]=useState("0");const [event,setEvent]=useState<"hog"|"sg">("hog");
+ const [weapon,W]=useState("0");const [targetWeapon,TW]=useState("0");const [event,setEvent]=useState<"hog"|"kvk"|"sg"|"brawl">("hog");
  const [stats,ST]=useState({attack:"",defense:"",health:"",lethality:""});
  const hero=HEROES.find(x=>x.name===heroName);
  const record=records.find(r=>r.record_name.toLowerCase()===heroName.toLowerCase());
@@ -80,7 +80,7 @@ export function HeroGearPlannerPage(){
  const imbuementIndices=imbuementLevels.map((level,i)=>Number(enhancement)<level&&Number(targetEnhancement)>=level?i:-1).filter(i=>i>=0);
  const mithrilRequired=imbuementIndices.reduce((sum,i)=>sum+mithrilCosts[i],0);
  const mythicGearForImbuement=imbuementIndices.reduce((sum,i)=>sum+gearCosts[i],0);
- const eventPoints=event==="hog"?forgehammersRequired*150000+widgets*300000+mithrilRequired*1500000:forgehammersRequired*4000+widgets*8000+mithrilRequired*40000;
+ const HERO_GEAR_EVENT_POINTS={hog:{hammer:150000,widget:300000,mithril:1500000},kvk:{hammer:4000,widget:8000,mithril:40000},sg:{hammer:4000,widget:8000,mithril:40000},brawl:{hammer:1875,widget:3750,mithril:18750}};const eventRates=HERO_GEAR_EVENT_POINTS[event];const eventPoints=forgehammersRequired*eventRates.hammer+widgets*eventRates.widget+mithrilRequired*eventRates.mithril;
  
  const affectedStat=(slot==="Helmet"||slot==="Boots")?"lethality":"health";
  const statGain=projected-currentStat;
@@ -113,7 +113,7 @@ export function HeroGearPlannerPage(){
   </Card>}
   <Card className="space-y-3">
    <h3 className="font-semibold">{ar?"الموارد ونقاط الحدث":"Upgrade materials & event points"}</h3>
-   <Field label={ar?"الحدث":"Event"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}><option value="hog">Hall of Governors</option><option value="sg">Strongest Governor</option></select></Field>
+   <Field label={ar?"الحدث":"Event"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}><option value="hog">Hall of Governors</option><option value="sg">Strongest Governor</option><option value="brawl">Alliance Brawl</option></select></Field>
    <div className="grid grid-cols-2 gap-2">
     {[[ar?"Forgehammers":"Forgehammers",forgehammersRequired],[ar?"Mythic Gear للـMastery":"Mythic Gear for Mastery",mythicGearForMastery],[ar?"Mithril للـImbuement":"Mithril for Imbuement",mithrilRequired],[ar?"Mythic Gear للترقية الحمراء":"Mythic Gear for Ascension / Imbuement",ascensionNeeded+mythicGearForImbuement]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{Number(value).toLocaleString()}</b></div>)}
    </div>
@@ -143,7 +143,7 @@ const TROOP_TRAINING_DATA:any={
 };
 const fmtTroopDuration=(seconds:number)=>{const n=Math.max(0,Math.floor(seconds));const d=Math.floor(n/86400),h=Math.floor(n%86400/3600),m=Math.floor(n%3600/60),s=n%60;return [d?d+"d":"",h?h+"h":"",m?m+"m":"",!d&&!h&&!m?s+"s":""].filter(Boolean).join(" ")||"0s";};
 const fmtTroopNumber=(n:number)=>Math.floor(Math.max(0,n)).toLocaleString();
-const TROOP_EVENT_POINTS={hog:[90,120,180,265,385,595,830,1130,1485,1960,2440],kvk:[3,4,5,8,12,18,25,35,45,60,75],sg:[1,2,3,5,7,11,16,23,30,39,49]};
+const TROOP_EVENT_POINTS={hog:[90,120,180,265,385,595,830,1130,1485,1960,2440],kvk:[3,4,5,8,12,18,25,35,45,60,75],sg:[1,2,3,5,7,11,16,23,30,39,49],brawl:[1,1,2,3,4,7,10,14,18,24,30]};
 const TROOP_POWER=[3,4,6,9,13,20,28,38,50,66,null];
 export function TroopTrainingCalculatorPage(){
  const {language}=useAppContext();const ar=language==="ar";
@@ -152,7 +152,7 @@ export function TroopTrainingCalculatorPage(){
  const [troop,setTroop]=useState<"infantry"|"cavalry"|"archers">("infantry");
  const [fromTier,setFromTier]=useState(1);const [toTier,setToTier]=useState(1);
  const [quantity,setQuantity]=useState("0");const [available,setAvailable]=useState("0");
- const [speed,setSpeed]=useState("0");const [days,setDays]=useState("0");const [hours,setHours]=useState("0");const [minutes,setMinutes]=useState("0");const [event,setEvent]=useState<"hog"|"kvk"|"sg">("hog");const [t11Power,setT11Power]=useState("");
+ const [speed,setSpeed]=useState("0");const [days,setDays]=useState("0");const [hours,setHours]=useState("0");const [minutes,setMinutes]=useState("0");const [event,setEvent]=useState<"hog"|"kvk"|"sg"|"brawl">("hog");const [t11Power,setT11Power]=useState("");
  const rows=TROOP_TRAINING_DATA[troop] as number[][];
  const target=rows[toTier-1];const source=rows[(operation==="promote"?fromTier:toTier)-1];
  const validTier=operation==="train"||fromTier<toTier;
@@ -175,7 +175,7 @@ export function TroopTrainingCalculatorPage(){
  const sourcePower=operation==="promote"?(fromTier===11?(t11Power.trim()===""?null:Math.max(0,Number(t11Power))):TROOP_POWER[fromTier-1]):0;
  const powerPerTroop=targetPower===null||sourcePower===null?null:Math.max(0,(targetPower as number)-(sourcePower as number));
  const powerGain=powerPerTroop===null?null:powerPerTroop*resultCount;
- const eventLabels=ar?{hog:"قاعة الحكام",kvk:"الاستعداد لـ KvK",sg:"أقوى حاكم"}:{hog:"Hall of Governors",kvk:"Kingdom of Power",sg:"Strongest Governor"};
+ const eventLabels=ar?{hog:"قاعة الحكام",kvk:"الاستعداد لـ KvK",sg:"أقوى حاكم",brawl:"معركة التحالف"}:{hog:"Hall of Governors",kvk:"Kingdom of Power",sg:"Strongest Governor",brawl:"Alliance Brawl"};
  const resources=ar?["طعام","خشب","حجر","حديد"]:["Food","Wood","Stone","Iron"];
  const troopNames=ar?{infantry:"مشاة",cavalry:"فرسان",archers:"رماة"}:{infantry:"Infantry",cavalry:"Cavalry",archers:"Archers"};
  const resourceLabels=resources;
@@ -295,7 +295,7 @@ const GOVERNOR_GEAR_STEPS=[
 ];
 const GOVERNOR_GEAR_NAMES=["Uncommon","Uncommon ★","Rare","Rare ★","Rare ★★","Rare ★★★","Epic","Epic ★","Epic ★★","Epic ★★★","Epic T1","Epic T1 ★","Epic T1 ★★","Epic T1 ★★★","Mythic","Mythic ★","Mythic ★★","Mythic ★★★","Mythic T1","Mythic T1 ★","Mythic T1 ★★","Mythic T1 ★★★","Mythic T2","Mythic T2 ★","Mythic T2 ★★","Mythic T2 ★★★"];
 const GOVERNOR_GEAR_SLOTS=[{key:"coat",name:"Coat",troop:"Infantry"},{key:"pants",name:"Pants",troop:"Infantry"},{key:"belt",name:"Belt",troop:"Archers"},{key:"weapon",name:"Weapon",troop:"Archers"},{key:"cap",name:"Cap",troop:"Cavalry"},{key:"watch",name:"Watch",troop:"Cavalry"}];
-const GEAR_EVENT_MULTIPLIERS={hog:1800,kvk:36,sg:36};
+const GEAR_EVENT_MULTIPLIERS={hog:1800,kvk:36,sg:36,brawl:22};
 export function GovernorGearCalculatorPage(){
  const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
  const [plans,setPlans]=useState<any>(()=>Object.fromEntries(GOVERNOR_GEAR_SLOTS.map(x=>[x.key,{current:0,target:0}])));
@@ -327,7 +327,7 @@ export function GovernorGearCalculatorPage(){
   </Card>
   <Card className="space-y-3">
    <h3 className="font-semibold">{ar?"ملخص الترقية":"Upgrade summary"}</h3>
-   <Field label={ar?"الحدث":"Event"}><select className="h-10 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}><option value="hog">Hall of Governors · Day 6</option><option value="kvk">Kingdom of Power · Gear day</option><option value="sg">Strongest Governor · Gear day</option></select></Field>
+   <Field label={ar?"الحدث":"Event"}><select className="h-10 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}><option value="hog">Hall of Governors · Day 6</option><option value="kvk">Kingdom of Power · Gear day</option><option value="sg">Strongest Governor · Gear day</option><option value="brawl">Alliance Brawl · Gear day</option></select></Field>
    <div className="grid grid-cols-2 gap-2">{[[ar?"Satin":"Satin",totals.satin],[ar?"Gilded Threads":"Gilded Threads",totals.threads],[ar?"Artisan's Vision":"Artisan's Vision",totals.vision],[ar?"القوة المكتسبة":"Power gained",totals.power],[ar?"زيادة الإحصائيات لكل القطع":"Combined stat gain",totals.stats.toFixed(2)+"%"]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{typeof value==="number"?nf(value):value}</b></div>)}</div>
    <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"نقاط الحدث المعروفة (بدون نقاط قوة البناء)":"Known event points (excludes construction power)"}</p><b className="text-2xl tabular-nums">{nf(eventPoints)}</b><p className="text-xs text-muted">{nf(totals.score)} gear score × {nf(multiplier)}</p></div>
    <p className="text-xs text-muted">{ar?"البيانات المدمجة تغطي Green حتى Gold T2 ★★★ (26 خطوة أساسية). مراحل Red وما بعدها لها تقسيمات فرعية إضافية، وسيتم إدراجها بعد دمج جدولها الكامل والتحقق منه. مصدر التكاليف والقوة: KingshotPro، ومصدر نقاط الحدث: KingShot Toolkit.":"Bundled reference covers Green through Gold T2 ★★★ (26 base steps). Red and later tiers contain additional sub-steps and will be added after their full table is verified. Costs and power: KingshotPro; event scoring: KingShot Toolkit."}</p>
@@ -391,6 +391,7 @@ const BUILDING_EVENT_POINTS={
  hog45:{gold:100000,tempered:1500000,speed:1500,power:45},
  sg:{gold:2000,tempered:30000,speed:30,power:0},
  kvk:{gold:2000,tempered:30000,speed:30,power:0},
+ brawl:{gold:1250,tempered:18750,speed:18,power:0},
  powerup:{gold:0,tempered:0,speed:0,power:1},
  plancity:{gold:0,tempered:0,speed:0,power:1}
 };
@@ -417,7 +418,7 @@ export function BuildingsUpgradeCalculatorPage(){
    <Field label={isWarAcademy?(ar?"المرحلة المستهدفة":"Target stage"):(ar?"المستوى المستهدف":"Target level")}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={to} onChange={e=>setTo(e.target.value)}>{isWarAcademy?[<option key="0" value="0">{ar?"غير مطوّر":"Not built"}</option>,...WAR_ACADEMY_STEPS.map((row:any,i:number)=><option key={i+1} value={i+1} disabled={i+1<a}>{row[0]}</option>)]:Array.from({length:31},(_,i)=><option key={i} value={i} disabled={i<a}>{i===0?(ar?"غير مبني":"Not built"):i}</option>)}</select></Field>
    <Field label={ar?"سرعة البناء (%)":"Construction speed bonus (%)"}><Input type="number" min="0" value={speed} onChange={e=>setSpeed(e.target.value)}/></Field>
    <Field label={ar?"تقليل تكلفة الموارد (%)":"Construction cost reduction (%)"}><Input type="number" min="0" max="100" value={reduction} onChange={e=>setReduction(e.target.value)}/></Field>
-   <Field label={ar?"الحدث":"Event"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}><option value="hog30">Hall of Governors · 30 points per power</option><option value="hog45">Early Hall of Governors · 45 points per power</option><option value="sg">Strongest Governor</option><option value="kvk">Kingdom of Power</option><option value="powerup">Power Up · 1 point per power</option><option value="plancity">Plan Your City · 1 point per power</option></select></Field>
+   <Field label={ar?"الحدث":"Event"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}><option value="hog30">Hall of Governors · 30 points per power</option><option value="hog45">Early Hall of Governors · 45 points per power</option><option value="sg">Strongest Governor</option><option value="kvk">Kingdom of Power</option><option value="brawl">Alliance Brawl</option><option value="powerup">Power Up · 1 point per power</option><option value="plancity">Plan Your City · 1 point per power</option></select></Field>
    <Field label={ar?"دقائق تسريعات البناء المستخدمة":"Construction speedup minutes used"}><Input type="number" min="0" value={speedupMinutes} onChange={e=>setSpeedupMinutes(e.target.value)}/></Field>
    {tgData&&!isWarAcademy&&<><Field label={ar?"مستوى الذهب الحقيقي الحالي":"Current Truegold tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={fromTG} onChange={e=>{setFromTG(e.target.value);if(Number(e.target.value)>Number(toTG))setToTG(e.target.value)}}>{Array.from({length:9},(_,i)=><option key={i} value={i}>{i===0?(ar?"بدون Truegold":"No Truegold"):"TG"+i}</option>)}</select></Field><Field label={ar?"مستوى الذهب الحقيقي المستهدف":"Target Truegold tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={toTG} onChange={e=>setToTG(e.target.value)}>{Array.from({length:9},(_,i)=><option key={i} value={i} disabled={i<tgFrom}>{i===0?(ar?"بدون Truegold":"No Truegold"):"TG"+i}</option>)}</select></Field></>}
   </Card>
