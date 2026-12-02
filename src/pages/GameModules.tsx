@@ -685,10 +685,11 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
  const resourceNames:any={bread:ar?"الطعام":"Bread",wood:ar?"الخشب":"Wood",stone:ar?"الحجر":"Stone",iron:ar?"الحديد":"Iron",gold:ar?"الذهب الحقيقي":"Truegold",tempered:ar?"الذهب المعالج":"Tempered TG",time:ar?"وقت البناء":"Build time",power:ar?"القوة":"Power"};
  const normalRows=(name:string)=>{
   const raw=buildingCosts[name]??[];
+  if(!raw.length)return [];
   const rows=raw.map((r:any)=>({level:Number(r[0]),bread:r[1],wood:r[2],stone:r[3],iron:r[4],time:r[5],power:BUILDING_POWER[name]?.[Number(r[0])-1]??null}));
   if(!rows.some((r:any)=>r.level===30)){
    const v: any=({"Town Center":[300000000,300000000,60000000,15000000,3472020],"Academy":[120000000,120000000,24000000,6000000,578400],"Infirmary":[75000000,75000000,15000000,3700000,486060],"Range":[100000000,100000000,21000000,5200000,578400]} as any)[name];
-   if(v)rows.push({level:30,bread:v[0],wood:v[1],stone:v[2],iron:v[3],time:v[4],power:BUILDING_POWER[name]?.[29]??null});
+   rows.push({level:30,bread:v?.[0]??null,wood:v?.[1]??null,stone:v?.[2]??null,iron:v?.[3]??null,time:v?.[4]??null,power:BUILDING_POWER[name]?.[29]??null});
   }
   return rows.sort((a:any,b:any)=>a.level-b.level);
  };
@@ -716,8 +717,9 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
   const stageRows=getStageRows(name);
   let rows:any[]=[];let incompleteCurrentStage=false;let note="";
   if(stageRows.length){
-   const index=stageRows.findIndex((r:any)=>r.label===current);
-   if(index<0)return null;
+   const index=current==="0"?-1:stageRows.findIndex((r:any)=>r.label===current);
+   if(index< -1)return null;
+   if(current!=="0"&&index===-1)return null;
    rows=stageRows.slice(index+1);
   }else{
    const tier=stageTier(current);
