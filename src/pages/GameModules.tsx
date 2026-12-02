@@ -47,7 +47,7 @@ export function HeroGearPlannerPage(){
  const [heroName,H]=useState("");const [slot,S]=useState("Helmet");
  const [enhancement,E]=useState("0");const [mastery,M]=useState("0");
  const [targetEnhancement,TE]=useState("20");const [targetMastery,TM]=useState("0");
- const [weapon,W]=useState("0");const [targetWeapon,TW]=useState("1");
+ const [weapon,W]=useState("0");const [targetWeapon,TW]=useState("1");const [event,setEvent]=useState<"hog"|"sg">("hog");
  const [stats,ST]=useState({attack:"",defense:"",health:"",lethality:""});
  const hero=HEROES.find(x=>x.name===heroName);
  const record=records.find(r=>r.record_name.toLowerCase()===heroName.toLowerCase());
@@ -72,6 +72,16 @@ export function HeroGearPlannerPage(){
  const valid=Number(enhancement)>=0&&Number(enhancement)<=200&&Number(mastery)>=0&&Number(mastery)<=20&&Number(targetEnhancement)>=Number(enhancement)&&Number(targetEnhancement)<=200&&Number(targetMastery)>=Number(mastery)&&Number(targetMastery)<=20&&Number(weapon)>=0&&Number(weapon)<=10&&Number(targetWeapon)>=Number(weapon)&&Number(targetWeapon)<=10;
  const currentStat=gearStats(Number(enhancement),Number(mastery));const projected=gearStats(Number(targetEnhancement),Number(targetMastery));
  const widgets=widgetCost(Number(weapon),Number(targetWeapon));
+ const masteryLevels=Array.from({length:Math.max(0,Number(targetMastery)-Number(mastery))},(_,i)=>Number(mastery)+i+1);
+ const forgehammersRequired=masteryLevels.reduce((sum,level)=>sum+level*10,0);
+ const mythicGearForMastery=masteryLevels.reduce((sum,level)=>sum+Math.max(0,level-10),0);
+ const ascensionNeeded=Number(enhancement)<101&&Number(targetEnhancement)>=101?2:0;
+ const imbuementLevels=[120,140,160,180,200];const mithrilCosts=[10,20,30,40,50];const gearCosts=[3,5,5,10,10];
+ const imbuementIndices=imbuementLevels.map((level,i)=>Number(enhancement)<level&&Number(targetEnhancement)>=level?i:-1).filter(i=>i>=0);
+ const mithrilRequired=imbuementIndices.reduce((sum,i)=>sum+mithrilCosts[i],0);
+ const mythicGearForImbuement=imbuementIndices.reduce((sum,i)=>sum+gearCosts[i],0);
+ const eventPoints=event==="hog"?forgehammersRequired*150000+widgets*300000+mithrilRequired*1500000:forgehammersRequired*4000+widgets*8000+mithrilRequired*40000;
+ 
  const affectedStat=(slot==="Helmet"||slot==="Boots")?"lethality":"health";
  const statGain=projected-currentStat;
  const projectedTotal=stats[affectedStat]===""?null:Number(stats[affectedStat])+statGain;
@@ -101,6 +111,15 @@ export function HeroGearPlannerPage(){
    <div className="grid gap-3 sm:grid-cols-2"><Field label={ar?"مستوى السلاح الحالي (0–10)":"Current weapon level (0–10)"}><Input type="number" min="0" max="10" value={weapon} onChange={e=>W(e.target.value)}/></Field><Field label={ar?"المستوى المستهدف":"Target weapon level"}><Input type="number" min="0" max="10" value={targetWeapon} onChange={e=>TW(e.target.value)}/></Field></div>
    <div className="rounded-xl bg-panel2 p-3 text-sm"><p>{ar?"Widgets المطلوبة":"Widgets required"}: <b>{widgets}</b></p><p className="text-xs text-muted">{ar?"تكلفة السلاح من المستوى الحالي للمستهدف؛ كل بطل يستخدم Widget الخاص به.":"Cost from current to target level; each hero uses their own exclusive Widget."}</p></div>
   </Card>}
+  <Card className="space-y-3">
+   <h3 className="font-semibold">{ar?"الموارد ونقاط الحدث":"Upgrade materials & event points"}</h3>
+   <Field label={ar?"الحدث":"Event"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}><option value="hog">Hall of Governors</option><option value="sg">Strongest Governor</option></select></Field>
+   <div className="grid grid-cols-2 gap-2">
+    {[[ar?"Forgehammers":"Forgehammers",forgehammersRequired],[ar?"Mythic Gear للـMastery":"Mythic Gear for Mastery",mythicGearForMastery],[ar?"Mithril للـImbuement":"Mithril for Imbuement",mithrilRequired],[ar?"Mythic Gear للترقية الحمراء":"Mythic Gear for Ascension / Imbuement",ascensionNeeded+mythicGearForImbuement]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{Number(value).toLocaleString()}</b></div>)}
+   </div>
+   <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"نقاط الحدث المتوقعة":"Estimated event points"}</p><b className="text-2xl tabular-nums">{Math.round(eventPoints).toLocaleString()}</b><p className="text-xs text-muted">{ar?"مبنية على عدد الـForgehammers والـWidgets والـMithril المطلوبة.":"Based on calculated Forgehammers, Widgets and Mithril requirements."}</p></div>
+   <p className="text-xs text-muted">{ar?"قوة الحساب الكلية من Hero Gear لم تُعرض كرقم هنا لأن جدول القوة التفصيلي لكل مستوى/قطعة لم يُدمج بعد؛ المعروض أعلاه تكلفة المواد ونقاط الحدث فقط.":"Total account power from Hero Gear is not shown yet because the full per-level/per-piece power table has not been integrated. The values above are material requirements and event points only."}</p>
+  </Card>
   <Card className="space-y-3">
    <h3 className="font-semibold">{ar?"إحصائيات البطل الحالية":"Hero stats"}</h3>
    <div className="grid grid-cols-2 gap-3">{(["attack","defense","health","lethality"] as const).map(k=><Field label={ar?({attack:"الهجوم",defense:"الدفاع",health:"الصحة",lethality:"الفتك"} as any)[k]:k[0].toUpperCase()+k.slice(1)}><Input type="number" value={stats[k]} onChange={e=>ST(p=>({...p,[k]:e.target.value}))} placeholder="—"/></Field>)}</div>
