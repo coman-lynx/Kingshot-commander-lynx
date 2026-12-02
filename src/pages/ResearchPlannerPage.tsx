@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useState} from "react";
 import {useQuery,useMutation,useQueryClient} from "@tanstack/react-query";
-import {BookOpen,Save,Info,CheckSquare,Square,Clock3} from "lucide-react";
+import {BookOpen,Save,CheckSquare,Square,Clock3} from "lucide-react";
 import {toast} from "sonner";
 import {Badge,Button,Card,EmptyState,Field,Input} from "../components/ui";
 import {useAppContext} from "../lib/app-context";
