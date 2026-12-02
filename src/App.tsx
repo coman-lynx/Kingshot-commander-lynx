@@ -14,6 +14,7 @@ import AccountsPage from "./pages/AccountsPage";
 import { HeroesManagerPage, HeroGearPlannerPage, PetsManagerPage, TroopTrainingCalculatorPage, GovernorCharmCalculatorPage, GovernorGearCalculatorPage, BuildingsUpgradeCalculatorPage, KingdomTimelinePage, SimpleTrackerPage } from "./pages/GameModules";
 import { ChangeLogPage, SettingsPage, SnapshotsPage, SyncPage } from "./pages/SystemPages";
 import { ResearchPlannerPage } from "./pages/ResearchPlannerPage";
+import { PetAdvancementPlannerPage } from "./pages/PetAdvancementPlannerPage";
 
 const rootRoute = createRootRoute({ component: AppShell });
 const routeTree = rootRoute.addChildren([
@@ -24,6 +25,7 @@ const routeTree = rootRoute.addChildren([
  createRoute({getParentRoute:()=>rootRoute,path:"/governor-gear",component:GovernorGearCalculatorPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/charms",component:GovernorCharmCalculatorPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/pets",component:PetsManagerPage}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/pet-planner",component:PetAdvancementPlannerPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/buildings",component:BuildingsUpgradeCalculatorPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/research",component:ResearchPlannerPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/training-calculator",component:TroopTrainingCalculatorPage}),
