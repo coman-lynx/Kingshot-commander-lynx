@@ -723,7 +723,7 @@ export function BuildingsUpgradeCalculatorPage(){
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
  const valueText=(key:string,entry:any)=>{if(!entry)return "—";const value=key==="time"?fmtBuildTime(entry.value):nf(entry.value);return value+(entry.incomplete?(ar?" + بيانات ناقصة":" + incomplete data"):"");};
  const resultGrid=(result:any,keys:string[])=> <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{keys.map(key=><div key={key} className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{resourceNames[key]}</p><b className="text-sm tabular-nums">{valueText(key,result[key])}</b></div>)}</div>;
- const saveButton=<Button variant="primary" disabled={save.isPending||!hasLoaded} onClick={()=>save.mutate()}>{save.isPending?(ar?"جارٍ الحفظ":"Saving…"):(ar?"حفظ التقدم":"Save progress")}</Button>;
+ const saveButton=<Button variant="primary" disabled={save.isPending||!hasLoaded} onClick={()=>save.mutate()}>{save.isPending?(ar?"جارٍ الحفظ":"Saving…"):(ar?"احسب للماكس واحفظ":"Calculate to MAX & save")}</Button>;
  return <div className="space-y-4">
   <div><h2 className="text-xl font-bold">{ar?"حاسبة تطوير المباني":"Building Upgrade Calculator"}</h2><p className="text-sm text-muted">{ar?"قسمين منفصلين وبسيطين: تطوير المباني العادية حتى 30، أو الذهب الحقيقي حتى TG8.":"Two simple, separate options: normal buildings to level 30, or Truegold to TG8."}</p></div>
   <div className="grid grid-cols-2 gap-2">
