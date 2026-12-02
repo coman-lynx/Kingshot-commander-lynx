@@ -621,7 +621,7 @@ const BUILDING_POWER:any={
  "Range":[400,760,1300,2020,3100,4720,7060,9400,11740,15140,18540,21940,27680,33420,39160,47240,55320,63400,74880,86360,97840,115060,132280,149500,166720,192020,217320,242620,267920,304700]
 };
 const fmtBuildTime=(seconds:number)=>{const n=Math.max(0,Math.floor(seconds));const d=Math.floor(n/86400),h=Math.floor(n%86400/3600),m=Math.floor(n%3600/60);return [d?d+"d":"",h?h+"h":"",m?m+"m":""].filter(Boolean).join(" ")||"0m";};
-export function BuildingsUpgradeCalculatorPage(){
+export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"truegold"}={}){
  const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
  const savedBuildings=useRecords(activeAccount?.id,"buildings");
  const buildingReference=useQuery({queryKey:["game-reference","building-calculators"],queryFn:async()=>{const {data,error}=await supabase.from("game_reference_datasets").select("dataset_key,data").in("dataset_key",["buildings","truegold_buildings"]);if(error)throw error;return Object.fromEntries((data??[]).map((row:any)=>[row.dataset_key,row.data]));},staleTime:300000});
@@ -634,8 +634,10 @@ export function BuildingsUpgradeCalculatorPage(){
  const buildingOrder=["Town Center","Embassy","Academy","Command Center","Range","Barracks","Stable","Infirmary","Storehouse","War Academy"];
  const buildingAr:any={"Town Center":"مركز المدينة","Embassy":"السفارة","Academy":"الأكاديمية","Command Center":"مركز القيادة","Range":"ميدان الرماة","Barracks":"الثكنة","Stable":"الإسطبل","Infirmary":"المستشفى","Storehouse":"المخزن","War Academy":"أكاديمية الحرب"};
  const truegoldBuildings=["Town Center","Embassy","Command Center","Range","Barracks","Stable","Infirmary","War Academy"];
+ const buildingImages:any={"Town Center":"https://kingshotdata.com/uploads/2025/03/town-center-kingshot.webp","Embassy":"https://kingshotdata.kr/img/buildings/embassy-kingshot.webp","Academy":"https://kingshotdata.kr/img/buildings/academy-kingshot.webp","Command Center":"https://www.kingshotguide.org/images/buildings/command-center-kingshot.webp?q=75&w=256","Range":"https://kingshotdata.kr/img/buildings/range.webp","Stable":"https://www.kingshotguide.org/images/buildings/stable-kingshot.webp?q=75&w=640","Storehouse":"https://kingshotdata.kr/img/buildings/storehouse.webp","War Academy":"https://kingshotdata.com/uploads/2025/09/war-academy-1.webp"};
+ const buildingImage=(name:string)=><img src={buildingImages[name]} alt={name} className="h-14 w-14 rounded-xl object-contain bg-panel2 p-1" loading="lazy"/>;
  const verifiedLevel30:any={"Town Center":[300000000,300000000,60000000,15000000,3472020],"Academy":[120000000,120000000,24000000,6000000,578400],"Infirmary":[75000000,75000000,15000000,3700000,486060],"Range":[100000000,100000000,21000000,5200000,578400]};
- const [mode,setMode]=useState<"normal"|"truegold">("normal");
+ const [mode,setMode]=useState<"normal"|"truegold">(modeOnly??"normal");
  const [normalBuilding,setNormalBuilding]=useState("Town Center");
  const [truegoldBuilding,setTruegoldBuilding]=useState("Town Center");
  const [normalLevels,setNormalLevels]=useState<any>({});
@@ -694,11 +696,16 @@ export function BuildingsUpgradeCalculatorPage(){
   const totals=truegoldTotals[name];
   if(totals?.gold?.length>=tier){
    const row:any={};for(const key of ["bread","wood","stone","iron","gold","tempered","time","power"])row[key]=totals[key]?.[tier-1]??null;
+   const gold=Number(row.gold),tempered=Number(row.tempered??0);
+   if(Number.isFinite(gold)&&gold>0){
+    const unit=gold/(tier>=6?4.5:5);const temperedUnit=tier>=6?tempered/6:0;
+    return Array.from({length:5},(_,idx)=>({...row,stage:idx+1,gold:idx===4&&tier>=6?unit/2:unit,tempered:tier>=6?(idx===4?temperedUnit*2:temperedUnit):0,bread:idx===0?row.bread:null,wood:idx===0?row.wood:null,stone:idx===0?row.stone:null,iron:idx===0?row.iron:null,time:idx===0?row.time:null,power:idx===0?row.power:null}));
+   }
    return [row];
   }
   const source=name==="War Academy"?warAcademyStages:stableRangeStages;
   const rows=(source??[]).filter((r:any)=>{const label=String(r[0]??"");return label===`TG${tier}`||label.startsWith(`TG${tier}-`);});
-  return rows.map((r:any)=>({bread:r[1],wood:r[2],stone:r[3],iron:r[4],gold:r[5],tempered:r[6],time:r[7],power:r[8]??null}));
+  return rows.map((r:any)=>({bread:r[1],wood:r[2],stone:r[3],iron:r[4],gold:r[5],tempered:r[6],time:r[7],power:r[8]??null,stage:String(r[0])}));
  };
  const truegoldResult=()=>{
   const current=Number(truegoldLevels[truegoldBuilding]??"");
@@ -725,24 +732,7 @@ export function BuildingsUpgradeCalculatorPage(){
  const resultGrid=(result:any,keys:string[])=> <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{keys.map(key=><div key={key} className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{resourceNames[key]}</p><b className="text-sm tabular-nums">{valueText(key,result[key])}</b></div>)}</div>;
  const saveButton=<Button variant="primary" disabled={save.isPending||!hasLoaded} onClick={()=>save.mutate()}>{save.isPending?(ar?"جارٍ الحفظ":"Saving…"):(ar?"احسب للماكس واحفظ":"Calculate to MAX & save")}</Button>;
  return <div className="space-y-4">
-  <div><h2 className="text-xl font-bold">{ar?"حاسبة تطوير المباني":"Building Upgrade Calculator"}</h2><p className="text-sm text-muted">{ar?"قسمين منفصلين وبسيطين: تطوير المباني العادية حتى 30، أو الذهب الحقيقي حتى TG8.":"Two simple, separate options: normal buildings to level 30, or Truegold to TG8."}</p></div>
-  <div className="grid grid-cols-2 gap-2">
-   <Button variant={mode==="normal"?"primary":"secondary"} onClick={()=>setMode("normal")}>{ar?"المباني 1–30":"Buildings 1–30"}</Button>
-   <Button variant={mode==="truegold"?"primary":"secondary"} onClick={()=>setMode("truegold")}>{ar?"حاسبة الذهب الحقيقي":"Truegold TG1–8"}</Button>
-  </div>
-  {mode==="normal"?<Card className="space-y-3">
-   <h3 className="font-semibold">{ar?"ترقية مبنى إلى المستوى 30":"Upgrade a building to level 30"}</h3>
-   <Field label={ar?"اختر المبنى":"Choose building"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={normalBuilding} onChange={e=>setNormalBuilding(e.target.value)}>{buildingOrder.map(name=><option key={name} value={name}>{ar?buildingAr[name]:name}</option>)}</select></Field>
-   <Field label={ar?"مستواك الحالي":"Current level"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={normalLevels[normalBuilding]??""} onChange={e=>setNormalLevels((p:any)=>({...p,[normalBuilding]:e.target.value}))}><option value="">{ar?"اختر المستوى الحالي":"Select current level"}</option>{Array.from({length:30},(_,i)=>i+1).map(v=><option key={v} value={v}>{v}</option>)}</select></Field>
-   {normalCalc&&<><div className="flex items-center justify-between rounded-xl bg-panel2 p-3"><span className="text-sm">{ar?"من المستوى":"From level"} {normalCalc.from} → {ar?"المستوى الأقصى":"MAX 30"}</span><Badge>{normalCalc.steps} {ar?"ترقية":"upgrades"}</Badge></div>{resultGrid(normalCalc,["bread","wood","stone","iron","time","power"])}</>}
-   <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted">{ar?"الحاسبة تجمع تكلفة كل مستوى حتى 30؛ البيانات الناقصة موضحة ولا تُحسب صفرًا.":"Costs are summed through level 30; missing source values are flagged, not treated as zero."}</p>{saveButton}</div>
-  </Card>:<Card className="space-y-3">
-   <h3 className="font-semibold">{ar?"حاسبة الذهب الحقيقي":"Truegold calculator to TG8"}</h3>
-   <Field label={ar?"اختر المبنى":"Choose building"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={truegoldBuilding} onChange={e=>setTruegoldBuilding(e.target.value)}>{truegoldBuildings.map(name=><option key={name} value={name}>{ar?buildingAr[name]:name}</option>)}</select></Field>
-   <Field label={ar?"مستوى الذهب الحالي":"Current Truegold tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={truegoldLevels[truegoldBuilding]??""} onChange={e=>setTruegoldLevels((p:any)=>({...p,[truegoldBuilding]:e.target.value}))}><option value="">{ar?"اختر مستواك الحالي":"Select current tier"}</option><option value="0">{ar?"قبل TG1":"Before TG1"}</option>{Array.from({length:8},(_,i)=>i+1).map(v=><option key={v} value={v}>TG{v}</option>)}</select></Field>
-   {tgCalc&&<><div className="flex items-center justify-between rounded-xl bg-panel2 p-3"><span className="text-sm">{ar?"من":"From"} {tgCalc.from===0?(ar?"قبل TG1":"Before TG1"):`TG${tgCalc.from}`} → TG8</span><Badge>{tgCalc.steps} {ar?"مستوى":"tiers"}</Badge></div>{resultGrid(tgCalc,["gold","tempered","bread","wood","stone","iron","time","power"])}</>}
-   <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted">{ar?"الذهب الحقيقي والذهب المعالج منفصلان. القيم غير المتاحة في المرجع تظهر كبيانات ناقصة.":"Truegold and Tempered Truegold are shown separately. Missing reference values are flagged."}</p>{saveButton}</div>
-  </Card>}
+  <div><h2 className="text-xl font-bold">{ar?(mode==="normal"?"المباني":"حاسبة الذهب الحقيقي"):(mode==="normal"?"Buildings":"Truegold Calculator")}</h2><p className="text-sm text-muted">{ar?(mode==="normal"?"كل مبنى مستقل بمستوياته وتكلفته حتى 30.":"حاسبة مستقلة لمراحل الذهب الحقيقي من TG1 إلى TG8."):(mode==="normal"?"Each building has its own level and cost path through level 30.":"A standalone calculator for Truegold stages TG1 through TG8.")}</p></div>
   <details className="rounded-xl border border-line p-3">
    <summary className="cursor-pointer text-sm font-medium">{ar?"إعدادات السرعة والتخفيض":"Speed and discount settings"}</summary>
    <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -754,6 +744,20 @@ export function BuildingsUpgradeCalculatorPage(){
    <p className="mt-2 text-xs text-muted">{ar?`شاول: تخفيض موارد ${saulReduction}% · السرعة الإضافية من المهارة والمنصب ${extraSpeed}% · إجمالي سرعة البناء ${totalSpeed}%.`:`Saul resource discount: ${saulReduction}% · skill/position speed: ${extraSpeed}% · total construction speed: ${totalSpeed}%.`}</p>
    <div className="mt-3 flex justify-end">{saveButton}</div>
   </details>
+  {!modeOnly&&<div className="grid grid-cols-2 gap-2"><Button variant={mode==="normal"?"primary":"secondary"} onClick={()=>setMode("normal")}>{ar?"المباني 1–30":"Buildings 1–30"}</Button><Button variant={mode==="truegold"?"primary":"secondary"} onClick={()=>setMode("truegold")}>{ar?"حاسبة الذهب الحقيقي":"Truegold TG1–8"}</Button></div>}
+  {mode==="normal"?<Card className="space-y-3">
+   <div className="flex items-center gap-3">{buildingImage(normalBuilding)}<div><h3 className="font-semibold">{ar?"ترقية مبنى إلى المستوى 30":"Upgrade a building to level 30"}</h3><p className="text-xs text-muted">{ar?buildingAr[normalBuilding]:normalBuilding}</p></div></div>
+   <Field label={ar?"اختر المبنى":"Choose building"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={normalBuilding} onChange={e=>setNormalBuilding(e.target.value)}>{buildingOrder.map(name=><option key={name} value={name}>{ar?buildingAr[name]:name}</option>)}</select></Field>
+   <Field label={ar?"مستواك الحالي":"Current level"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={normalLevels[normalBuilding]??""} onChange={e=>setNormalLevels((p:any)=>({...p,[normalBuilding]:e.target.value}))}><option value="">{ar?"اختر المستوى الحالي":"Select current level"}</option>{Array.from({length:30},(_,i)=>i+1).map(v=><option key={v} value={v}>{v}</option>)}</select></Field>
+   {normalCalc&&<><div className="flex items-center justify-between rounded-xl bg-panel2 p-3"><span className="text-sm">{ar?"من المستوى":"From level"} {normalCalc.from} → {ar?"المستوى الأقصى":"MAX 30"}</span><Badge>{normalCalc.steps} {ar?"ترقية":"upgrades"}</Badge></div>{resultGrid(normalCalc,["bread","wood","stone","iron","time","power"])}</>}
+   <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted">{ar?"الحاسبة تجمع تكلفة كل مستوى حتى 30؛ البيانات الناقصة موضحة ولا تُحسب صفرًا.":"Costs are summed through level 30; missing source values are flagged, not treated as zero."}</p>{saveButton}</div>
+  </Card>:<Card className="space-y-3">
+   <div className="flex items-center gap-3">{buildingImage(truegoldBuilding)}<div><h3 className="font-semibold">{ar?"حاسبة الذهب الحقيقي":"Truegold calculator to TG8"}</h3><p className="text-xs text-muted">{ar?buildingAr[truegoldBuilding]:truegoldBuilding}</p></div><span className="rounded-lg border border-amber-400/40 bg-amber-400/10 px-2 py-1 text-xs font-bold text-amber-300">TG 1–8</span></div>
+   <Field label={ar?"اختر المبنى":"Choose building"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={truegoldBuilding} onChange={e=>setTruegoldBuilding(e.target.value)}>{truegoldBuildings.map(name=><option key={name} value={name}>{ar?buildingAr[name]:name}</option>)}</select></Field>
+   <Field label={ar?"مستوى الذهب الحالي":"Current Truegold tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={truegoldLevels[truegoldBuilding]??""} onChange={e=>setTruegoldLevels((p:any)=>({...p,[truegoldBuilding]:e.target.value}))}><option value="">{ar?"اختر مستواك الحالي":"Select current tier"}</option><option value="0">{ar?"قبل TG1":"Before TG1"}</option>{Array.from({length:8},(_,i)=>i+1).map(v=><option key={v} value={v}>TG{v}</option>)}</select></Field>
+   {tgCalc&&<><div className="flex items-center justify-between rounded-xl bg-panel2 p-3"><span className="text-sm">{ar?"من":"From"} {tgCalc.from===0?(ar?"قبل TG1":"Before TG1"):`TG${tgCalc.from}`} → TG8</span><Badge>{tgCalc.steps} {ar?"مستوى":"tiers"}</Badge></div>{resultGrid(tgCalc,["gold","tempered","bread","wood","stone","iron","time","power"])}<div className="space-y-2"><h4 className="text-sm font-semibold">{ar?"تفصيل المراحل الخمس لكل مستوى":"Five individual stages per tier"}</h4>{Array.from({length:8-tgCalc.from},(_,idx)=>{const tier=tgCalc.from+idx+1;const rows=getTierRows(truegoldBuilding,tier);return <div key={tier} className="rounded-xl border border-line p-3"><div className="mb-2 flex items-center justify-between"><b className="text-sm">TG{tier}</b><span className="rounded-md bg-amber-400/10 px-2 py-1 text-[10px] font-bold text-amber-300">TG {tier}</span></div><div className="grid grid-cols-5 gap-1">{rows.map((r:any,j:number)=><div key={j} className="rounded-lg bg-panel2 p-2 text-center"><p className="text-[10px] text-muted">{j===4?(ar?"المرحلة النهائية":"Final"):(ar?"مرحلة ":"Stage ")+(j+1)}</p><p className="text-xs font-bold tabular-nums">{r.gold==null?"—":nf(r.gold)}</p><p className="text-[9px] text-amber-300">{Number(r.tempered)>0?nf(r.tempered)+" TTG":"—"}</p></div>)}</div></div>})}</div></>}
+   <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted">{ar?"الذهب الحقيقي والذهب المعالج منفصلان. القيم غير المتاحة في المرجع تظهر كبيانات ناقصة.":"Truegold and Tempered Truegold are shown separately. Missing reference values are flagged."}</p>{saveButton}</div>
+  </Card>}
   {buildingReference.isError&&<p className="text-xs text-warning">{ar?"تعذر تحميل مرجع Supabase؛ يتم استخدام البيانات المدمجة.":"Could not load Supabase reference; bundled data is being used."}</p>}
  </div>;
 }
