@@ -11,7 +11,7 @@ import AuthPage from "./pages/AuthPage";
 import OnboardingPage from "./pages/OnboardingPage";
 import DashboardPage from "./pages/DashboardPage";
 import AccountsPage from "./pages/AccountsPage";
-import { HeroesManagerPage, PetsManagerPage, TroopTrainingCalculatorPage, KingdomTimelinePage } from "./pages/GameModules";
+import { HeroesManagerPage, PetsManagerPage, TroopTrainingCalculatorPage, KingdomTimelinePage, SimpleTrackerPage } from "./pages/GameModules";
 import { ChangeLogPage, PlaceholderPage, SettingsPage, SnapshotsPage, SyncPage } from "./pages/SystemPages";
 
 const rootRoute = createRootRoute({ component: AppShell });
@@ -19,16 +19,16 @@ const routeTree = rootRoute.addChildren([
  createRoute({getParentRoute:()=>rootRoute,path:"/",component:DashboardPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/accounts",component:AccountsPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/heroes",component:HeroesManagerPage}),
- createRoute({getParentRoute:()=>rootRoute,path:"/governor-gear",component:()=> <PlaceholderPage titleKey="governorGear"/>}),
- createRoute({getParentRoute:()=>rootRoute,path:"/charms",component:()=> <PlaceholderPage titleKey="charms"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/governor-gear",component:()=> <SimpleTrackerPage category="governor_gear" titleKey="governorGear"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/charms",component:()=> <SimpleTrackerPage category="charms" titleKey="charms"/>}),
  createRoute({getParentRoute:()=>rootRoute,path:"/pets",component:PetsManagerPage}),
- createRoute({getParentRoute:()=>rootRoute,path:"/buildings",component:()=> <PlaceholderPage titleKey="buildings"/>}),
- createRoute({getParentRoute:()=>rootRoute,path:"/research",component:()=> <PlaceholderPage titleKey="research"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/buildings",component:()=> <SimpleTrackerPage category="buildings" titleKey="buildings"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/research",component:()=> <SimpleTrackerPage category="research" titleKey="research"/>}),
  createRoute({getParentRoute:()=>rootRoute,path:"/training-calculator",component:TroopTrainingCalculatorPage}),
- createRoute({getParentRoute:()=>rootRoute,path:"/resources",component:()=> <PlaceholderPage titleKey="resources"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/resources",component:()=> <SimpleTrackerPage category="resources" titleKey="resources"/>}),
 
- createRoute({getParentRoute:()=>rootRoute,path:"/mystery-trials",component:()=> <PlaceholderPage titleKey="trials"/>}),
- createRoute({getParentRoute:()=>rootRoute,path:"/upgrade-planner",component:()=> <PlaceholderPage titleKey="planner"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/mystery-trials",component:()=> <SimpleTrackerPage category="mystery_trials" titleKey="trials"/>}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/upgrade-planner",component:()=> <SimpleTrackerPage category="upgrades" titleKey="planner"/>}),
  createRoute({getParentRoute:()=>rootRoute,path:"/snapshots",component:SnapshotsPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/change-log",component:ChangeLogPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/sync",component:SyncPage}),
