@@ -145,7 +145,7 @@ export function BearHuntPlannerPage() {
     ? { infantry: Math.floor(Number(marchSize)*numberValue(infantry)/total), cavalry: Math.floor(Number(marchSize)*numberValue(cavalry)/total) }
     : null;
   const counts = derived ? { infantry: derived.infantry, cavalry: derived.cavalry, archers: Math.max(0,Number(marchSize)-derived.infantry-derived.cavalry) } : null;
-  const save = useSaveRecord(activeAccount?.id ?? "", "formations", name.trim(), {
+  const save = useSaveRecord(activeAccount?.id ?? "", "formations", "Bear Hunt: " + name.trim() + " · " + attemptStamp, {
     tool: "bear_hunt", troop_weights: { infantry:numberValue(infantry), cavalry:numberValue(cavalry), archers:numberValue(archers) },
     march_size: marchSize.trim()?numberValue(marchSize):null, rally_size:rallySize.trim()?numberValue(rallySize):null,
     observed_score:observedScore.trim()?numberValue(observedScore):null, hero_lineup:heroLineup.trim(), notes:notes.trim(), updated_at:new Date().toISOString(),
