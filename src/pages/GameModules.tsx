@@ -336,76 +336,72 @@ export function GovernorGearCalculatorPage(){
  </div>;
 }
 
-const TC_BASE_STEPS=[
-["TC 1",0,0,0,0,0,0,0,2000],["TC 2",0,180,0,0,0,0,6,3800],["TC 3",0,805,0,0,0,0,60,6500],
-["TC 4",0,1800,360,0,0,0,180,10100],["TC 5",0,7600,1500,0,0,0,600,15500],["TC 6",0,19000,3800,960,0,0,1800,23600],
-["TC 7",0,69000,13000,3400,0,0,3600,35300],["TC 8",0,120000,25000,6300,0,0,9000,47000],["TC 9",0,260000,52000,13000,0,0,16200,58700],
-["TC 10",0,460000,92000,23000,0,0,21600,75700],["TC 11",1300000,1300000,260000,65000,0,0,27000,92700],
-["TC 12",1600000,1600000,330000,84000,0,0,32400,109700],["TC 13",2300000,2300000,470000,110000,0,0,39600,138400],
-["TC 14",3100000,3100000,630000,150000,0,0,50400,167100],["TC 15",4600000,4600000,930000,230000,0,0,64800,195800],
-["TC 16",5900000,5900000,1100000,290000,0,0,109680,236200],["TC 17",9300000,9300000,1800000,460000,0,0,131640,276600],
-["TC 18",12000000,12000000,2500000,620000,0,0,157980,317000],["TC 19",15000000,15000000,3100000,780000,0,0,237000,374400],
-["TC 20",21000000,21000000,4300000,1000000,0,0,296280,431800],["TC 21",27000000,27000000,5400000,1300000,0,0,385140,489200],
-["TC 22",36000000,36000000,7200000,1800000,0,0,577740,575300],["TC 23",44000000,44000000,8900000,2200000,0,0,808800,661400],
-["TC 24",60000000,60000000,12000000,3000000,0,0,1132380,747500],["TC 25",81000000,81000000,16000000,4000000,0,0,1585320,833600],
-["TC 26",100000000,100000000,21000000,5200000,0,0,1823160,960100],["TC 27",140000000,140000000,29000000,7400000,0,0,2187780,1086600],
-["TC 28",190000000,190000000,39000000,9900000,0,0,2515920,1213100],["TC 29",240000000,240000000,49000000,12000000,0,0,2893320,1339600],
-["TC 30",300000000,300000000,60000000,15000000,0,0,3472020,1523500],
-["TC 30-1",67000000,67000000,13000000,3300000,132,0,604800,1600000],["TC 30-2",67000000,67000000,13000000,3300000,132,0,604800,1600000],
-["TC 30-3",67000000,67000000,13000000,3300000,132,0,604800,1700000],["TC 30-4",67000000,67000000,13000000,3300000,132,0,604800,1800000],
-["TG1",67000000,67000000,13000000,3300000,132,0,604800,1810500]
-];
-const TC_TG_STEPS:any[]=[
-["TG1-1",72000000,72000000,14000000,3600000,158,0,777600,1900000],["TG1-2",72000000,72000000,14000000,3600000,158,0,777600,1900000],
-["TG1-3",72000000,72000000,14000000,3600000,158,0,777600,2000000],["TG1-4",72000000,72000000,14000000,3600000,158,0,777600,2000000],
-["TG2",72000000,72000000,14000000,3600000,158,0,777600,2100000],
-["TG2-1",79000000,79000000,15000000,3900000,238,0,950400,2200000],["TG2-2",79000000,79000000,15000000,3900000,238,0,950400,2200000],
-["TG2-3",79000000,79000000,15000000,3900000,238,0,950400,2300000],["TG2-4",79000000,79000000,15000000,3900000,238,0,950400,2300000],
-["TG3",79000000,79000000,15000000,3900000,238,0,950400,2400000],
-["TG3-1",82000000,82000000,16000000,4100000,280,0,1036800,2400000],["TG3-2",82000000,82000000,16000000,4100000,280,0,1036800,2500000],
-["TG3-3",82000000,82000000,16000000,4100000,280,0,1036800,2600000],["TG3-4",82000000,82000000,16000000,4100000,280,0,1036800,2600000],
-["TG4",82000000,82000000,16000000,4100000,280,0,1036800,2700000],
-["TG4-1",84000000,84000000,16000000,4200000,335,0,1209600,2800000],["TG4-2",84000000,84000000,16000000,4200000,335,0,1209600,2800000],
-["TG4-3",84000000,84000000,16000000,4200000,335,0,1209600,2900000],["TG4-4",84000000,84000000,16000000,4200000,335,0,1209600,3000000],
-["TG5",84000000,84000000,16000000,4200000,335,0,1209600,3000000],
-["TG5-1",96000000,96000000,19000000,4800000,200,10,1296000,3100000],["TG5-2",96000000,96000000,19000000,4800000,200,10,1296000,3200000],
-["TG5-3",96000000,96000000,19000000,4800000,200,10,1296000,3200000],["TG5-4",96000000,96000000,19000000,4800000,200,10,1296000,3300000],
-["TG6",96000000,96000000,19000000,4800000,100,20,1296000,3400000],
-["TG6-1",100000000,100000000,21000000,5400000,240,15,1555200,3400000],["TG6-2",100000000,100000000,21000000,5400000,240,15,1555200,3500000],
-["TG6-3",100000000,100000000,21000000,5400000,240,15,1555200,3600000],["TG6-4",100000000,100000000,21000000,5400000,240,15,1555200,3600000],
-["TG7",100000000,100000000,21000000,5400000,120,30,1555200,3700000],
-["TG7-1",130000000,130000000,26000000,6600000,240,20,1728000,3800000],["TG7-2",130000000,130000000,26000000,6600000,240,20,1728000,3800000],
-["TG7-3",130000000,130000000,26000000,6600000,240,20,1728000,3900000],["TG7-4",130000000,130000000,26000000,6600000,240,20,1728000,4000000],
-["TG8",130000000,130000000,26000000,6600000,120,40,1728000,4030500]
-];
-const TC_UPGRADE_STEPS:any[]=[...TC_BASE_STEPS,...TC_TG_STEPS];
+const BUILDING_COSTS:any={
+ "Town Center":[
+ [1,0,0,0,0,2],[2,0,180,0,0,6],[3,0,805,0,0,60],[4,0,1800,360,0,180],[5,0,7600,1500,0,600],[6,0,19000,3800,960,1800],[7,0,69000,13000,3400,3600],[8,0,120000,25000,6300,9000],[9,0,260000,52000,13000,16200],[10,0,460000,92000,23000,21600],
+ [11,1300000,1300000,200000,65000,27000],[12,1600000,1600000,330000,84000,32400],[13,2300000,2300000,470000,110000,39600],[14,3100000,3100000,630000,150000,50400],[15,4600000,4600000,930000,230000,64800],[16,5900000,5900000,1100000,290000,109680],[17,9300000,9300000,1800000,480000,131040],[18,12000000,12000000,2500000,620000,157380],[19,15000000,15000000,3100000,780000,236400],[20,21000000,21000000,4300000,1000000,294600],
+ [21,27000000,27000000,5400000,1300000,380340],[22,36000000,36000000,7200000,1800000,572940],[23,44000000,44000000,8900000,2200000,806400],[24,60000000,60000000,12000000,3000000,1127580],[25,81000000,81000000,16000000,4000000,1584120],[26,100000000,100000000,21000000,5200000,1818360],[27,140000000,140000000,24000000,7400000,2185980],[28,190000000,190000000,39000000,9900000,2507520],[29,240000000,240000000,49000000,12000000,2894520]
+ ],
+ "War Academy":[
+ [1,0,105,0,0,2],[2,0,160,0,0,9],[3,0,725,0,0,45],[4,0,1600,320,0,135],[5,0,6800,1300,0,270],[6,0,17000,3400,860,540],[7,0,62000,12000,3100,1080],[8,0,110000,22000,5600,1620],[9,0,230000,47000,11000,2430],[10,0,410000,82000,20000,3240],
+ [11,520000,520000,100000,26000,4050],[12,670000,670000,130000,33000,4860],[13,950000,950000,190000,47000,5940],[14,1200000,1200000,250000,63000,7560],[15,1800000,1800000,370000,93000,9720],[16,2300000,2300000,470000,110000,16440],[17,3700000,3700000,740000,180000,19740],[18,5000000,5000000,1000000,250000,23700],[19,6200000,6200000,1200000,310000,35520],[20,8600000,8600000,1700000,430000,44430],
+ [21,10000000,10000000,2100000,540000,57750],[22,14000000,14000000,2800000,720000,86640],[23,17000000,17000000,3500000,890000,121320],[24,24000000,24000000,4800000,1200000,169860],[25,32000000,32000000,6500000,1600000,237780],[26,42000000,42000000,8400000,2100000,273420],[27,59000000,59000000,11000000,2900000,328140],[28,79000000,79000000,15000000,3900000,377340],[29,98000000,98000000,19000000,4900000,433980]
+ ],
+ "Barracks":[
+ [1,0,0,0,0,2],[2,0,140,0,0,9],[3,0,645,0,0,45],[4,0,1400,285,0,135],[5,0,6000,1200,0,270],[6,0,15000,3000,765,540],[7,0,55000,11000,2700,1080],[8,0,100000,20000,5000,1620],[9,0,200000,41000,10000,2430],[10,0,360000,73000,18000,3240],
+ [11,460000,460000,92000,23000,4050],[12,580000,580000,110000,29000,4860],[13,830000,830000,160000,41000,5940],[14,1100000,1100000,220000,55000,7560],[15,1600000,1600000,320000,81000,9720],[16,2000000,2000000,410000,100000,16440],[17,3200000,3200000,650000,160000,19740],[18,4300000,4300000,870000,210000,23700],[19,5400000,5400000,1000000,270000,35520],[20,7500000,7500000,1500000,370000,44430],
+ [21,9500000,9500000,1900000,470000,57750],[22,12000000,12000000,2500000,630000,86640],[23,15000000,15000000,3100000,780000,121320],[24,21000000,21000000,4200000,1000000,169860],[25,28000000,28000000,5700000,1400000,237780],[26,36000000,36000000,7300000,1800000,273420],[27,52000000,52000000,10000000,2600000,328140],[28,69000000,69000000,13000000,3400000,377340],[29,86000000,86000000,17000000,4300000,433980]
+ ],
+ "Infirmary":[
+ [1,0,0,0,0,2],[2,0,100,0,0,9],[3,0,460,0,0,40],[4,0,1000,205,0,125],[5,0,4300,865,0,250],[6,0,10000,2100,545,500],[7,0,39000,7800,1900,990],[8,0,72000,14000,3600,1500],[9,0,140000,29000,7400,2250],[10,0,260000,52000,13000,3000],
+ [11,320000,320000,65000,16000,3780],[12,420000,420000,84000,21000,4530],[13,590000,590000,110000,29000,5520],[14,780000,780000,150000,39000,7050],[15,1100000,1100000,230000,58000,9060],[16,1400000,1400000,290000,74000,15360],[17,2300000,2300000,460000,100000,18420],[18,3100000,3100000,620000,150000,22110],[19,3900000,3900000,780000,190000,33180],[20,5300000,5300000,1000000,260000,41460],
+ [21,6800000,6800000,1300000,340000,53910],[22,9000000,9000000,1800000,450000,80880],[23,11000000,11000000,2200000,560000,113220],[24,15000000,15000000,3000000,750000,158520],[25,20000000,20000000,4000000,1000000,221940],[26,26000000,26000000,5200000,1300000,255240],[27,37000000,37000000,7400000,1800000,306240],[28,49000000,49000000,9900000,2400000,352200],[29,61000000,61000000,12000000,3000000,405060]
+ ],
+ "Storehouse":[
+ [1,0,60,0,0,2],[2,0,90,0,0,9],[3,0,400,0,0,45],[4,0,900,180,0,135],[5,0,3800,760,0,270],[6,0,9600,1900,480,540],[7,0,34000,6900,1700,1080],[8,0,63000,12000,3100,1620],[9,0,130000,26000,6500,2430],[10,0,230000,46000,11000,3240],
+ [11,290000,290000,57000,14000,4050],[12,370000,370000,74000,18000,4860],[13,520000,520000,100000,26000,5940],[14,690000,690000,130000,34000,7560],[15,1000000,1000000,200000,51000,9720],[16,1300000,1300000,260000,65000,16440],[17,2000000,2000000,400000,100000,19740],[18,2700000,2700000,550000,130000,23700],[19,3400000,3400000,690000,170000,35550],[20,4700000,4700000,940000,230000,44430],
+ [21,6000000,6000000,1200000,300000,57750],[22,7900000,7900000,1500000,390000,86640],[23,9800000,9800000,1900000,490000,121320],[24,13000000,13000000,2600000,660000,169860],[25,17000000,17000000,3500000,890000,237780],[26,23000000,23000000,4600000,1100000,273420],[27,32000000,32000000,6500000,1600000,328140],[28,43000000,43000000,8700000,2100000,377340],[29,54000000,54000000,10000000,2700000,433980]
+ ]
+};
+const BUILDING_TRUEGOLD:any={
+ "Town Center":{gold:[660,790,1190,1400,1675,900,1080,1080],tempered:[0,0,0,0,0,60,90,120]},
+ "War Academy":{gold:[0,71,107,126,150,45,54,54],tempered:[0,0,0,0,0,9,13,18]},
+ "Barracks":{gold:[295,355,535,630,750,405,486,486],tempered:[0,0,0,0,0,25,37,54]},
+ "Infirmary":{gold:[130,155,235,280,335,180,216,216],tempered:[0,0,0,0,0,13,19,24]}
+};
+const BUILDING_EVENT_POINTS={hog:{gold:100000,tempered:1500000,speed:1500},sg:{gold:2000,tempered:30000,speed:30},kvk:{gold:2000,tempered:30000,speed:30}};
 const fmtBuildTime=(seconds:number)=>{const n=Math.max(0,Math.floor(seconds));const d=Math.floor(n/86400),h=Math.floor(n%86400/3600),m=Math.floor(n%3600/60);return [d?d+"d":"",h?h+"h":"",m?m+"m":""].filter(Boolean).join(" ")||"0m";};
 export function BuildingsUpgradeCalculatorPage(){
  const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
- const [from,setFrom]=useState("0");const [to,setTo]=useState("1");const [speed,setSpeed]=useState("0");const [reduction,setReduction]=useState("0");const [event,setEvent]=useState("hog");const [speedupMinutes,setSpeedupMinutes]=useState("0");
- const a=Math.max(0,Math.min(TC_UPGRADE_STEPS.length-1,Number(from)||0)),b=Math.max(a,Math.min(TC_UPGRADE_STEPS.length-1,Number(to)||0));
- const steps=TC_UPGRADE_STEPS.slice(a+1,b+1);const sum=(i:number)=>steps.reduce((v:number,row:any)=>v+Number(row[i]||0),0);
+ const [building,setBuilding]=useState("Town Center");const [from,setFrom]=useState("0");const [to,setTo]=useState("0");
+ const [fromTG,setFromTG]=useState("0");const [toTG,setToTG]=useState("0");const [speed,setSpeed]=useState("0");const [reduction,setReduction]=useState("0");const [event,setEvent]=useState<"hog"|"sg"|"kvk">("hog");const [speedupMinutes,setSpeedupMinutes]=useState("0");
+ const rows=BUILDING_COSTS[building] as number[][];const a=Math.max(0,Math.min(29,Number(from)||0)),b=Math.max(a,Math.min(29,Number(to)||0));
+ const steps=rows.filter(row=>row[0]>a&&row[0]<=b);const sum=(i:number)=>steps.reduce((v:number,row:any)=>v+Number(row[i]||0),0);
  const costFactor=1-Math.max(0,Math.min(100,Number(reduction)||0))/100;const timeFactor=1+Math.max(0,Number(speed)||0)/100;
- const bread=sum(1)*costFactor,wood=sum(2)*costFactor,stone=sum(3)*costFactor,iron=sum(4)*costFactor,tg=sum(5),ttg=sum(6),baseTime=sum(7),time=baseTime/timeFactor;
- const power=Math.max(0,Number(TC_UPGRADE_STEPS[b][8])-Number(TC_UPGRADE_STEPS[a][8]));
- const eventPoints=event==="hog"?power*30+tg*100000+ttg*1500000+(Number(speedupMinutes)||0)*1500:event==="hogEarly"?power*45+tg*100000+ttg*1500000+(Number(speedupMinutes)||0)*1500:event==="powerup"||event==="plancity"?power:tg*2000+ttg*30000+(Number(speedupMinutes)||0)*30;
+ const bread=sum(1)*costFactor,wood=sum(2)*costFactor,stone=sum(3)*costFactor,iron=sum(4)*costFactor,baseTime=sum(5),time=baseTime/timeFactor;
+ const tgData=BUILDING_TRUEGOLD[building];const tgFrom=Math.max(0,Math.min(8,Number(fromTG)||0)),tgTo=Math.max(tgFrom,Math.min(8,Number(toTG)||0));
+ const tgGold=tgData?tgData.gold.slice(tgFrom,tgTo).reduce((a:number,b:number)=>a+b,0):0;const tgTempered=tgData?tgData.tempered.slice(tgFrom,tgTo).reduce((a:number,b:number)=>a+b,0):0;
+ const eventRate=BUILDING_EVENT_POINTS[event];const eventPoints=tgGold*eventRate.gold+tgTempered*eventRate.tempered+Math.max(0,Number(speedupMinutes)||0)*eventRate.speed;
  const nf=(v:number)=>Math.round(v).toLocaleString();
- const save=useMutation({mutationFn:async()=>{if(!activeAccount)throw Error("No active account");const payload={record_name:"Town Center Upgrade Plan",data:{current_step:a,target_step:b,construction_speed:Number(speed)||0,cost_reduction:Number(reduction)||0,event,speedup_minutes:Number(speedupMinutes)||0}};const old=await supabase.from("account_records").select("id").eq("account_id",activeAccount.id).eq("category","buildings").eq("record_name",payload.record_name).maybeSingle();const res=old.data?await supabase.from("account_records").update({data:payload.data}).eq("id",old.data.id).eq("account_id",activeAccount.id):await supabase.from("account_records").insert({account_id:activeAccount.id,category:"buildings",...payload});if(res.error)throw res.error;},onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"buildings"]});toast.success(ar?"تم حفظ خطة المبنى":"Building plan saved");},onError:e=>toast.error(e.message)});
+ const save=useMutation({mutationFn:async()=>{if(!activeAccount)throw Error("No active account");const payload={record_name:"Building Upgrade Plan",data:{building,current_level:a,target_level:b,current_truegold_tier:tgFrom,target_truegold_tier:tgTo,construction_speed:Number(speed)||0,cost_reduction:Number(reduction)||0,event,speedup_minutes:Number(speedupMinutes)||0}};const old=await supabase.from("account_records").select("id").eq("account_id",activeAccount.id).eq("category","buildings").eq("record_name",payload.record_name).maybeSingle();const res=old.data?await supabase.from("account_records").update({data:payload.data}).eq("id",old.data.id).eq("account_id",activeAccount.id):await supabase.from("account_records").insert({account_id:activeAccount.id,category:"buildings",...payload});if(res.error)throw res.error;},onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"buildings"]});toast.success(ar?"تم حفظ خطة المبنى":"Building plan saved");},onError:e=>toast.error(e.message)});
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
  return <div className="space-y-4">
-  <div><h2 className="text-xl font-bold">{ar?"حاسبة المباني — مركز المدينة":"Buildings Calculator — Town Center"}</h2><p className="text-sm text-muted">{ar?"بدأت بمركز المدينة من المستوى 1 حتى TG8، بتكاليف ووقت وقوة كل ترقية.":"Starting with Town Center from level 1 through TG8, using per-step costs, time and power."}</p></div>
+  <div><h2 className="text-xl font-bold">{ar?"حاسبة المباني":"Buildings Upgrade Calculator"}</h2><p className="text-sm text-muted">{ar?"اختر المبنى والمستوى؛ البيانات الحالية تشمل مركز المدينة وأكاديمية الحرب والثكنة والمستشفى والمخزن.":"Choose a building and level. Current data covers Town Center, War Academy, Barracks, Infirmary and Storehouse."}</p></div>
   <Card className="grid gap-3 sm:grid-cols-2">
-   <Field label={ar?"المستوى الحالي":"Current level"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={from} onChange={e=>{setFrom(e.target.value);if(Number(e.target.value)>Number(to))setTo(e.target.value)}}>{TC_UPGRADE_STEPS.map((r:any,i:number)=><option key={i} value={i}>{r[0]}</option>)}</select></Field>
-   <Field label={ar?"المستوى المستهدف":"Target level"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={to} onChange={e=>setTo(e.target.value)}>{TC_UPGRADE_STEPS.map((r:any,i:number)=><option key={i} value={i} disabled={i<a}>{r[0]}</option>)}</select></Field>
+   <Field label={ar?"المبنى":"Building"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={building} onChange={e=>{setBuilding(e.target.value);setFrom("0");setTo("0");setFromTG("0");setToTG("0");}}>{Object.keys(BUILDING_COSTS).map(name=><option key={name} value={name}>{name}</option>)}</select></Field>
+   <Field label={ar?"المستوى الحالي":"Current level"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={from} onChange={e=>{setFrom(e.target.value);if(Number(e.target.value)>Number(to))setTo(e.target.value)}}>{Array.from({length:30},(_,i)=><option key={i} value={i}>{i===0?(ar?"غير مبني":"Not built"):i}</option>)}</select></Field>
+   <Field label={ar?"المستوى المستهدف":"Target level"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={to} onChange={e=>setTo(e.target.value)}>{Array.from({length:30},(_,i)=><option key={i} value={i} disabled={i<a}>{i===0?(ar?"غير مبني":"Not built"):i}</option>)}</select></Field>
    <Field label={ar?"سرعة البناء (%)":"Construction speed bonus (%)"}><Input type="number" min="0" value={speed} onChange={e=>setSpeed(e.target.value)}/></Field>
    <Field label={ar?"تقليل تكلفة الموارد (%)":"Construction cost reduction (%)"}><Input type="number" min="0" max="100" value={reduction} onChange={e=>setReduction(e.target.value)}/></Field>
-   <Field label={ar?"الحدث":"Event"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value)}><option value="hog">Hall of Governors (30 / power)</option><option value="hogEarly">Early HoG (45 / power)</option><option value="powerup">Power Up (1 / power)</option><option value="plancity">Plan Your City (1 / power)</option><option value="sg">Strongest Governor (Truegold)</option></select></Field>
+   <Field label={ar?"الحدث":"Event"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}><option value="hog">Hall of Governors</option><option value="sg">Strongest Governor</option><option value="kvk">Kingdom of Power</option></select></Field>
    <Field label={ar?"دقائق تسريعات البناء المستخدمة":"Construction speedup minutes used"}><Input type="number" min="0" value={speedupMinutes} onChange={e=>setSpeedupMinutes(e.target.value)}/></Field>
+   {tgData&&<><Field label={ar?"مستوى الذهب الحقيقي الحالي":"Current Truegold tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={fromTG} onChange={e=>{setFromTG(e.target.value);if(Number(e.target.value)>Number(toTG))setToTG(e.target.value)}}>{Array.from({length:9},(_,i)=><option key={i} value={i}>{i===0?(ar?"بدون Truegold":"No Truegold"):"TG"+i}</option>)}</select></Field><Field label={ar?"مستوى الذهب الحقيقي المستهدف":"Target Truegold tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={toTG} onChange={e=>setToTG(e.target.value)}>{Array.from({length:9},(_,i)=><option key={i} value={i} disabled={i<tgFrom}>{i===0?(ar?"بدون Truegold":"No Truegold"):"TG"+i}</option>)}</select></Field></>}
   </Card>
   <Card className="space-y-3">
-   <h3 className="font-semibold">{ar?"إجمالي الخطة":"Plan totals"}</h3>
-   <div className="grid grid-cols-2 gap-2">{[[ar?"الخبز":"Bread",bread],[ar?"الخشب":"Wood",wood],[ar?"الحجر":"Stone",stone],[ar?"الحديد":"Iron",iron],[ar?"الذهب الحقيقي":"Truegold",tg],[ar?"الذهب الحقيقي المُعالج":"Tempered Truegold",ttg],[ar?"القوة المكتسبة":"Power gained",power],[ar?"وقت البناء بعد السرعة":"Adjusted build time",fmtBuildTime(time)],[ar?"نقاط الحدث":"Event points",eventPoints]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{typeof value==="number"?nf(value):value}</b></div>)}</div>
-   <p className="text-xs text-muted">{ar?"التكاليف المعروضة هي القيم الأساسية بعد تطبيق نسبة تخفيض الموارد التي أدخلتها؛ الذهب الحقيقي والذهب المعالج لا يتأثران بها. الوقت يتأثر بسرعة البناء فقط. بيانات القوة تراكمية من جدول مركز المدينة.":"Resource reduction applies only to Bread, Wood, Stone and Iron. Truegold is not reduced. Construction speed affects time only. Power is derived from the cumulative Town Center table."}</p>
+   <h3 className="font-semibold">{ar?"نتيجة الترقية":"Upgrade result"}</h3>
+   <div className="grid grid-cols-2 gap-2">{[[ar?"الطعام":"Food",bread],[ar?"الخشب":"Wood",wood],[ar?"الحجر":"Stone",stone],[ar?"الحديد":"Iron",iron],[ar?"وقت البناء بعد السرعة":"Adjusted build time",fmtBuildTime(time)],[ar?"Truegold":"Truegold",tgGold],[ar?"Tempered Truegold":"Tempered Truegold",tgTempered],[ar?"نقاط الحدث":"Event points",eventPoints]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{typeof value==="number"?nf(value):value}</b></div>)}</div>
+   <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"القوة المكتسبة":"Power gained"}</p><b>{ar?"غير متاحة في مصدر تكاليف المباني الحالي":"Not available in the current building-cost dataset"}</b></div>
+   <p className="text-xs text-muted">{ar?"تخفيض الموارد يطبق على الطعام والخشب والحجر والحديد فقط. سرعة البناء تقلل الوقت. لا أقدّر قوة المبنى من دون جدول موثوق للقوة. بيانات البناء: KingshotPro (CC BY 4.0). بيانات Truegold: KingshotPro.":"Cost reduction applies only to Food, Wood, Stone and Iron. Construction speed affects time only. Building power is not estimated without a reliable power table. Building data: KingshotPro (CC BY 4.0); Truegold data: KingshotPro."}</p>
    <div className="flex justify-end"><Button variant="primary" disabled={save.isPending} onClick={()=>save.mutate()}>{ar?"حفظ الخطة للحساب النشط":"Save plan to active account"}</Button></div>
   </Card>
  </div>;
