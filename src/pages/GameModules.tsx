@@ -75,7 +75,7 @@ export function HeroGearPlannerPage(){
   if(!heroName)return;
   const d=(records.find(r=>r.record_name.toLowerCase()===heroName.toLowerCase())?.data??{}) as any;
   const g=(d.gear??[]).find((x:any)=>x.slot===slot)??{};
-  E(g.enhancement==null?"0":String(g.enhancement));M(g.mastery==null?"0":String(g.mastery));
+  E(g.enhancement==null?"0":String(g.enhancement));M(g.mastery==null?"0":String(g.mastery));TE(g.enhancement==null?"0":String(g.enhancement));TM(g.mastery==null?"0":String(g.mastery));
   W(d.weapon_level==null?"0":String(d.weapon_level));
   ST({attack:d.stats?.attack==null?"":String(d.stats.attack),defense:d.stats?.defense==null?"":String(d.stats.defense),health:d.stats?.health==null?"":String(d.stats.health),lethality:d.stats?.lethality==null?"":String(d.stats.lethality)});
  },[heroName,slot,records]);
@@ -113,16 +113,34 @@ export function HeroGearPlannerPage(){
    <div className="rounded-xl bg-panel2 p-3"><b>{hero?.name??"—"}</b><p className="text-xs text-muted">{hero?(ar?({infantry:"مشاة",cavalry:"فرسان",archers:"رماة"} as any)[hero.troop]:hero.troop)+" · Gen "+hero.generation+" · "+hero.rarity:""}</p><p className="mt-1 text-xs text-muted">{ar?"النجوم الحالية":"Current stars"}: {data.star_stage==null?(data.stars??"—"):Math.floor(Number(data.star_stage)/6)+"★ · "+(Number(data.star_stage)%6)+"/6"}</p></div>
   </Card>
   <Card className="space-y-3">
-   <h3 className="font-semibold">{ar?"عتاد البطل":"Hero Gear"}</h3>
-   <Field label={ar?"قطعة العتاد":"Gear piece"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={slot} onChange={e=>S(e.target.value)}>{slots.map(s=><option key={s} value={s}>{ar?({Helmet:"الخوذة",Gloves:"القفازات",Chest:"الدرع",Boots:"الحذاء"} as any)[s]:s}</option>)}</select></Field>
-   <div className="grid gap-3 sm:grid-cols-2">
-    <Field label={ar?"التطوير الحالي":"Current enhancement"}><Input type="number" min="0" max="200" value={enhancement} onChange={e=>E(e.target.value)}/></Field>
-    <Field label="Mastery"><Input type="number" min="0" max="20" value={mastery} onChange={e=>M(e.target.value)}/></Field>
-    <Field label={ar?"التطوير بعد الترقية":"Target enhancement"}><Input type="number" min="0" max="200" value={targetEnhancement} onChange={e=>TE(e.target.value)}/></Field>
-    <Field label={ar?"Mastery بعد الترقية":"Target mastery"}><Input type="number" min="0" max="20" value={targetMastery} onChange={e=>TM(e.target.value)}/></Field>
+   <div className="flex items-center justify-between gap-2"><div><h3 className="font-semibold">{ar?"عتاد البطل":"Hero Gear"}</h3><p className="text-xs text-muted">{ar?"الأربع قطع ظاهرة مع مستوى كل قطعة. اختار قطعة لتعديلها ومعاينة شكلها.":"All four pieces stay visible. Select one to edit and preview its appearance."}</p></div><Badge>{ar?"4 قطع":"4 pieces"}</Badge></div>
+   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    {slots.map((piece)=>{const savedPiece=(data.gear??[]).find((x:any)=>x.slot===piece)??{};const level=piece===slot?Number(enhancement):Number(savedPiece.enhancement??0);const masteryLevel=piece===slot?Number(mastery):Number(savedPiece.mastery??0);const tierClass=level>=101?"border-rose-500/70 bg-rose-500/10":level>0?"border-violet-400/70 bg-violet-500/10":"border-emerald-500/60 bg-emerald-500/10";const pieceIcon:any={Helmet:"🪖",Gloves:"🧤",Chest:"🛡️",Boots:"🥾"};return <button type="button" key={piece} onClick={()=>S(piece)} className={`rounded-xl border-2 p-3 text-left transition-all ${piece===slot?"ring-2 ring-primary ring-offset-2 ring-offset-background ":""}${tierClass}`}>
+     <div className="flex items-center justify-between"><span className="text-2xl">{pieceIcon[piece]}</span><span className="text-[10px] font-semibold uppercase tracking-wide">{level>=101?"Red":level>0?"Mythic":"Base"}</span></div>
+     <b className="mt-2 block text-sm">{ar?({Helmet:"الخوذة",Gloves:"القفازات",Chest:"الدرع",Boots:"الحذاء"} as any)[piece]:piece}</b>
+     <p className="mt-1 text-xs text-muted">+{level} · M{masteryLevel}</p>
+    </button>})}
    </div>
-   <div className="rounded-xl bg-panel2 p-3 text-sm"><p>{ar?"قيمة القطعة الحالية":"Current piece stat"}: <b>{currentStat.toFixed(2)}%</b></p><p>{ar?"بعد الترقية":"After upgrade"}: <b>{projected.toFixed(2)}%</b></p><p className="text-emerald-400">{ar?"الزيادة المتوقعة":"Projected gain"}: <b>+{(projected-currentStat).toFixed(2)} نقطة مئوية</b></p><p>{ar?(affectedStat==="health"?"الصحة بعد الترقية":"الفتك بعد الترقية"):(affectedStat==="health"?"Health after upgrade":"Lethality after upgrade")}: <b>{projectedTotal===null?"—":projectedTotal.toFixed(2)+"%"}</b></p></div>
-   <p className="text-xs text-muted">{ar?"حساب تقديري لقيمة Health/Lethality حسب مستوى القطعة وMastery. لا يشمل زيادات Attack/Defense الثابتة الناتجة عن Imbuement.":"Estimate of gear Health/Lethality from enhancement and mastery. Flat Attack/Defense Imbuement bonuses are not included."}</p>{requiredMastery>0&&<p className={masteryReady?"text-xs text-emerald-400":"text-xs text-amber-400"}>{ar?"الـMastery المطلوبة للهدف: ":"Mastery required for target: "}{requiredMastery}{masteryReady?" ✓":ar?" — زوّد الـMastery قبل الوصول للهدف":" — raise Mastery before reaching this target"}</p>}
+   <div className="grid gap-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+    <div className={`flex min-h-44 flex-col items-center justify-center rounded-2xl border-2 p-4 text-center ${Number(targetEnhancement)>=101?"border-rose-500 bg-rose-500/10":Number(targetEnhancement)>0?"border-violet-400 bg-violet-500/10":"border-emerald-500 bg-emerald-500/10"}`}>
+     <span className="text-6xl">{({Helmet:"🪖",Gloves:"🧤",Chest:"🛡️",Boots:"🥾"} as any)[slot]}</span>
+     <b className="mt-2">{ar?({Helmet:"الخوذة",Gloves:"القفازات",Chest:"الدرع",Boots:"الحذاء"} as any)[slot]:slot}</b>
+     <p className="mt-1 text-sm font-semibold">{ar?"معاينة بعد الترقية":"Upgrade preview"} · +{targetEnhancement}</p>
+     <p className="text-xs text-muted">{Number(targetEnhancement)>=101?"Red Imbuement":Number(targetEnhancement)>0?"Mythic Gear":"Base Gear"} · Mastery {targetMastery}</p>
+    </div>
+    <div className="space-y-3">
+     <div className="flex items-center justify-between"><b className="text-sm">{ar?"تعديل القطعة المحددة":"Selected piece settings"}</b><Badge>{slot}</Badge></div>
+     <div className="grid grid-cols-2 gap-3">
+      <Field label={ar?"التطوير الحالي":"Current enhancement"}><Input type="number" min="0" max="200" value={enhancement} onChange={e=>E(e.target.value)}/></Field>
+      <Field label="Mastery"><Input type="number" min="0" max="20" value={mastery} onChange={e=>M(e.target.value)}/></Field>
+      <Field label={ar?"التطوير المستهدف":"Target enhancement"}><Input type="number" min="0" max="200" value={targetEnhancement} onChange={e=>TE(e.target.value)}/></Field>
+      <Field label={ar?"Mastery المستهدف":"Target mastery"}><Input type="number" min="0" max="20" value={targetMastery} onChange={e=>TM(e.target.value)}/></Field>
+     </div>
+    </div>
+   </div>
+   <div className="rounded-xl bg-panel2 p-3 text-sm"><div className="grid grid-cols-2 gap-2"><p>{ar?"قيمة القطعة الحالية":"Current piece stat"}: <b>{currentStat.toFixed(2)}%</b></p><p>{ar?"بعد الترقية":"After upgrade"}: <b>{projected.toFixed(2)}%</b></p></div><p className="mt-2 text-emerald-400">{ar?"الزيادة المتوقعة":"Projected gain"}: <b>+{(projected-currentStat).toFixed(2)} نقطة مئوية</b></p><p>{ar?(affectedStat==="health"?"الصحة بعد الترقية":"الفتك بعد الترقية"):(affectedStat==="health"?"Health after upgrade":"Lethality after upgrade")}: <b>{projectedTotal===null?"—":projectedTotal.toFixed(2)+"%"}</b></p></div>
+   <p className="text-xs text-muted">{ar?"المعاينة اللونية: أخضر للقطعة غير المطورة، بنفسجي لمستويات Mythic حتى 100، وأحمر من 101 بعد الصعود. الأيقونات توضيحية وليست صورًا رسمية للعبة.":"Visual preview: green for unupgraded, purple for Mythic enhancement through 100, and red from 101 after ascension. Icons are illustrative, not official in-game art."}</p>
+   {requiredMastery>0&&<p className={masteryReady?"text-xs text-emerald-400":"text-xs text-amber-400"}>{ar?"الـMastery المطلوبة للهدف: ":"Mastery required for target: "}{requiredMastery}{masteryReady?" ✓":ar?" — زوّد الـMastery قبل الوصول للهدف":" — raise Mastery before reaching this target"}</p>}
   </Card>
   {hero?.rarity==="Mythic"&&<Card className="space-y-3">
    <h3 className="font-semibold">{ar?"سلاح البطل الحصري":"Hero Exclusive Weapon"}</h3>
