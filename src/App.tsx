@@ -36,7 +36,7 @@ const routeTree = rootRoute.addChildren([
  createRoute({getParentRoute:()=>rootRoute,path:"/timeline",component:KingdomTimelinePage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/settings",component:SettingsRoute}),
 ]);
-const router=createRouter({routeTree,basepath:import.meta.env.BASE_URL==="."||import.meta.env.BASE_URL==="./"?"/":import.meta.env.BASE_URL.replace(/\\/$/,"")});
+const router=createRouter({routeTree,basepath:import.meta.env.BASE_URL==="."||import.meta.env.BASE_URL==="./"?"/":import.meta.env.BASE_URL.slice(0,-1)});
 declare module "@tanstack/react-router" { interface Register { router: typeof router } }
 
 export default function App() {
