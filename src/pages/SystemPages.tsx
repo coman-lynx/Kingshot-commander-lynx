@@ -98,9 +98,16 @@ export function SettingsPage({onLanguageChange}:{onLanguageChange:(l:Language)=>
   try {
    const tables=["player_accounts","account_records","account_change_log","account_snapshots","account_sync_runs"] as const;
    const entries=await Promise.all(tables.map(async table=>{
-    const {data,error}=await supabase.from(table).select("*");
-    if(error)throw error;
-    return [table,data??[]] as const;
+    const rows: unknown[]=[];
+    const pageSize=1000;
+    for(let from=0;;from+=pageSize){
+     const {data,error}=await supabase.from(table).select("*").order("id",{ascending:true}).range(from,from+pageSize-1);
+     if(error)throw error;
+     const page=data??[];
+     rows.push(...page);
+     if(page.length<pageSize)break;
+    }
+    return [table,rows] as const;
    }));
    const payload={exported_at:new Date().toISOString(),...Object.fromEntries(entries)};
    const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
