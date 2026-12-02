@@ -294,8 +294,8 @@ const GOVERNOR_CHARM_STEPS:any[]=[
  ...GOVERNOR_CHARM_BASE_STEPS.slice(5).flatMap((x:any,i:number)=>Array.from({length:5},(_,n)=>[x[0]/5,x[1]/5,x[2]/5,x[3]/5,x[4]/5,n===4?"Level "+(i+6):"Level "+(i+5)+" · "+(n+1)+"/5"]))
 ];
 const CHARM_EVENT_MULTIPLIERS={hog:3500,kvk:70,sg:70,brawl:45,officer:70};
-function governorCharmImage(troop:string,level:number){const quality=level<=2?1:level<=4?3:level<=7?5:8;const family=troop==="Infantry"?"infantry":troop==="Archers"?"archer":"cavalry";return `https://kingshot.net/images/governor-charms/${family}-level-${quality}.png`;}
-function governorCharmQuality(level:number,ar:boolean){const q=level<=2?{en:"Uncommon",ar:"غير شائع",cls:"text-slate-300"}:level<=4?{en:"Rare",ar:"نادر",cls:"text-sky-400"}:level<=7?{en:"Epic",ar:"ملحمي",cls:"text-violet-400"}:{en:"Mythic",ar:"أسطوري",cls:"text-amber-300"};return {...q,label:ar?q.ar:q.en};}
+function governorCharmDisplayLevel(stepIndex:number){if(stepIndex<=0)return 0;if(stepIndex<=5)return stepIndex;return 5+Math.ceil((stepIndex-5)/5);}\nfunction governorCharmImage(troop:string,stepIndex:number){const level=governorCharmDisplayLevel(stepIndex);const quality=level<=2?1:level<=4?3:level<=7?5:8;const family=troop==="Infantry"?"infantry":troop==="Archers"?"archer":"cavalry";return `https://kingshot.net/images/governor-charms/${family}-level-${quality}.png`;}
+function governorCharmQuality(stepIndex:number,ar:boolean){const level=governorCharmDisplayLevel(stepIndex);const q=level<=2?{en:"Uncommon",ar:"غير شائع",cls:"text-slate-300"}:level<=4?{en:"Rare",ar:"نادر",cls:"text-sky-400"}:level<=7?{en:"Epic",ar:"ملحمي",cls:"text-violet-400"}:{en:"Mythic",ar:"أسطوري",cls:"text-amber-300"};return {...q,label:ar?q.ar:q.en};}
 const GOVERNOR_CHARM_SLOTS=[
  {key:"hood",piece:"Hood",arPiece:"غطاء الرأس",troop:"Cavalry",type:"Keenness",arType:"الحِدّة",icon:"https://kingshotoptimizer.com/images/charms-cards/cavalry_lvl1.webp"},
  {key:"charmstone",piece:"Charmstone",arPiece:"حجر التعويذة",troop:"Cavalry",type:"Keenness",arType:"الشراسة",icon:"https://kingshotoptimizer.com/images/charms-cards/cavalry_lvl1.webp"},
@@ -403,7 +403,7 @@ const GOVERNOR_GEAR_CALCULATOR_STEPS=GOVERNOR_GEAR_STEPS.flatMap((row,index)=>{
 });
 
 const GOVERNOR_GEAR_SET_BONUSES=[2,2.5,3,3.5,4,4.5,...Array(4).fill(5),...Array(4).fill(6),...Array(4).fill(7),...Array(4).fill(8),...Array(4).fill(9),...Array(4).fill(10),...Array(4).fill(12),...Array(4).fill(14),...Array(4).fill(16.5),...Array(4).fill(19.5),...Array(4).fill(23),...Array(4).fill(26.5),...Array(4).fill(30)];
-function governorGearBaseTierIndex(stepIndex:number){if(stepIndex<=26)return Math.max(0,stepIndex-1);return 25+Math.floor((stepIndex-26)/5);}
+function governorGearBaseTierIndex(stepIndex:number){if(stepIndex<=26)return Math.max(0,stepIndex-1);return 26+Math.floor((stepIndex-27)/5);}
 function governorGearTierKey(stepIndex:number){if(stepIndex<=0)return "none";const base=governorGearBaseTierIndex(stepIndex);return (GOVERNOR_GEAR_NAMES[base]??"unknown").replace(/ ★.*$/,"");}
 function calculateGovernorGearSetBonuses(levels:number[]){const groups=new Map<string,number[]>();for(const level of levels){const key=governorGearTierKey(level);if(key!=="none"){const group=groups.get(key)??[];group.push(level);groups.set(key,group);}}let defense=0,attack=0,defenseTier="",attackTier="";for(const [tier,members] of groups){if(members.length<3)continue;const minLevel=Math.min(...members);const base=governorGearBaseTierIndex(minLevel);const bonus=GOVERNOR_GEAR_SET_BONUSES[base]??0;if(bonus>defense){defense=bonus;defenseTier=tier;}if(members.length===6&&bonus>attack){attack=bonus;attackTier=tier;}}return {defense,attack,defenseTier,attackTier};}
 const GOVERNOR_GEAR_SLOTS=[{key:"cap",name:"Hood",arName:"غطاء الرأس",troop:"Cavalry",image:"https://kingshotoptimizer.com/images/governor-gear-cards/cavalry_gear_1_green_t0_s0.webp"},{key:"watch",name:"Charmstone",arName:"حجر التعويذة",troop:"Cavalry",image:"https://kingshotoptimizer.com/images/governor-gear-cards/cavalry_gear_2_green_t0_s0.webp"},{key:"coat",name:"Cloak",arName:"العباءة",troop:"Infantry",image:"https://kingshotoptimizer.com/images/governor-gear-cards/infantry_gear_1_green_t0_s0.webp"},{key:"pants",name:"Breeches",arName:"السروال",troop:"Infantry",image:"https://kingshotoptimizer.com/images/governor-gear-cards/infantry_gear_2_green_t0_s0.webp"},{key:"belt",name:"Ring",arName:"الخاتم",troop:"Archers",image:"https://kingshotoptimizer.com/images/governor-gear-cards/archery_gear_1_green_t0_s0.webp"},{key:"weapon",name:"Staff",arName:"العصا",troop:"Archers",image:"https://kingshotoptimizer.com/images/governor-gear-cards/archery_gear_2_green_t0_s0.webp"}];
@@ -416,7 +416,7 @@ function governorGearDetails(stepIndex:number){
  const partial=stepIndex>26?(stepIndex-26)%5:0;
  return {tier,stars,label:tier>0?`T${tier}_${stars}`:"",progress:partial>0?`${partial}/5`:""};
 }
-function governorGearImage(slotKey:string,stepIndex:number){
+function governorGearStepLabel(stepIndex:number,ar:boolean){const step=GOVERNOR_GEAR_CALCULATOR_STEPS[stepIndex-1];if(!step)return ar?"غير مصنوع":"Not crafted";const baseName=governorGearName(step.name,ar);const details=governorGearDetails(stepIndex);return details.tier>0?`${baseName} · T${details.tier}_${details.stars}${details.progress?" · "+details.progress:""}`:baseName;}\nfunction governorGearImage(slotKey:string,stepIndex:number){
  if(stepIndex<=0)return GOVERNOR_GEAR_SLOTS.find(x=>x.key===slotKey)?.image??"";
  const base=governorGearBaseTierIndex(stepIndex);
  const color=base<=1?"green":base<=5?"blue":base<=13?"purple":base<=29?"gold":"red";
@@ -444,7 +444,7 @@ export function GovernorGearCalculatorPage(){
  const targetSetBonuses=calculateGovernorGearSetBonuses(rows.map(x=>x.target));
  const save=useMutation({mutationFn:async()=>{if(!activeAccount)throw Error("No active account");const payload={record_name:"Governor Gear Plan",data:{pieces:plans,event,inventory:{satin:Number(owned.satin)||0,threads:Number(owned.threads)||0,vision:Number(owned.vision)||0},updated_at:new Date().toISOString()}};const old=await supabase.from("account_records").select("id").eq("account_id",activeAccount.id).eq("category","governor_gear").eq("record_name",payload.record_name).maybeSingle();const res=old.data?await supabase.from("account_records").update({data:payload.data}).eq("id",old.data.id).eq("account_id",activeAccount.id):await supabase.from("account_records").insert({account_id:activeAccount.id,category:"governor_gear",...payload});if(res.error)throw res.error;},onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"governor_gear"]});toast.success(ar?"تم حفظ الخطة في الحساب النشط":"Plan saved to active account");},onError:e=>toast.error(e.message)});
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
- const labels=[ar?"غير مصنوع":"Not crafted",...GOVERNOR_GEAR_CALCULATOR_STEPS.map(step=>governorGearName(step.name,ar))];
+ const labels=[ar?"غير مصنوع":"Not crafted",...GOVERNOR_GEAR_CALCULATOR_STEPS.map((step,i)=>governorGearStepLabel(i+1,ar))];
  return <div className="space-y-4">
   <div><h2 className="text-xl font-bold">{ar?"حاسبة عتاد الحاكم":"Governor Gear Calculator"}</h2><p className="text-sm text-muted">{ar?"خطط لكل قطعة بشكل مستقل، واحسب المواد والقوة ونقاط الحدث للقطع الست.":"Plan all six pieces independently and calculate materials, power and event points."}</p></div>
   <Card className="space-y-3">
