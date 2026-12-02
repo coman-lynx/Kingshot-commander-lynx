@@ -22,7 +22,7 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 
 ## Research planner coverage
 
-- The research planner is connected to the shared read-only game reference catalog and saves each player’s current/target level, research speed and inventory under that player’s selected account.
+- The research planner currently loads its War Academy basic and Advanced Truegold trees from bundled JSON assets (`src/data/war-academy-basic.json` and `src/data/war-academy-advanced.json`) and saves each player’s current/target levels, research speed and inventory under that player’s selected account. These research payloads are not yet served from the shared Supabase reference catalog.
 - Ordinary Academy and Alliance research are out of scope. The active planner covers basic War Academy (Infantry, Cavalry, Archers) and Advanced War Academy only. The basic dataset contains 30 technologies / 264 levels and the advanced dataset contains 92 technologies / 1,010 levels. Both include per-level cost and duration entries. The basic per-level timing audit is still partial, so durations should be checked against the live game before committing major speedups.
 
 - Hero Gear reference data includes 201 enhancement XP target-level entries, six rarity caps, merge XP values, Purple/Gold/Red percentage formulas, 20 mastery levels, ascension/imbuement gates and 10 exclusive-weapon widget costs. Flat per-slot Conquest stats and power remain unavailable.
