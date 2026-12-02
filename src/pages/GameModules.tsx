@@ -68,7 +68,7 @@ const HERO_GEAR_RARITIES=[
  {key:"Gold",colorEn:"Gold",colorAr:"ذهبي",en:"Mythic",ar:"أسطوري",border:"border-amber-400",bg:"bg-amber-400/10",text:"text-amber-300",max:100},
  {key:"Red",colorEn:"Red",colorAr:"أحمر",en:"Legendary",ar:"أسطوري أحمر",border:"border-rose-500",bg:"bg-rose-500/10",text:"text-rose-400",max:200}
 ];
-function inferHeroGearQuality(quality:any,level:number,mastery:number){
+function inferHeroGearQuality(quality:any,level:number,_mastery:number){
  const q=String(quality??"").toLowerCase();
  const aliases:any={grey:"Grey",gray:"Grey",white:"Grey",green:"Green",blue:"Blue",purple:"Purple",epic:"Purple",gold:"Gold",mythic:"Gold",red:"Red",legendary:"Red",imbued:"Red"};
  if(aliases[q])return aliases[q];
