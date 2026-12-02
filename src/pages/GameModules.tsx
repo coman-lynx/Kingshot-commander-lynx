@@ -293,31 +293,29 @@ export function GovernorCharmCalculatorPage(){
  return <div className="space-y-4">
   <div><h2 className="text-xl font-bold">{ar?"حاسبة تمائم الحاكم":"Governor Charm Calculator"}</h2><p className="text-sm text-muted">{ar?"18 تميمة موزعة على 6 قطع؛ كل قطعة 3 تمائم. حدّد كل تميمة وحدها أو استخدم أدوات التطوير الجماعي.":"18 charms across 6 gear pieces, with 3 charms per piece. Set each charm individually or use independent bulk-upgrade tools."}</p></div>
   <Card className="space-y-3">
-   <h3 className="font-semibold">{ar?"تطوير جماعي — كل أداة مستقلة":"Bulk upgrade — independent controls"}</h3>
-   <div className="grid gap-3 sm:grid-cols-2">
-    {rows.map(slot=><div key={slot.key} className="rounded-xl bg-panel2 p-3 space-y-2">
-      <div className="flex items-center gap-2"><img src={slot.icon} alt={slot.type+" charm"} className="h-10 w-10 object-contain"/><div><b>{slot.piece}</b><p className="text-xs text-muted">{troopLabel[slot.troop]} · {slot.type} Charm · 3/3</p></div></div>
-      <div className="flex gap-2"><select className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={pieceTargets[slot.key]??0} onChange={e=>setPieceTargets((p:any)=>({...p,[slot.key]:Number(e.target.value)}))}>{labels.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select><Button size="sm" variant="secondary" onClick={()=>applyPiece(slot.key)}>{ar?"تطبيق على الثلاثة":"Apply to 3"}</Button></div>
-    </div>)}
-   </div>
-   <div className="grid gap-3 sm:grid-cols-3">
-    {troopGroups.map(troop=><div key={troop} className="rounded-xl border border-line p-3 space-y-2"><b className="text-sm">{troopLabel[troop]} · 6 {ar?"تمائم":"charms"}</b><select className="h-9 w-full rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={troopTargets[troop]} onChange={e=>setTroopTargets((p:any)=>({...p,[troop]:Number(e.target.value)}))}>{labels.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select><Button size="sm" variant="secondary" onClick={()=>applyTroop(troop)}>{ar?"تطبيق على الستة":"Apply to 6"}</Button></div>)}
-   </div>
-   <div className="rounded-xl border border-line p-3 space-y-2"><b className="text-sm">{ar?"كل التمائم الـ18":"All 18 charms"}</b><div className="flex gap-2"><select className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={allTarget} onChange={e=>setAllTarget(Number(e.target.value))}>{labels.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select><Button size="sm" variant="primary" onClick={()=>applyKeys(rows.flatMap(x=>x.charms.map((c:any)=>c.key)),allTarget)}>{ar?"تطبيق على الكل":"Apply to all 18"}</Button></div></div>
-  </Card>
-  <Card className="space-y-3">
-   <h3 className="font-semibold">{ar?"القطع الست — 3 / 3 لكل قطعة":"Six gear pieces — 3 / 3 each"}</h3>
-   {rows.map(slot=><div key={slot.key} className="space-y-3 rounded-xl bg-panel2 p-3">
-    <div className="flex items-center gap-3"><img src={slot.icon} alt={slot.type+" charm icon"} className="h-12 w-12 object-contain"/><div><b>{slot.piece}</b><p className="text-xs text-muted">{troopLabel[slot.troop]} · {slot.type} Charm · 3 / 3</p></div><div className="ml-auto text-right text-xs text-muted">{nf(slot.total.guides)} Guides<br/>{nf(slot.total.designs)} Designs</div></div>
-    <div className="grid gap-2 sm:grid-cols-3">
-     {slot.charms.map((charm:any)=><div key={charm.key} className="rounded-lg border border-line p-2">
-      <div className="mb-2 flex items-center gap-2"><img src={slot.icon} alt="" className="h-7 w-7 object-contain"/><b className="text-xs">{ar?"تميمة":"Charm"} {charm.number}</b></div>
-      <Field label={ar?"الحالي":"Current"}><select className="h-9 w-full rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={charm.current} onChange={e=>updatePlan(charm.key,"current",e.target.value)}>{labels.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select></Field>
-      <Field label={ar?"المستهدف":"Target"}><select className="h-9 w-full rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={charm.target} onChange={e=>updatePlan(charm.key,"target",e.target.value)}>{labels.map(x=><option key={x.value} value={x.value} disabled={x.value<charm.current}>{x.label}</option>)}</select></Field>
-      <p className="mt-2 text-xs text-muted">{nf(charm.total.guides)} Guides · {nf(charm.total.designs)} Designs · {nf(charm.total.power)} Power</p><p className="text-xs text-muted">+{charm.total.stats.toFixed(2)}% H/L</p>
-     </div>)}
-    </div>
-   </div>)}
+   <h3 className="font-semibold">{ar?"مستويات التمائم حسب القوات":"Charm levels by troop type"}</h3>
+   <p className="text-xs text-muted">{ar?"كل سطر يعرض 3 تمائم للقطعة الأولى / 3 تمائم للقطعة الثانية. اضغط تعديل لتغيير المستويات.":"Each line shows 3 charms on the first gear piece / 3 on the second. Open Edit to change levels."}</p>
+   {troopGroups.map(troop=>{const troopRows=rows.filter(x=>x.troop===troop);const currentSummary=troopRows.map(slot=>slot.charms.map((c:any)=>{const label=c.current===0?"0":String(GOVERNOR_CHARM_STEPS[c.current-1]?.[5]??c.current).replace(/^Level /,"").replace(" · ",".");return label;}).join("-")).join(" / ");return <div key={troop} className="rounded-xl border border-line bg-panel2 p-3 space-y-3">
+    <div className="flex flex-wrap items-center justify-between gap-2"><div><b>{troopLabel[troop]}</b><p className="text-xs text-muted">{ar?"المستوى الحالي":"Current levels"}</p></div><b className="font-mono text-lg tracking-wide">{currentSummary}</b></div>
+    <div className="flex flex-wrap items-center gap-2"><select className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={troopTargets[troop]} onChange={e=>setTroopTargets((p:any)=>({...p,[troop]:Number(e.target.value)}))}>{labels.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select><Button size="sm" variant="secondary" onClick={()=>applyTroop(troop)}>{ar?"تطبيق على الستة":"Apply to all 6"}</Button></div>
+    <details className="rounded-lg border border-line p-3">
+     <summary className="cursor-pointer text-sm font-medium">{ar?"تعديل التمائم الست":"Edit the 6 charms"}</summary>
+     <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      {troopRows.map(slot=><div key={slot.key} className="space-y-2 rounded-lg bg-panel p-3">
+       <b className="text-sm">{ar?(slot.key==="hood"?"الغطاء":"القطعة الثانية"):(slot.key==="hood"?"Hood":"Second gear piece")}</b>
+       {slot.charms.map((charm:any)=><div key={charm.key} className="grid grid-cols-[auto_1fr_1fr] items-center gap-2">
+        <span className="text-xs text-muted">{ar?"تميمة":"Charm"} {charm.number}</span>
+        <Field label={ar?"الحالي":"Current"}><select className="h-9 w-full rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={charm.current} onChange={e=>updatePlan(charm.key,"current",e.target.value)}>{labels.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select></Field>
+        <Field label={ar?"المستهدف":"Target"}><select className="h-9 w-full rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={charm.target} onChange={e=>updatePlan(charm.key,"target",e.target.value)}>{labels.map(x=><option key={x.value} value={x.value} disabled={x.value<charm.current}>{x.label}</option>)}</select></Field>
+       </div>)}
+      </div>)}
+     </div>
+    </details>
+   </div>;})}
+   <details className="rounded-lg border border-line p-3">
+    <summary className="cursor-pointer text-sm font-medium">{ar?"تطوير كل التمائم الـ18 معًا":"Bulk upgrade all 18 charms"}</summary>
+    <div className="mt-3 flex flex-wrap gap-2"><select className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-[#0b1422] px-2 text-xs" value={allTarget} onChange={e=>setAllTarget(Number(e.target.value))}>{labels.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select><Button size="sm" variant="primary" onClick={()=>applyKeys(rows.flatMap(x=>x.charms.map((c:any)=>c.key)),allTarget)}>{ar?"تطبيق على الكل":"Apply to all 18"}</Button></div>
+   </details>
   </Card>
   <Card className="space-y-3">
    <h3 className="font-semibold">{ar?"المخزون والحدث":"Inventory & event"}</h3>
