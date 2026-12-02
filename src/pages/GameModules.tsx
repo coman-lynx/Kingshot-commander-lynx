@@ -620,15 +620,6 @@ const BUILDING_POWER:any={
  "Stable":[400,760,1300,2020,3100,4720,7060,9400,11740,15140,18540,21940,27680,33420,39160,47240,55320,63400,74880,86360,97840,115060,132280,149500,166720,192020,217320,242620,267920,304700],
  "Range":[400,760,1300,2020,3100,4720,7060,9400,11740,15140,18540,21940,27680,33420,39160,47240,55320,63400,74880,86360,97840,115060,132280,149500,166720,192020,217320,242620,267920,304700]
 };
-const BUILDING_EVENT_POINTS={
- hog30:{gold:100000,tempered:1500000,speed:1500,power:30},
- hog45:{gold:100000,tempered:1500000,speed:1500,power:45},
- sg:{gold:2000,tempered:30000,speed:30,power:0},
- kvk:{gold:2000,tempered:30000,speed:30,power:0},
- brawl:{gold:1250,tempered:18750,speed:18,power:0},
- powerup:{gold:0,tempered:0,speed:0,power:1},
- plancity:{gold:0,tempered:0,speed:0,power:1}
-};
 const fmtBuildTime=(seconds:number)=>{const n=Math.max(0,Math.floor(seconds));const d=Math.floor(n/86400),h=Math.floor(n%86400/3600),m=Math.floor(n%3600/60);return [d?d+"d":"",h?h+"h":"",m?m+"m":""].filter(Boolean).join(" ")||"0m";};
 export function BuildingsUpgradeCalculatorPage(){
  const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
@@ -753,7 +744,7 @@ export function BuildingsUpgradeCalculatorPage(){
   </Card>
   <div className="grid gap-3 xl:grid-cols-2">
    {buildingOrder.map(name=>{
-    const options=levelOptions(name);const p=plans[name]??{current:0,target:0};const result=buildingResults[name];const hasTG=isTGBuilding(name);const maxIndex=rowsByBuilding[name].max;
+    const options: {value:number;label:string}[]=levelOptions(name);const p=plans[name]??{current:0,target:0};const result=buildingResults[name];const hasTG=isTGBuilding(name);
     return <Card key={name} className="space-y-3">
      <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">{ar?buildingAr[name]:name}</h3><Badge>{hasTG?(ar?"Truegold حتى TG8":"Truegold to TG8"):(ar?"مستويات عادية":"Normal levels")}</Badge></div>
      <div className="grid grid-cols-2 gap-2">
