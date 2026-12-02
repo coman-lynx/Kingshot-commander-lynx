@@ -173,9 +173,28 @@ export function MysticTrialsPlannerPage() {
   const q = useSavedRecords(activeAccount?.id, "mystery_trials");
   const [values, setValues] = useState<Record<string,string>>({});
   const [notes, setNotes] = useState("");
+  const [trialKey, setTrialKey] = useState("molten");
+  const [trialStage, setTrialStage] = useState("1-1");
+  const [trialSplit, setTrialSplit] = useState("50 / 20 / 30");
+  const [trialOutcome, setTrialOutcome] = useState("win");
+  const [trialTroops, setTrialTroops] = useState("150000");
+  const [trialStamp, setTrialStamp] = useState(() => new Date().toISOString());
   const saved = q.data ?? [];
   const current = saved.find(r=>r.record_name==="Mystic Trials Progress");
   const data = (current?.data ?? {}) as any;
+  const trialRuns = saved.filter(r => (r.data as any).tool === "mystic_trial_empirical");
+  const trialRunSave = useSaveRecord(activeAccount?.id ?? "", "mystery_trials", `Trial ${trialKey} ${trialStage} ${trialStamp}`, {
+    tool: "mystic_trial_empirical", trial: trialKey, stage: trialStage, split: trialSplit, outcome: trialOutcome,
+    troops: Math.max(0, numberValue(trialTroops)), recorded_at: trialStamp,
+  }, () => setTrialStamp(new Date().toISOString()));
+  const splitStats = TRIAL_SPLITS.map(split => {
+    const matches = trialRuns.filter(r => {
+      const d = r.data as any;
+      return d.trial === trialKey && d.stage === trialStage && d.split === split.label;
+    });
+    const wins = matches.filter(r => (r.data as any).outcome === "win").length;
+    return { ...split, matches: matches.length, wins, rate: matches.length ? wins / matches.length : -1 };
+  }).filter(s => s.matches > 0).sort((a,b) => b.rate - a.rate || b.matches - a.matches);
   const save = useSaveRecord(activeAccount?.id ?? "", "mystery_trials", "Mystic Trials Progress", {
     floors: Object.fromEntries(trialFloors.map(f=>[f.key, {
       completed: Math.max(0,numberValue(values[f.key] ?? data.floors?.[f.key]?.completed)),
