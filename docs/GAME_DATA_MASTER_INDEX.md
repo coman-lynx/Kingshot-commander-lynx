@@ -88,28 +88,38 @@ Every calculator must provide:
 
 Unknown data must be labelled unavailable or provisional, never guessed. Do not copy third-party proprietary code; independently implement using verified game facts and formulas.
 
-## App gaps observed at review
+## Current app coverage and known gaps
 
-- `/research` now uses a unified data-driven research planner for Academy, War Academy, Advanced Truegold and Alliance. It calculates per-level costs, time, power, speed-adjusted time, inventory shortages and saves per-account plans. Academy data currently contains only two seed technologies / six levels; the remaining complete datasets still need import.
-- `/resources` is a SimpleTrackerPage.
-- `/mystery-trials` is a SimpleTrackerPage, not a team optimizer.
-- `/upgrade-planner` is a SimpleTrackerPage.
-- `/pet-planner` now calculates Generation 1–7 breakthrough materials and event points using cumulative milestone differences, compares inventory, and saves per-account plans. Per-level food XP and random refinement remain pending. `/pets` continues to track owned pet level/skill.
-- `/hero-shards` now calculates 30 star tiers, recruitment, hero-specific/universal shard shortages and Grow Your Heroes points. Skill-book calculator remains incomplete.
-- Troop training exists; multi-mode train/promote/speedup and event score coverage need validation.
-- Hero Gear planner now reads enhancement XP, mastery, imbuement and widget costs from the shared Supabase reference tables. It shows sourced percentage previews only for Purple, Gold and Red; flat per-slot Conquest stats/power and unsupported lower-rarity percentages remain unavailable.
-- Governor gear and charms calculators exist; validate every source value, fractional step, event rate and set-bonus boundary.
+- `/research` is a data-driven War Academy planner using bundled JSON assets, not the Supabase shared reference catalog. Basic War Academy contains 30 technologies / 264 levels; Advanced Truegold contains 92 technologies / 1,010 levels. It saves per-account current/target levels, research speed and inventory. The basic timing audit is still partial; advanced access requires TG8 and explicit in-game unlock confirmation.
+- `/mystery-trials` tracks all six tower progress values and records observed troop-split outcomes. It enumerates 231 possible 5% splits and ranks only splits with actual saved outcomes for the selected tower/stage. It does not simulate battles, predict wins, or recommend hero lineups. The static tower notes and starter ratios are community references, not guarantees.
+- `/formations` saves attack/defense/rally/custom troop ratios and optional march size. It validates ratios total 100%; it is not a battle simulator.
+- `/resources` and `/upgrade-planner` are manual record trackers, not automated inventory or upgrade calculators.
+- `/pet-planner` reads the shared Supabase pet dataset (14 pets, Generations 1–7, 117 cumulative breakthrough milestones), calculates material differences and event points, and saves per-account plans. Per-level Pet Food XP and random refinement remain excluded.
+- `/hero-shards` calculates 30 star tiers, recruitment exceptions, universal-shard exceptions and community-sourced event scoring. Skill-book progression is not implemented.
+- Hero Gear covers enhancement XP, mastery, imbuement and exclusive-weapon widget costs. Exact flat per-slot Conquest stats/power and lower-rarity stat formulas remain unavailable.
+- Governor Gear and Charms calculators are present, but intermediate fractional progression costs/stats and some set-bonus boundaries remain provisional pending direct in-game verification.
+- Building and Truegold data has gaps: some building tiers, Truegold stages, resource/time/power fields and event scoring remain unavailable and must stay visibly unavailable rather than estimated.
+- Live game sync is not connected. The Sync page is an honest status/history surface; player data is entered manually.
+- The shared Supabase reference catalog currently has 24 domains: 1 verified, 3 catalogued, 6 partial and 14 pending import. Several catalogue entries are roadmap placeholders rather than calculator-ready datasets.
 
-## Release blockers
+## Release blockers and operational follow-up
 
-1. Test signup, sign-in, OAuth redirect, session restore and sign-out on web and mobile.
-2. Verify strict cross-user isolation and active-account switching for every saved category.
-3. Verify every calculator with known in-game examples and source fixtures.
+1. Test signup, sign-in, password reset, email confirmation, OAuth redirect, session restore and sign-out on web and mobile. Google OAuth provider configuration still requires verification.
+2. Verify strict cross-user isolation and active-account switching for every saved category with two dedicated test users.
+3. Verify every calculator against known in-game examples and source fixtures, especially partial building/Truegold, Governor Gear, Charms and War Academy timing data.
 4. Test save/reload, browser refresh, second device, export/import, snapshots and restore.
-5. Test mobile layouts, RTL/LTR, accessibility and error states.
-6. Resolve leaked-password protection warning after reviewing signup/password-change impact.
-7. Review the account_snapshots RLS initplan performance warning without changing ownership semantics.
-8. Verify the GitHub Pages deployment and the separate Supabase Edge Function deployment are both current.
+5. Test mobile layouts, RTL/LTR, accessibility, keyboard navigation and error states.
+6. Enable Supabase Leaked Password Protection after reviewing signup/password-change impact.
+7. Test the account deletion flow with a dedicated test account before production use.
+8. Verify both GitHub Pages and Supabase Edge Function deployments after each release. Review the active legacy `command-center-next` and public `html-test` functions for retirement; do not remove them until their use is confirmed.
+9. Add browser end-to-end tests; CI currently type-checks/builds but does not replace authenticated browser testing.
+
+## Supabase security review
+
+- All 7 public tables currently have RLS enabled and at least one policy. The account ownership model must remain unchanged.
+- Current Supabase issues report Leaked Password Protection disabled (warning) and 2 unused indexes (informational). Do not drop the indexes without workload evidence.
+- The earlier `account_snapshots` RLS initplan warning is no longer present in the current project issue report.
+- Public Edge Functions `command-center-web` (static assets) and `html-test` are configured without JWT verification; the authenticated API and account deletion functions require JWT. Review the test endpoint before production cleanup.
 
 ## Data safety
 
