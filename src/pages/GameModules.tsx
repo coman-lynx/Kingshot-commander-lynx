@@ -111,7 +111,90 @@ export function HeroGearPlannerPage(){
 }
 
 export function PetsManagerPage(){const {activeAccount,t,language}=useAppContext();const qc=useQueryClient();const q=useRecords(activeAccount?.id,"pets");const [edit,E]=useState<any>(null);const [level,L]=useState("");const [skillLevel,SL]=useState("");const records=q.data??[];const saved=new Map(records.map(r=>[r.record_name.toLowerCase(),r]));const m=useMutation({mutationFn:async()=>{const old=saved.get(edit.name.toLowerCase());const n=level===""?null:Number(level);const sn=skillLevel===""?null:Number(skillLevel);if(n!==null&&(!Number.isFinite(n)||n<0||n>edit.maxLevel))throw Error("Invalid level");if(sn!==null&&(!Number.isInteger(sn)||sn<0||sn>Math.floor(edit.maxLevel/10)))throw Error("Invalid skill level");const payload={record_name:edit.name,data:{...(old?.data??{}),pet_name:edit.name,generation:edit.generation,level:n,skill_level:sn,max_level:edit.maxLevel,skill:edit.skill}};const res=old?await supabase.from("account_records").update(payload).eq("id",old.id).eq("account_id",activeAccount!.id):await supabase.from("account_records").insert({account_id:activeAccount!.id,category:"pets",...payload});if(res.error)throw res.error;},onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"pets"]});E(null);toast.success(language==="ar"?"تم الحفظ":"Saved");},onError:e=>toast.error(e.message)});if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;return <div className="space-y-4"><div><h2 className="text-xl font-bold">{t("pets")}</h2><p className="text-sm text-muted">{language==="ar"?"الحيوانات والمهارات والمستوى الحالي":"Pets, signature skills and current levels"}</p></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{PETS.map(p=>{const d=(saved.get(p.name.toLowerCase())?.data??{}) as any;return <Card key={p.name}><div className="flex justify-between"><b><PawPrint className="mr-2 inline text-gold" size={16}/>{p.name}</b><div className="flex gap-1"><Badge>Gen {p.generation}</Badge>{d.owned===true&&<Badge>{language==="ar"?"مملوك":"Owned"}</Badge>}</div></div><p className="mt-3 min-h-12 text-xs leading-5 text-muted">{p.skill}</p><div className="mt-3 flex items-center justify-between text-sm"><span>{language==="ar"?"المستوى":"Level"}: {d.level??"—"} / {p.maxLevel} · {language==="ar"?"المهارة":"Skill"} {d.skill_level??(d.level==null?"—":Math.floor(Number(d.level)/10))}</span><Button size="sm" onClick={()=>{E(p);L(d.level==null?"":String(d.level));SL(d.skill_level==null?(d.level==null?"":String(Math.floor(Number(d.level)/10))):String(d.skill_level))}}>{language==="ar"?"تعديل":"Edit"}</Button></div></Card>})}</div><Dialog open={!!edit} onOpenChange={v=>!v&&E(null)} title={edit?.name??""}><div className="space-y-3"><Field label={language==="ar"?"مستوى المهارة (كل مستوى = 10 ليفل)":"Skill level (each level = 10 pet levels)"}><Input type="number" min="0" max={edit?Math.floor(edit.maxLevel/10):10} step="1" value={skillLevel} onChange={e=>{SL(e.target.value);if(e.target.value!==""&&Number.isFinite(Number(e.target.value)))L(String(Number(e.target.value)*10));}}/></Field><div className="space-y-2"><Field label={language==="ar"?"مستوى الحيوان (تلقائي ويمكن تعديله)":"Pet level (auto-filled, editable)"}><Input type="number" min="0" max={edit?.maxLevel} step="1" value={level} onChange={e=>{L(e.target.value);if(e.target.value!==""&&Number.isFinite(Number(e.target.value)))SL(String(Math.floor(Number(e.target.value)/10)));}}/></Field><div className="flex flex-wrap gap-2"><Button size="sm" onClick={()=>{if(edit){L(String(edit.maxLevel));SL(String(Math.floor(edit.maxLevel/10)));}}}>MAX · {edit?.maxLevel??""}</Button><Button size="sm" onClick={()=>{L("0");SL("0");}}>{language==="ar"?"إعادة ضبط":"Reset"}</Button></div></div><p className="text-xs text-muted">{language==="ar"?"تغيير مستوى المهارة يضبط الليفل تلقائيًا (5 ← 50، 3 ← 30)، ويمكنك تعديل الليفل يدويًا قبل الحفظ.":"Changing skill level auto-sets pet level (5 → 50, 3 → 30). You can still edit the pet level manually before saving."}</p><div className="flex justify-end gap-2"><Button onClick={()=>E(null)}>{t("cancel")}</Button><Button variant="primary" onClick={()=>m.mutate()}>{t("save")}</Button></div></div></Dialog></div>}
-export function TroopTrainingCalculatorPage(){const {language}=useAppContext();const ar=language==="ar";const [have,H]=useState("0"),[goal,G]=useState("10000"),[seconds,S]=useState(""),[cost,C]=useState(["","","",""]),[mode,M]=useState("train"),[troop,T]=useState("infantry"),[fromTier,F]=useState("T10"),[toTier,U]=useState("T11");const count=Math.max(0,Number(goal)-Number(have));const fmt=(v:number)=>{const d=Math.floor(v/86400),h=Math.floor(v%86400/3600),m=Math.floor(v%3600/60);return [d?d+"d":"",h?h+"h":"",m?m+"m":""].filter(Boolean).join(" ")||"0m"};return <div className="space-y-4"><h2 className="text-xl font-bold">{ar?"حاسبة تدريب وترقية القوات":"Troop Training & Promotion"}</h2><Card className="grid gap-3 sm:grid-cols-2"><Field label={ar?"العملية":"Operation"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={mode} onChange={e=>M(e.target.value)}><option value="train">{ar?"تدريب":"Train"}</option><option value="promote">{ar?"ترقية":"Promote"}</option></select></Field><Field label={ar?"نوع القوات":"Troop type"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={troop} onChange={e=>T(e.target.value)}><option value="infantry">{ar?"مشاة":"Infantry"}</option><option value="cavalry">{ar?"فرسان":"Cavalry"}</option><option value="archers">{ar?"رماة":"Archers"}</option></select></Field><Field label={ar?"من مستوى":"From tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={fromTier} onChange={e=>F(e.target.value)}>{Array.from({length:11},(_,i)=><option key={i} value={"T"+(i+1)}>T{i+1}</option>)}</select></Field><Field label={ar?"إلى مستوى":"To tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={toTier} onChange={e=>U(e.target.value)}>{Array.from({length:11},(_,i)=><option key={i} value={"T"+(i+1)}>T{i+1}</option>)}</select></Field><Field label={ar?"العدد الحالي":"Current count"}><Input type="number" value={have} onChange={e=>H(e.target.value)}/></Field><Field label={ar?"العدد المطلوب":"Target count"}><Input type="number" value={goal} onChange={e=>G(e.target.value)}/></Field><Field label={ar?"وقت تدريب الوحدة بالثواني":"Training seconds per troop"}><Input type="number" value={seconds} onChange={e=>S(e.target.value)}/></Field></Card><Card><p className="text-sm text-muted">{mode==="promote"?(ar?"العدد المطلوب ترقيته":"Troops to promote"):(ar?"العدد المطلوب تدريبه":"Troops to train")}</p><p className="text-2xl font-bold">{count.toLocaleString()}</p><p className="mt-1 text-xs text-muted">{troop} · {fromTier} → {toTier}</p><p className="mt-3 text-sm text-muted">{ar?"الوقت الإجمالي":"Total time"}: <b>{seconds===""?"—":fmt(count*Number(seconds))}</b></p></Card><Card><h3 className="mb-3 font-semibold">{ar?"تكلفة الوحدة الواحدة (أدخلها من اللعبة)":"Per-unit cost (enter in-game values)"}</h3><div className="grid grid-cols-2 gap-3">{["Food","Wood","Stone","Iron"].map((x,i)=><Field label={ar?["طعام","خشب","حجر","حديد"][i]:x}><Input type="number" value={cost[i]} onChange={e=>C(p=>p.map((v,j)=>j===i?e.target.value:v))}/></Field>)}</div><div className="mt-3 grid grid-cols-2 gap-2">{cost.map((v,i)=><p className="rounded-lg bg-panel2 p-3 text-sm">{ar?["إجمالي الطعام","إجمالي الخشب","إجمالي الحجر","إجمالي الحديد"][i]:"Total "+["Food","Wood","Stone","Iron"][i]}: <b>{v===""?"—":(count*Number(v)).toLocaleString()}</b></p>)}</div></Card></div>}
+const TROOP_TRAINING_DATA:any={
+ infantry:[
+ [36,27,7,2,12],[58,44,10,3,17],[92,69,17,4,24],[120,90,21,5,32],[156,117,27,6,44],[186,140,33,7,60],[279,210,49,11,83],[558,419,98,21,113],[1394,1046,244,51,131],[2788,2091,488,102,152],[6970,5228,1220,253,180]
+ ],
+ cavalry:[
+ [32,30,7,2,12],[51,48,10,3,17],[81,76,16,4,24],[105,99,21,5,32],[136,129,27,7,44],[163,154,32,8,60],[244,231,48,11,83],[488,461,95,22,113],[1220,1151,237,55,131],[2440,2301,474,109,152],[6099,5751,1185,271,180]
+ ],
+ archers:[
+ [23,34,6,2,12],[36,54,9,4,17],[58,86,15,5,24],[75,111,19,6,32],[97,144,24,8,44],[117,173,29,10,60],[175,258,44,14,83],[349,516,87,28,113],[872,1290,217,70,131],[1743,2579,433,140,152],[4357,6448,1081,349,180]
+ ]
+};
+const fmtTroopDuration=(seconds:number)=>{const n=Math.max(0,Math.floor(seconds));const d=Math.floor(n/86400),h=Math.floor(n%86400/3600),m=Math.floor(n%3600/60),s=n%60;return [d?d+"d":"",h?h+"h":"",m?m+"m":"",!d&&!h&&!m?s+"s":""].filter(Boolean).join(" ")||"0s";};
+const fmtTroopNumber=(n:number)=>Math.floor(Math.max(0,n)).toLocaleString();
+export function TroopTrainingCalculatorPage(){
+ const {language}=useAppContext();const ar=language==="ar";
+ const [operation,setOperation]=useState<"train"|"promote">("train");
+ const [calcMode,setCalcMode]=useState<"quantity"|"speedups">("quantity");
+ const [troop,setTroop]=useState<"infantry"|"cavalry"|"archers">("infantry");
+ const [fromTier,setFromTier]=useState(10);const [toTier,setToTier]=useState(11);
+ const [quantity,setQuantity]=useState("10000");const [available,setAvailable]=useState("10000");
+ const [speed,setSpeed]=useState("0");const [days,setDays]=useState("0");const [hours,setHours]=useState("0");const [minutes,setMinutes]=useState("0");
+ const rows=TROOP_TRAINING_DATA[troop] as number[][];
+ const target=rows[toTier-1];const source=rows[(operation==="promote"?fromTier:toTier)-1];
+ const validTier=operation==="train"||fromTier<toTier;
+ const speedPct=Math.max(0,Number(speed)||0);const speedFactor=1+speedPct/100;
+ const rawSpeedupSeconds=(Math.max(0,Number(days)||0)*86400)+(Math.max(0,Number(hours)||0)*3600)+(Math.max(0,Number(minutes)||0)*60);
+ const perTroopTime=operation==="promote"?Math.max(0,target[4]-source[4]):target[4];
+ const adjustedPerTroop=perTroopTime/speedFactor;
+ const wanted=Math.max(0,Math.floor(Number(quantity)||0));
+ const maxAvailable=Math.max(0,Math.floor(Number(available)||0));
+ const speedupTroops=adjustedPerTroop>0?Math.floor(rawSpeedupSeconds/adjustedPerTroop):0;
+ const resultCount=calcMode==="quantity"?wanted:(operation==="promote"?Math.min(speedupTroops,maxAvailable):speedupTroops);
+ const costPerTroop=operation==="promote"?target.slice(0,4).map((v:number,i:number)=>Math.max(0,v-source[i])):target.slice(0,4);
+ const totalCosts=costPerTroop.map((v:number)=>v*resultCount);
+ const totalAdjusted=adjustedPerTroop*resultCount;
+ const remainingSpeed=Math.max(0,rawSpeedupSeconds-totalAdjusted);
+ const resources=ar?["طعام","خشب","حجر","حديد"]:["Food","Wood","Stone","Iron"];
+ const troopNames=ar?{infantry:"مشاة",cavalry:"فرسان",archers:"رماة"}:{infantry:"Infantry",cavalry:"Cavalry",archers:"Archers"};
+ const resourceLabels=resources;
+ const setOperationMode=(v:"train"|"promote")=>{setOperation(v);setCalcMode("quantity");if(v==="promote"&&fromTier>=toTier)setFromTier(Math.max(1,toTier-1));};
+ return <div className="space-y-4">
+  <div><h2 className="text-xl font-bold">{ar?"حاسبة القوات":"Troop Calculator"}</h2><p className="text-sm text-muted">{ar?"اختار تدريب قوات جديدة أو ترقية قوات موجودة، والحسابات والموارد بتتحدد تلقائيًا من بيانات اللعبة.":"Choose fresh training or promote existing troops. Costs are calculated from game reference data."}</p></div>
+  <div className="grid grid-cols-2 gap-2">
+   <Button block variant={operation==="train"?"primary":"secondary"} onClick={()=>setOperationMode("train")}>{ar?"تدريب":"Training"}</Button>
+   <Button block variant={operation==="promote"?"primary":"secondary"} onClick={()=>setOperationMode("promote")}>{ar?"ترقية":"Upgrade"}</Button>
+  </div>
+  <Card className="space-y-3">
+   <div className="grid grid-cols-3 gap-2">{(["infantry","cavalry","archers"] as const).map(k=><Button key={k} block size="sm" variant={troop===k?"primary":"secondary"} onClick={()=>setTroop(k)}>{troopNames[k]}</Button>)}</div>
+   <div className="grid gap-3 sm:grid-cols-2">
+    {operation==="promote"&&<Field label={ar?"من مستوى الجنود":"Current troop tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={fromTier} onChange={e=>setFromTier(Number(e.target.value))}>{Array.from({length:10},(_,i)=><option key={i} value={i+1}>T{i+1}</option>)}</select></Field>}
+    <Field label={ar?"المستوى المستهدف":"Target tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={toTier} onChange={e=>setToTier(Number(e.target.value))}>{Array.from({length:11},(_,i)=><option key={i} value={i+1}>T{i+1}</option>)}</select></Field>
+    <Field label={ar?"سرعة التدريب من اللعبة (%)":"In-game training speed (%)"}><Input type="number" min="0" step="0.1" value={speed} onChange={e=>setSpeed(e.target.value)}/></Field>
+   </div>
+   {operation==="promote"&&!validTier&&<p className="text-sm text-red-400">{ar?"مستوى الترقية لازم يكون أعلى من المستوى الحالي.":"Target tier must be higher than current tier."}</p>}
+   <div className="grid grid-cols-2 gap-2 pt-1">
+    <Button block size="sm" variant={calcMode==="quantity"?"primary":"secondary"} onClick={()=>setCalcMode("quantity")}>{ar?"أحسب بالعدد":"By troop quantity"}</Button>
+    <Button block size="sm" variant={calcMode==="speedups"?"primary":"secondary"} onClick={()=>setCalcMode("speedups")}>{ar?"أحسب بالتسريعات":"By speedups"}</Button>
+   </div>
+   {calcMode==="quantity"?<div className="grid gap-3 sm:grid-cols-2">
+    <Field label={ar?(operation==="train"?"عدد الجنود اللي عايز تدربهم":"عدد الجنود اللي عايز ترقيهم"):(operation==="train"?"Troops to train":"Troops to upgrade")}><Input type="number" min="0" step="1" value={quantity} onChange={e=>setQuantity(e.target.value)}/></Field>
+    {operation==="promote"&&<Field label={ar?"عدد الجنود المتاحين عندك":"Available troops at current tier"}><Input type="number" min="0" step="1" value={available} onChange={e=>setAvailable(e.target.value)}/></Field>}
+   </div>:<div className="space-y-3">
+    <p className="text-sm text-muted">{ar?"اكتب إجمالي التسريعات المتاحة؛ الأداة هتحسب أقصى عدد جنود تقدر تدربهم أو ترقيهم.":"Enter your available speedup inventory; the calculator estimates the maximum troop count."}</p>
+    <div className="grid grid-cols-3 gap-2">
+     <Field label={ar?"أيام":"Days"}><Input type="number" min="0" value={days} onChange={e=>setDays(e.target.value)}/></Field>
+     <Field label={ar?"ساعات":"Hours"}><Input type="number" min="0" value={hours} onChange={e=>setHours(e.target.value)}/></Field>
+     <Field label={ar?"دقائق":"Minutes"}><Input type="number" min="0" value={minutes} onChange={e=>setMinutes(e.target.value)}/></Field>
+    </div>
+    {operation==="promote"&&<Field label={ar?"عدد الجنود المتاحين للترقية":"Available troops to upgrade"}><Input type="number" min="0" step="1" value={available} onChange={e=>setAvailable(e.target.value)}/></Field>}
+   </div>}
+  </Card>
+  <Card className="space-y-3">
+   <div className="flex items-center justify-between"><h3 className="font-semibold">{ar?"نتيجة الحساب":"Calculation result"}</h3><Badge>{operation==="train"?(ar?"تدريب":"Training"):(ar?"ترقية":"Upgrade")}</Badge></div>
+   <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"عدد الجنود":"Troop count"}</p><p className="text-3xl font-bold tabular-nums">{fmtTroopNumber(validTier?resultCount:0)}</p><p className="text-xs text-muted">{troopNames[troop]} · {operation==="promote"?"T"+fromTier+" → ":""}T{toTier}</p></div>
+   <div className="grid grid-cols-2 gap-2">
+    <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"الوقت بعد السرعة":"Adjusted time"}</p><b>{validTier?fmtTroopDuration(totalAdjusted):"—"}</b></div>
+    <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"الوقت لكل جندي":"Time per troop"}</p><b>{validTier?fmtTroopDuration(adjustedPerTroop):"—"}</b></div>
+   </div>
+   {calcMode==="speedups"&&<p className="text-xs text-muted">{ar?"المتبقي من التسريعات بعد إتمام العدد المحسوب: ":"Speedups remaining after this plan: "}{fmtTroopDuration(remainingSpeed)}</p>}
+   <div><h4 className="mb-2 text-sm font-semibold">{ar?"الموارد المطلوبة — محسوبة تلقائيًا":"Required resources — calculated automatically"}</h4><div className="grid grid-cols-2 gap-2">{totalCosts.map((v:number,i:number)=><div key={i} className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{resourceLabels[i]}</p><b className="tabular-nums">{validTier?fmtTroopNumber(v):"—"}</b><p className="text-[10px] text-muted">{ar?"لكل جندي: ":"Per troop: "}{fmtTroopNumber(costPerTroop[i])}</p></div>)}</div></div>
+   <p className="text-xs text-muted">{ar?"سرعة التدريب تقلل الوقت فقط ولا تقلل تكلفة الموارد الأساسية. الترقية تحسب فرق التكلفة والوقت بين المستويين.":"Training speed reduces time only, not base resource costs. Promotion uses the difference between source and target tier costs and times."}</p>
+  </Card>
+ </div>;
+}
 const KINGDOM_AGE_MILESTONES=[
 {from:1,to:1,title:"Generation 1 heroes",type:"heroes"},
 {from:14,to:14,title:"Plains fog clears",type:"map"},
