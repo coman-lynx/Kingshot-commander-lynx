@@ -23,8 +23,8 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 
 - Governor Gear and Charm reference values: KingshotPro (CC BY 4.0), with event scoring cross-checked against KingShot Toolkit and Kingshot.net.
 - Core building costs and construction times currently cover Town Center, Academy, Barracks, Infirmary and Storehouse from KingshotPro (CC BY 4.0).
-- Truegold requirements are included only for buildings present in the source table. War Academy is handled separately from the regular Academy, with TG1–TG8 micro-stages and per-step power in its own route. Other buildings and unsupported tiers are intentionally not fabricated.
-- Building power is included for Town Center, Barracks, Infirmary and Storehouse from published per-level tables; regular Academy power remains unavailable until verified.
+- Truegold planning covers Town Center, Embassy, Command Center, Infirmary, Barracks, Stable and Range; War Academy is handled separately with TG1–TG8 micro-stages and per-step power. Town Center TG1–TG8 includes resource, time and power totals. Infirmary TG1–TG10 includes its published resource/time table, with source gaps shown as unavailable. Other buildings and unsupported tiers are intentionally not fabricated.
+- Building power is included for Town Center, Barracks, Infirmary and Storehouse from published per-level tables; regular Academy power remains unavailable. Truegold power is included for Town Center and War Academy; other buildings' Truegold power is marked unavailable.
 - Governor Gear includes 58 base rarity steps from Green through Red T6 ★★★. The in-game five-part intermediate sub-steps are not included; event-score values are from MinZap's community table, with two blank score cells filled from adjacent-tier pattern and flagged for in-game verification.
 - Governor Charms support 18 independently planned slots and full levels 1–22. Intermediate 1/5–4/5 steps are not included until their complete cost table is verified.
 - Hero Gear power gain is not yet integrated; the planner currently shows material and stat estimates only.
