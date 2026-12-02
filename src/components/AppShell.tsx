@@ -12,7 +12,8 @@ import { useState } from "react";
 const nav = [
   { to: "/", key: "dashboard", icon: LayoutDashboard },
   { to: "/accounts", key: "accounts", icon: Users },
-  { to: "/heroes", key: "heroes", icon: Swords },\n  { to: "/hero-gear", key: "heroGear", icon: Shield },
+  { to: "/heroes", key: "heroes", icon: Swords },
+  { to: "/hero-gear", key: "heroGear", icon: Shield },
   { to: "/governor-gear", key: "governorGear", icon: Shield },
   { to: "/charms", key: "charms", icon: Gem },
   { to: "/pets", key: "pets", icon: PawPrint },
