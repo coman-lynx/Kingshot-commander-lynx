@@ -13,6 +13,7 @@ import DashboardPage from "./pages/DashboardPage";
 import AccountsPage from "./pages/AccountsPage";
 import { HeroesManagerPage, HeroGearPlannerPage, PetsManagerPage, TroopTrainingCalculatorPage, GovernorCharmCalculatorPage, GovernorGearCalculatorPage, BuildingsUpgradeCalculatorPage, KingdomTimelinePage, SimpleTrackerPage } from "./pages/GameModules";
 import { ChangeLogPage, SettingsPage, SnapshotsPage, SyncPage } from "./pages/SystemPages";
+import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { ResearchPlannerPage } from "./pages/ResearchPlannerPage";
 import { PetAdvancementPlannerPage } from "./pages/PetAdvancementPlannerPage";
 import { HeroShardPlannerPage } from "./pages/HeroShardPlannerPage";
@@ -44,6 +45,7 @@ const routeTree = rootRoute.addChildren([
  createRoute({getParentRoute:()=>rootRoute,path:"/sync",component:SyncPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/timeline",component:KingdomTimelinePage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/settings",component:SettingsRoute}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/reset-password",component:ResetPasswordPage}),
 ]);
 const router=createRouter({routeTree,basepath:import.meta.env.BASE_URL==="."||import.meta.env.BASE_URL==="./"?"/":import.meta.env.BASE_URL.slice(0,-1)});
 declare module "@tanstack/react-router" { interface Register { router: typeof router } }
