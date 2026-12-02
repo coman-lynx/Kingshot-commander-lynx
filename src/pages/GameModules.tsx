@@ -237,7 +237,7 @@ export function HeroGearPlannerPage(){
    <div className="grid grid-cols-2 gap-3">{(["attack","defense","health","lethality"] as const).map(k=><Field label={ar?({attack:"الهجوم",defense:"الدفاع",health:"الصحة",lethality:"الفتك"} as any)[k]:k[0].toUpperCase()+k.slice(1)}><Input type="number" value={stats[k]} onChange={e=>ST(p=>({...p,[k]:e.target.value}))} placeholder="—"/></Field>)}</div>
    <p className="text-xs text-muted">{ar?"الأرقام المرجعية أعلى البطاقة عند Lv80 و5★. أدخل إحصائيات حسابك الحالية من شاشة البطل داخل اللعبة؛ لا تخلط المرجع بالقيم الحالية.":"The reference figures above are for Lv80 / 5★. Enter your current account values from the in-game hero screen; do not confuse the reference with current stats."}</p>
   </Card>
-  <div className="flex justify-end"><Button variant="primary" disabled={save.isPending||!valid||!hero} onClick={()=>save.mutate()}>{save.isPending?(ar?"جارٍ الحفظ":"Saving…"):(ar?"حفظ بيانات البطل":"Save hero data")}</Button></div>
+  <div className="flex justify-end"><Button variant="primary" disabled={save.isPending||!currentGearValid||!hero} onClick={()=>save.mutate()}>{save.isPending?(ar?"جارٍ الحفظ":"Saving…"):(ar?"حفظ بيانات البطل":"Save hero data")}</Button></div>
  </div>;
 }
 
