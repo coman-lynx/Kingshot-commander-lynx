@@ -4,7 +4,7 @@ import { supabase } from "../lib/supabase";
 import { Badge, Button } from "./ui";
 import {
   LayoutDashboard, Users, Swords, Shield, Gem, PawPrint, Building2, FlaskConical,
-  Package, Trophy, Calculator, Camera, History, RefreshCw,
+  Package, Trophy, Calculator, Camera, History, RefreshCw, Target,
   Settings, LogOut, Languages, ChevronDown, Menu, X, CalendarDays
 } from "lucide-react";
 import { useState } from "react";
@@ -24,6 +24,8 @@ const nav = [
   { to: "/buildings", key: "buildings", icon: Building2 },
   { to: "/research", key: "research", icon: FlaskConical },
   { to: "/resources", key: "resources", icon: Package },
+  { to: "/formations", key: "formations", icon: Shield },
+  { to: "/bear-hunt", key: "bearHunt", icon: Target },
   { to: "/mystery-trials", key: "trials", icon: Trophy },
   { to: "/upgrade-planner", key: "planner", icon: Calculator },
   { to: "/snapshots", key: "snapshots", icon: Camera },
