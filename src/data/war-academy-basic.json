@@ -1,0 +1,4506 @@
+{
+  "source": {
+    "name": "KingshotPro Open Data",
+    "url": "https://kingshotpro.com/data/war-academy.json",
+    "license": "CC-BY-4.0",
+    "updated": "2026-06-14",
+    "verified": "2026-06-18",
+    "repository_snapshot": "awalker0878/kingshot-alliance/resources/data/progression/kingshot-2026-08-23-v2/war_academy.json"
+  },
+  "technologies": [
+    {
+      "id": "truegold-battalion",
+      "name": "Truegold Battalion",
+      "tree": "Infantry",
+      "description": "+200 Deploy Cap/lv",
+      "max_level": 5,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 300000,
+            "wood": 300000,
+            "stone": 60000,
+            "iron": 15000,
+            "gold": 5000,
+            "dust": 16,
+            "temperedGold": 0
+          },
+          "time_seconds": 480,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 480000,
+            "wood": 480000,
+            "stone": 96000,
+            "iron": 24000,
+            "gold": 8000,
+            "dust": 25,
+            "temperedGold": 0
+          },
+          "time_seconds": 768,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 780000,
+            "wood": 780000,
+            "stone": 150000,
+            "iron": 39000,
+            "gold": 13000,
+            "dust": 41,
+            "temperedGold": 0
+          },
+          "time_seconds": 1248,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 1200000,
+            "wood": 1200000,
+            "stone": 250000,
+            "iron": 64000,
+            "gold": 21000,
+            "dust": 68,
+            "temperedGold": 0
+          },
+          "time_seconds": 2064,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 2000000,
+            "wood": 2000000,
+            "stone": 400000,
+            "iron": 100000,
+            "gold": 33000,
+            "dust": 108,
+            "temperedGold": 0
+          },
+          "time_seconds": 3240,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-shields",
+      "name": "Truegold Shields",
+      "tree": "Infantry",
+      "description": "Infantry Health",
+      "max_level": 8,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 800000,
+            "wood": 800000,
+            "stone": 160000,
+            "iron": 40000,
+            "gold": 10000,
+            "dust": 40,
+            "temperedGold": 0
+          },
+          "time_seconds": 1200,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 1100000,
+            "wood": 1100000,
+            "stone": 220000,
+            "iron": 56000,
+            "gold": 14000,
+            "dust": 56,
+            "temperedGold": 0
+          },
+          "time_seconds": 1800,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 1400000,
+            "wood": 1400000,
+            "stone": 290000,
+            "iron": 74000,
+            "gold": 18000,
+            "dust": 74,
+            "temperedGold": 0
+          },
+          "time_seconds": 2220,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 2000000,
+            "wood": 2000000,
+            "stone": 400000,
+            "iron": 100000,
+            "gold": 25000,
+            "dust": 102,
+            "temperedGold": 0
+          },
+          "time_seconds": 3060,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 2700000,
+            "wood": 2700000,
+            "stone": 540000,
+            "iron": 130000,
+            "gold": 34000,
+            "dust": 136,
+            "temperedGold": 0
+          },
+          "time_seconds": 4080,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 3600000,
+            "wood": 3600000,
+            "stone": 730000,
+            "iron": 180000,
+            "gold": 46000,
+            "dust": 184,
+            "temperedGold": 0
+          },
+          "time_seconds": 5520,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 4900000,
+            "wood": 4900000,
+            "stone": 990000,
+            "iron": 240000,
+            "gold": 62000,
+            "dust": 248,
+            "temperedGold": 0
+          },
+          "time_seconds": 7440,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 6600000,
+            "wood": 6600000,
+            "stone": 1300000,
+            "iron": 330000,
+            "gold": 83000,
+            "dust": 334,
+            "temperedGold": 0
+          },
+          "time_seconds": 10020,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-blades",
+      "name": "Truegold Blades",
+      "tree": "Infantry",
+      "description": "Infantry Lethality",
+      "max_level": 8,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 800000,
+            "wood": 800000,
+            "stone": 160000,
+            "iron": 40000,
+            "gold": 10000,
+            "dust": 40,
+            "temperedGold": 0
+          },
+          "time_seconds": 1200,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 1100000,
+            "wood": 1100000,
+            "stone": 220000,
+            "iron": 56000,
+            "gold": 14000,
+            "dust": 56,
+            "temperedGold": 0
+          },
+          "time_seconds": 1680,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 1400000,
+            "wood": 1400000,
+            "stone": 290000,
+            "iron": 74000,
+            "gold": 18000,
+            "dust": 74,
+            "temperedGold": 0
+          },
+          "time_seconds": 2220,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 2000000,
+            "wood": 2000000,
+            "stone": 400000,
+            "iron": 100000,
+            "gold": 25000,
+            "dust": 102,
+            "temperedGold": 0
+          },
+          "time_seconds": 3060,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 2700000,
+            "wood": 2700000,
+            "stone": 540000,
+            "iron": 130000,
+            "gold": 34000,
+            "dust": 136,
+            "temperedGold": 0
+          },
+          "time_seconds": 4080,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 3600000,
+            "wood": 3600000,
+            "stone": 730000,
+            "iron": 180000,
+            "gold": 46000,
+            "dust": 184,
+            "temperedGold": 0
+          },
+          "time_seconds": 5520,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 4900000,
+            "wood": 4900000,
+            "stone": 990000,
+            "iron": 240000,
+            "gold": 62000,
+            "dust": 248,
+            "temperedGold": 0
+          },
+          "time_seconds": 7440,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 6600000,
+            "wood": 6600000,
+            "stone": 1300000,
+            "iron": 330000,
+            "gold": 83000,
+            "dust": 334,
+            "temperedGold": 0
+          },
+          "time_seconds": 10020,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-legionaries",
+      "name": "Truegold Legionaries",
+      "tree": "Infantry",
+      "description": "Rally Squad Cap",
+      "max_level": 12,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 1000000,
+            "wood": 1000000,
+            "stone": 210000,
+            "iron": 54000,
+            "gold": 23000,
+            "dust": 83,
+            "temperedGold": 0
+          },
+          "time_seconds": 1760,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 1300000,
+            "wood": 1300000,
+            "stone": 260000,
+            "iron": 66000,
+            "gold": 28000,
+            "dust": 102,
+            "temperedGold": 0
+          },
+          "time_seconds": 2165,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 1600000,
+            "wood": 1600000,
+            "stone": 320000,
+            "iron": 81000,
+            "gold": 34000,
+            "dust": 125,
+            "temperedGold": 0
+          },
+          "time_seconds": 2640,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 1900000,
+            "wood": 1900000,
+            "stone": 390000,
+            "iron": 97000,
+            "gold": 41000,
+            "dust": 150,
+            "temperedGold": 0
+          },
+          "time_seconds": 3168,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 2300000,
+            "wood": 2300000,
+            "stone": 470000,
+            "iron": 110000,
+            "gold": 51000,
+            "dust": 184,
+            "temperedGold": 0
+          },
+          "time_seconds": 3872,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 2900000,
+            "wood": 2900000,
+            "stone": 580000,
+            "iron": 140000,
+            "gold": 62000,
+            "dust": 225,
+            "temperedGold": 0
+          },
+          "time_seconds": 4752,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 3500000,
+            "wood": 3500000,
+            "stone": 710000,
+            "iron": 170000,
+            "gold": 76000,
+            "dust": 276,
+            "temperedGold": 0
+          },
+          "time_seconds": 5808,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 4300000,
+            "wood": 4300000,
+            "stone": 860000,
+            "iron": 210000,
+            "gold": 93000,
+            "dust": 334,
+            "temperedGold": 0
+          },
+          "time_seconds": 7041,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 9,
+          "cost": {
+            "bread": 5400000,
+            "wood": 5400000,
+            "stone": 1000000,
+            "iron": 270000,
+            "gold": 110000,
+            "dust": 418,
+            "temperedGold": 0
+          },
+          "time_seconds": 8800,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 10,
+          "cost": {
+            "bread": 6500000,
+            "wood": 6500000,
+            "stone": 1300000,
+            "iron": 320000,
+            "gold": 130000,
+            "dust": 502,
+            "temperedGold": 0
+          },
+          "time_seconds": 10562,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 11,
+          "cost": {
+            "bread": 7800000,
+            "wood": 7800000,
+            "stone": 1500000,
+            "iron": 390000,
+            "gold": 160000,
+            "dust": 602,
+            "temperedGold": 0
+          },
+          "time_seconds": 12674,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 12,
+          "cost": {
+            "bread": 9600000,
+            "wood": 9600000,
+            "stone": 1900000,
+            "iron": 480000,
+            "gold": 200000,
+            "dust": 744,
+            "temperedGold": 0
+          },
+          "time_seconds": 15666,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-mauls",
+      "name": "Truegold Mauls",
+      "tree": "Infantry",
+      "description": "Infantry Attack",
+      "max_level": 12,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 700000,
+            "wood": 700000,
+            "stone": 140000,
+            "iron": 35000,
+            "gold": 15000,
+            "dust": 54,
+            "temperedGold": 0
+          },
+          "time_seconds": 1135,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 860000,
+            "wood": 860000,
+            "stone": 170000,
+            "iron": 43000,
+            "gold": 18000,
+            "dust": 66,
+            "temperedGold": 0
+          },
+          "time_seconds": 1397,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 1000000,
+            "wood": 1000000,
+            "stone": 210000,
+            "iron": 52000,
+            "gold": 22000,
+            "dust": 81,
+            "temperedGold": 0
+          },
+          "time_seconds": 1703,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 1200000,
+            "wood": 1200000,
+            "stone": 250000,
+            "iron": 63000,
+            "gold": 27000,
+            "dust": 97,
+            "temperedGold": 0
+          },
+          "time_seconds": 2044,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 1500000,
+            "wood": 1500000,
+            "stone": 300000,
+            "iron": 77000,
+            "gold": 33000,
+            "dust": 118,
+            "temperedGold": 0
+          },
+          "time_seconds": 2498,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 1800000,
+            "wood": 1800000,
+            "stone": 370000,
+            "iron": 94000,
+            "gold": 40000,
+            "dust": 145,
+            "temperedGold": 0
+          },
+          "time_seconds": 3066,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 2300000,
+            "wood": 2300000,
+            "stone": 460000,
+            "iron": 110000,
+            "gold": 49000,
+            "dust": 178,
+            "temperedGold": 0
+          },
+          "time_seconds": 3748,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 2800000,
+            "wood": 2800000,
+            "stone": 560000,
+            "iron": 140000,
+            "gold": 60000,
+            "dust": 216,
+            "temperedGold": 0
+          },
+          "time_seconds": 4542,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 9,
+          "cost": {
+            "bread": 3500000,
+            "wood": 3500000,
+            "stone": 700000,
+            "iron": 170000,
+            "gold": 75000,
+            "dust": 270,
+            "temperedGold": 0
+          },
+          "time_seconds": 5678,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 10,
+          "cost": {
+            "bread": 4200000,
+            "wood": 4200000,
+            "stone": 840000,
+            "iron": 210000,
+            "gold": 90000,
+            "dust": 324,
+            "temperedGold": 0
+          },
+          "time_seconds": 6814,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 11,
+          "cost": {
+            "bread": 5000000,
+            "wood": 5000000,
+            "stone": 1000000,
+            "iron": 250000,
+            "gold": 100000,
+            "dust": 388,
+            "temperedGold": 0
+          },
+          "time_seconds": 8176,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 12,
+          "cost": {
+            "bread": 6200000,
+            "wood": 6200000,
+            "stone": 1200000,
+            "iron": 310000,
+            "gold": 130000,
+            "dust": 480,
+            "temperedGold": 0
+          },
+          "time_seconds": 10107,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-plating",
+      "name": "Truegold Plating",
+      "tree": "Infantry",
+      "description": "Infantry Defense",
+      "max_level": 12,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 700000,
+            "wood": 700000,
+            "stone": 140000,
+            "iron": 35000,
+            "gold": 15000,
+            "dust": 54,
+            "temperedGold": 0
+          },
+          "time_seconds": 1135,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 860000,
+            "wood": 860000,
+            "stone": 170000,
+            "iron": 43000,
+            "gold": 18000,
+            "dust": 66,
+            "temperedGold": 0
+          },
+          "time_seconds": 1397,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 1000000,
+            "wood": 1000000,
+            "stone": 210000,
+            "iron": 52000,
+            "gold": 22000,
+            "dust": 81,
+            "temperedGold": 0
+          },
+          "time_seconds": 1703,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 1200000,
+            "wood": 1200000,
+            "stone": 250000,
+            "iron": 63000,
+            "gold": 27000,
+            "dust": 97,
+            "temperedGold": 0
+          },
+          "time_seconds": 2044,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 1500000,
+            "wood": 1500000,
+            "stone": 300000,
+            "iron": 77000,
+            "gold": 33000,
+            "dust": 118,
+            "temperedGold": 0
+          },
+          "time_seconds": 2498,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 1800000,
+            "wood": 1800000,
+            "stone": 370000,
+            "iron": 94000,
+            "gold": 40000,
+            "dust": 145,
+            "temperedGold": 0
+          },
+          "time_seconds": 3066,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 2300000,
+            "wood": 2300000,
+            "stone": 460000,
+            "iron": 110000,
+            "gold": 49000,
+            "dust": 178,
+            "temperedGold": 0
+          },
+          "time_seconds": 3748,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 2800000,
+            "wood": 2800000,
+            "stone": 560000,
+            "iron": 140000,
+            "gold": 60000,
+            "dust": 216,
+            "temperedGold": 0
+          },
+          "time_seconds": 4542,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 9,
+          "cost": {
+            "bread": 3500000,
+            "wood": 3500000,
+            "stone": 700000,
+            "iron": 170000,
+            "gold": 75000,
+            "dust": 270,
+            "temperedGold": 0
+          },
+          "time_seconds": 5678,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 10,
+          "cost": {
+            "bread": 4200000,
+            "wood": 4200000,
+            "stone": 840000,
+            "iron": 210000,
+            "gold": 90000,
+            "dust": 324,
+            "temperedGold": 0
+          },
+          "time_seconds": 6814,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 11,
+          "cost": {
+            "bread": 5000000,
+            "wood": 5000000,
+            "stone": 1000000,
+            "iron": 250000,
+            "gold": 100000,
+            "dust": 388,
+            "temperedGold": 0
+          },
+          "time_seconds": 8176,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 12,
+          "cost": {
+            "bread": 6200000,
+            "wood": 6200000,
+            "stone": 1200000,
+            "iron": 310000,
+            "gold": 130000,
+            "dust": 480,
+            "temperedGold": 0
+          },
+          "time_seconds": 10107,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-infantry",
+      "name": "Truegold Infantry",
+      "tree": "Infantry",
+      "description": "Unlock T11 Infantry",
+      "max_level": 1,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 85000000,
+            "wood": 85000000,
+            "stone": 17000000,
+            "iron": 4200000,
+            "gold": 1000000,
+            "dust": 2236,
+            "temperedGold": 0
+          },
+          "time_seconds": 131500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-infantry-healing",
+      "name": "TG Infantry Healing",
+      "tree": "Infantry",
+      "description": "-5% Heal Cost/lv",
+      "max_level": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 2500000,
+            "wood": 2500000,
+            "stone": 500000,
+            "iron": 120000,
+            "gold": 30000,
+            "dust": 102,
+            "temperedGold": 0
+          },
+          "time_seconds": 3000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 3300000,
+            "wood": 3300000,
+            "stone": 670000,
+            "iron": 160000,
+            "gold": 40000,
+            "dust": 137,
+            "temperedGold": 0
+          },
+          "time_seconds": 4050,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 4600000,
+            "wood": 4600000,
+            "stone": 920000,
+            "iron": 230000,
+            "gold": 55000,
+            "dust": 188,
+            "temperedGold": 0
+          },
+          "time_seconds": 5550,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 6200000,
+            "wood": 6200000,
+            "stone": 1200000,
+            "iron": 310000,
+            "gold": 75000,
+            "dust": 255,
+            "temperedGold": 0
+          },
+          "time_seconds": 7500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 8300000,
+            "wood": 8300000,
+            "stone": 1600000,
+            "iron": 410000,
+            "gold": 100000,
+            "dust": 341,
+            "temperedGold": 0
+          },
+          "time_seconds": 10050,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 11000000,
+            "wood": 11000000,
+            "stone": 2200000,
+            "iron": 560000,
+            "gold": 130000,
+            "dust": 459,
+            "temperedGold": 0
+          },
+          "time_seconds": 13500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 15000000,
+            "wood": 15000000,
+            "stone": 3000000,
+            "iron": 750000,
+            "gold": 180000,
+            "dust": 612,
+            "temperedGold": 0
+          },
+          "time_seconds": 18000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 20000000,
+            "wood": 20000000,
+            "stone": 4100000,
+            "iron": 1000000,
+            "gold": 240000,
+            "dust": 836,
+            "temperedGold": 0
+          },
+          "time_seconds": 24600,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 9,
+          "cost": {
+            "bread": 27000000,
+            "wood": 27000000,
+            "stone": 5500000,
+            "iron": 1300000,
+            "gold": 330000,
+            "dust": 1100,
+            "temperedGold": 0
+          },
+          "time_seconds": 33000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 10,
+          "cost": {
+            "bread": 37000000,
+            "wood": 37000000,
+            "stone": 7500000,
+            "iron": 1800000,
+            "gold": 450000,
+            "dust": 1500,
+            "temperedGold": 0
+          },
+          "time_seconds": 45000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-infantry-aid",
+      "name": "TG Infantry Aid",
+      "tree": "Infantry",
+      "description": "-1.5% Heal Time/lv",
+      "max_level": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 1200000,
+            "wood": 1200000,
+            "stone": 250000,
+            "iron": 62000,
+            "gold": 15000,
+            "dust": 51,
+            "temperedGold": 0
+          },
+          "time_seconds": 1500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 1600000,
+            "wood": 1600000,
+            "stone": 330000,
+            "iron": 84000,
+            "gold": 20000,
+            "dust": 68,
+            "temperedGold": 0
+          },
+          "time_seconds": 2025,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 2300000,
+            "wood": 2300000,
+            "stone": 460000,
+            "iron": 110000,
+            "gold": 27000,
+            "dust": 94,
+            "temperedGold": 0
+          },
+          "time_seconds": 2775,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 3100000,
+            "wood": 3100000,
+            "stone": 620000,
+            "iron": 150000,
+            "gold": 37000,
+            "dust": 127,
+            "temperedGold": 0
+          },
+          "time_seconds": 3750,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 4100000,
+            "wood": 4100000,
+            "stone": 830000,
+            "iron": 200000,
+            "gold": 50000,
+            "dust": 170,
+            "temperedGold": 0
+          },
+          "time_seconds": 5025,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 5600000,
+            "wood": 5600000,
+            "stone": 1100000,
+            "iron": 280000,
+            "gold": 67000,
+            "dust": 229,
+            "temperedGold": 0
+          },
+          "time_seconds": 6750,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 7500000,
+            "wood": 7500000,
+            "stone": 1500000,
+            "iron": 370000,
+            "gold": 90000,
+            "dust": 306,
+            "temperedGold": 0
+          },
+          "time_seconds": 9000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 10000000,
+            "wood": 10000000,
+            "stone": 2000000,
+            "iron": 510000,
+            "gold": 120000,
+            "dust": 418,
+            "temperedGold": 0
+          },
+          "time_seconds": 12300,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 9,
+          "cost": {
+            "bread": 13000000,
+            "wood": 13000000,
+            "stone": 2700000,
+            "iron": 680000,
+            "gold": 160000,
+            "dust": 561,
+            "temperedGold": 0
+          },
+          "time_seconds": 16500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 10,
+          "cost": {
+            "bread": 18000000,
+            "wood": 18000000,
+            "stone": 3700000,
+            "iron": 930000,
+            "gold": 220000,
+            "dust": 765,
+            "temperedGold": 0
+          },
+          "time_seconds": 22500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-infantry-training",
+      "name": "TG Infantry Training",
+      "tree": "Infantry",
+      "description": "-5% Train Cost/lv",
+      "max_level": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 2500000,
+            "wood": 2500000,
+            "stone": 500000,
+            "iron": 120000,
+            "gold": 30000,
+            "dust": 102,
+            "temperedGold": 0
+          },
+          "time_seconds": 3000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 3300000,
+            "wood": 3300000,
+            "stone": 670000,
+            "iron": 160000,
+            "gold": 40000,
+            "dust": 137,
+            "temperedGold": 0
+          },
+          "time_seconds": 4050,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 4600000,
+            "wood": 4600000,
+            "stone": 920000,
+            "iron": 230000,
+            "gold": 55000,
+            "dust": 188,
+            "temperedGold": 0
+          },
+          "time_seconds": 5550,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 6200000,
+            "wood": 6200000,
+            "stone": 1200000,
+            "iron": 310000,
+            "gold": 75000,
+            "dust": 255,
+            "temperedGold": 0
+          },
+          "time_seconds": 7500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 8300000,
+            "wood": 8300000,
+            "stone": 1600000,
+            "iron": 410000,
+            "gold": 100000,
+            "dust": 341,
+            "temperedGold": 0
+          },
+          "time_seconds": 10050,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 11000000,
+            "wood": 11000000,
+            "stone": 2200000,
+            "iron": 560000,
+            "gold": 130000,
+            "dust": 459,
+            "temperedGold": 0
+          },
+          "time_seconds": 13500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 15000000,
+            "wood": 15000000,
+            "stone": 3000000,
+            "iron": 750000,
+            "gold": 180000,
+            "dust": 612,
+            "temperedGold": 0
+          },
+          "time_seconds": 18000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 20000000,
+            "wood": 20000000,
+            "stone": 4100000,
+            "iron": 1000000,
+            "gold": 240000,
+            "dust": 836,
+            "temperedGold": 0
+          },
+          "time_seconds": 24600,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 9,
+          "cost": {
+            "bread": 27000000,
+            "wood": 27000000,
+            "stone": 5500000,
+            "iron": 1300000,
+            "gold": 330000,
+            "dust": 1100,
+            "temperedGold": 0
+          },
+          "time_seconds": 33000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 10,
+          "cost": {
+            "bread": 37000000,
+            "wood": 37000000,
+            "stone": 7500000,
+            "iron": 1800000,
+            "gold": 450000,
+            "dust": 1500,
+            "temperedGold": 0
+          },
+          "time_seconds": 45000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-battalion-cav",
+      "name": "TG Battalion (Cav)",
+      "tree": "Cavalry",
+      "description": "+200 Deploy Cap/lv",
+      "max_level": 5,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 300000,
+            "wood": 300000,
+            "stone": 60000,
+            "iron": 15000,
+            "gold": 5000,
+            "dust": 16,
+            "temperedGold": 0
+          },
+          "time_seconds": 480,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 480000,
+            "wood": 480000,
+            "stone": 96000,
+            "iron": 24000,
+            "gold": 8000,
+            "dust": 25,
+            "temperedGold": 0
+          },
+          "time_seconds": 768,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 780000,
+            "wood": 780000,
+            "stone": 150000,
+            "iron": 39000,
+            "gold": 13000,
+            "dust": 41,
+            "temperedGold": 0
+          },
+          "time_seconds": 1248,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 1200000,
+            "wood": 1200000,
+            "stone": 250000,
+            "iron": 64000,
+            "gold": 21000,
+            "dust": 68,
+            "temperedGold": 0
+          },
+          "time_seconds": 2064,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 2000000,
+            "wood": 2000000,
+            "stone": 400000,
+            "iron": 100000,
+            "gold": 33000,
+            "dust": 108,
+            "temperedGold": 0
+          },
+          "time_seconds": 3240,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-farriery",
+      "name": "Truegold Farriery",
+      "tree": "Cavalry",
+      "description": "Cavalry Health",
+      "max_level": 8,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 800000,
+            "wood": 800000,
+            "stone": 160000,
+            "iron": 40000,
+            "gold": 10000,
+            "dust": 40,
+            "temperedGold": 0
+          },
+          "time_seconds": 1200,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 1100000,
+            "wood": 1100000,
+            "stone": 220000,
+            "iron": 56000,
+            "gold": 14000,
+            "dust": 56,
+            "temperedGold": 0
+          },
+          "time_seconds": 1800,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 1400000,
+            "wood": 1400000,
+            "stone": 290000,
+            "iron": 74000,
+            "gold": 18000,
+            "dust": 74,
+            "temperedGold": 0
+          },
+          "time_seconds": 2220,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 2000000,
+            "wood": 2000000,
+            "stone": 400000,
+            "iron": 100000,
+            "gold": 25000,
+            "dust": 102,
+            "temperedGold": 0
+          },
+          "time_seconds": 3060,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 2700000,
+            "wood": 2700000,
+            "stone": 540000,
+            "iron": 130000,
+            "gold": 34000,
+            "dust": 136,
+            "temperedGold": 0
+          },
+          "time_seconds": 4080,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 3600000,
+            "wood": 3600000,
+            "stone": 730000,
+            "iron": 180000,
+            "gold": 46000,
+            "dust": 184,
+            "temperedGold": 0
+          },
+          "time_seconds": 5520,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 4900000,
+            "wood": 4900000,
+            "stone": 990000,
+            "iron": 240000,
+            "gold": 62000,
+            "dust": 248,
+            "temperedGold": 0
+          },
+          "time_seconds": 7440,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 6600000,
+            "wood": 6600000,
+            "stone": 1300000,
+            "iron": 330000,
+            "gold": 83000,
+            "dust": 334,
+            "temperedGold": 0
+          },
+          "time_seconds": 10020,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-charge",
+      "name": "Truegold Charge",
+      "tree": "Cavalry",
+      "description": "Cavalry Lethality",
+      "max_level": 8,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 800000,
+            "wood": 800000,
+            "stone": 160000,
+            "iron": 40000,
+            "gold": 10000,
+            "dust": 40,
+            "temperedGold": 0
+          },
+          "time_seconds": 1200,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 1100000,
+            "wood": 1100000,
+            "stone": 220000,
+            "iron": 56000,
+            "gold": 14000,
+            "dust": 56,
+            "temperedGold": 0
+          },
+          "time_seconds": 1680,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 1400000,
+            "wood": 1400000,
+            "stone": 290000,
+            "iron": 74000,
+            "gold": 18000,
+            "dust": 74,
+            "temperedGold": 0
+          },
+          "time_seconds": 2220,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 2000000,
+            "wood": 2000000,
+            "stone": 400000,
+            "iron": 100000,
+            "gold": 25000,
+            "dust": 102,
+            "temperedGold": 0
+          },
+          "time_seconds": 3060,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 2700000,
+            "wood": 2700000,
+            "stone": 540000,
+            "iron": 130000,
+            "gold": 34000,
+            "dust": 136,
+            "temperedGold": 0
+          },
+          "time_seconds": 4080,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 3600000,
+            "wood": 3600000,
+            "stone": 730000,
+            "iron": 180000,
+            "gold": 46000,
+            "dust": 184,
+            "temperedGold": 0
+          },
+          "time_seconds": 5520,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 4900000,
+            "wood": 4900000,
+            "stone": 990000,
+            "iron": 240000,
+            "gold": 62000,
+            "dust": 248,
+            "temperedGold": 0
+          },
+          "time_seconds": 7440,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 6600000,
+            "wood": 6600000,
+            "stone": 1300000,
+            "iron": 330000,
+            "gold": 83000,
+            "dust": 334,
+            "temperedGold": 0
+          },
+          "time_seconds": 10020,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-legionaries-cav",
+      "name": "TG Legionaries (Cav)",
+      "tree": "Cavalry",
+      "description": "Rally Squad Cap",
+      "max_level": 12,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 1000000,
+            "wood": 1000000,
+            "stone": 210000,
+            "iron": 54000,
+            "gold": 23000,
+            "dust": 83,
+            "temperedGold": 0
+          },
+          "time_seconds": 1760,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 1300000,
+            "wood": 1300000,
+            "stone": 260000,
+            "iron": 66000,
+            "gold": 28000,
+            "dust": 102,
+            "temperedGold": 0
+          },
+          "time_seconds": 2165,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 1600000,
+            "wood": 1600000,
+            "stone": 320000,
+            "iron": 81000,
+            "gold": 34000,
+            "dust": 125,
+            "temperedGold": 0
+          },
+          "time_seconds": 2640,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 1900000,
+            "wood": 1900000,
+            "stone": 390000,
+            "iron": 97000,
+            "gold": 41000,
+            "dust": 150,
+            "temperedGold": 0
+          },
+          "time_seconds": 3168,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 2300000,
+            "wood": 2300000,
+            "stone": 470000,
+            "iron": 110000,
+            "gold": 51000,
+            "dust": 184,
+            "temperedGold": 0
+          },
+          "time_seconds": 3872,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 2900000,
+            "wood": 2900000,
+            "stone": 580000,
+            "iron": 140000,
+            "gold": 62000,
+            "dust": 225,
+            "temperedGold": 0
+          },
+          "time_seconds": 4752,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 3500000,
+            "wood": 3500000,
+            "stone": 710000,
+            "iron": 170000,
+            "gold": 76000,
+            "dust": 276,
+            "temperedGold": 0
+          },
+          "time_seconds": 5808,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 4300000,
+            "wood": 4300000,
+            "stone": 860000,
+            "iron": 210000,
+            "gold": 93000,
+            "dust": 334,
+            "temperedGold": 0
+          },
+          "time_seconds": 7041,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 9,
+          "cost": {
+            "bread": 5400000,
+            "wood": 5400000,
+            "stone": 1000000,
+            "iron": 270000,
+            "gold": 110000,
+            "dust": 418,
+            "temperedGold": 0
+          },
+          "time_seconds": 8800,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 10,
+          "cost": {
+            "bread": 6500000,
+            "wood": 6500000,
+            "stone": 1300000,
+            "iron": 320000,
+            "gold": 130000,
+            "dust": 502,
+            "temperedGold": 0
+          },
+          "time_seconds": 10562,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 11,
+          "cost": {
+            "bread": 7800000,
+            "wood": 7800000,
+            "stone": 1500000,
+            "iron": 390000,
+            "gold": 160000,
+            "dust": 602,
+            "temperedGold": 0
+          },
+          "time_seconds": 12674,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 12,
+          "cost": {
+            "bread": 9600000,
+            "wood": 9600000,
+            "stone": 1900000,
+            "iron": 480000,
+            "gold": 200000,
+            "dust": 744,
+            "temperedGold": 0
+          },
+          "time_seconds": 15666,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-lances",
+      "name": "Truegold Lances",
+      "tree": "Cavalry",
+      "description": "Cavalry Attack",
+      "max_level": 12,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 700000,
+            "wood": 700000,
+            "stone": 140000,
+            "iron": 35000,
+            "gold": 15000,
+            "dust": 54,
+            "temperedGold": 0
+          },
+          "time_seconds": 1135,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 860000,
+            "wood": 860000,
+            "stone": 170000,
+            "iron": 43000,
+            "gold": 18000,
+            "dust": 66,
+            "temperedGold": 0
+          },
+          "time_seconds": 1397,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 1000000,
+            "wood": 1000000,
+            "stone": 210000,
+            "iron": 52000,
+            "gold": 22000,
+            "dust": 81,
+            "temperedGold": 0
+          },
+          "time_seconds": 1703,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 1200000,
+            "wood": 1200000,
+            "stone": 250000,
+            "iron": 63000,
+            "gold": 27000,
+            "dust": 97,
+            "temperedGold": 0
+          },
+          "time_seconds": 2044,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 1500000,
+            "wood": 1500000,
+            "stone": 300000,
+            "iron": 77000,
+            "gold": 33000,
+            "dust": 118,
+            "temperedGold": 0
+          },
+          "time_seconds": 2498,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 1800000,
+            "wood": 1800000,
+            "stone": 370000,
+            "iron": 94000,
+            "gold": 40000,
+            "dust": 145,
+            "temperedGold": 0
+          },
+          "time_seconds": 3066,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 2300000,
+            "wood": 2300000,
+            "stone": 460000,
+            "iron": 110000,
+            "gold": 49000,
+            "dust": 178,
+            "temperedGold": 0
+          },
+          "time_seconds": 3748,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 2800000,
+            "wood": 2800000,
+            "stone": 560000,
+            "iron": 140000,
+            "gold": 60000,
+            "dust": 216,
+            "temperedGold": 0
+          },
+          "time_seconds": 4542,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 9,
+          "cost": {
+            "bread": 3500000,
+            "wood": 3500000,
+            "stone": 700000,
+            "iron": 170000,
+            "gold": 75000,
+            "dust": 270,
+            "temperedGold": 0
+          },
+          "time_seconds": 5678,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 10,
+          "cost": {
+            "bread": 4200000,
+            "wood": 4200000,
+            "stone": 840000,
+            "iron": 210000,
+            "gold": 90000,
+            "dust": 324,
+            "temperedGold": 0
+          },
+          "time_seconds": 6814,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 11,
+          "cost": {
+            "bread": 5000000,
+            "wood": 5000000,
+            "stone": 1000000,
+            "iron": 250000,
+            "gold": 100000,
+            "dust": 388,
+            "temperedGold": 0
+          },
+          "time_seconds": 8176,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 12,
+          "cost": {
+            "bread": 6200000,
+            "wood": 6200000,
+            "stone": 1200000,
+            "iron": 310000,
+            "gold": 130000,
+            "dust": 480,
+            "temperedGold": 0
+          },
+          "time_seconds": 10107,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-platecraft",
+      "name": "Truegold Platecraft",
+      "tree": "Cavalry",
+      "description": "Cavalry Defense",
+      "max_level": 12,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 700000,
+            "wood": 700000,
+            "stone": 140000,
+            "iron": 35000,
+            "gold": 15000,
+            "dust": 54,
+            "temperedGold": 0
+          },
+          "time_seconds": 1135,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 860000,
+            "wood": 860000,
+            "stone": 170000,
+            "iron": 43000,
+            "gold": 18000,
+            "dust": 66,
+            "temperedGold": 0
+          },
+          "time_seconds": 1397,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 1000000,
+            "wood": 1000000,
+            "stone": 210000,
+            "iron": 52000,
+            "gold": 22000,
+            "dust": 81,
+            "temperedGold": 0
+          },
+          "time_seconds": 1703,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 1200000,
+            "wood": 1200000,
+            "stone": 250000,
+            "iron": 63000,
+            "gold": 27000,
+            "dust": 97,
+            "temperedGold": 0
+          },
+          "time_seconds": 2044,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 1500000,
+            "wood": 1500000,
+            "stone": 300000,
+            "iron": 77000,
+            "gold": 33000,
+            "dust": 118,
+            "temperedGold": 0
+          },
+          "time_seconds": 2498,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 1800000,
+            "wood": 1800000,
+            "stone": 370000,
+            "iron": 94000,
+            "gold": 40000,
+            "dust": 145,
+            "temperedGold": 0
+          },
+          "time_seconds": 3066,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 2300000,
+            "wood": 2300000,
+            "stone": 460000,
+            "iron": 110000,
+            "gold": 49000,
+            "dust": 178,
+            "temperedGold": 0
+          },
+          "time_seconds": 3748,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 2800000,
+            "wood": 2800000,
+            "stone": 560000,
+            "iron": 140000,
+            "gold": 60000,
+            "dust": 216,
+            "temperedGold": 0
+          },
+          "time_seconds": 4542,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 9,
+          "cost": {
+            "bread": 3500000,
+            "wood": 3500000,
+            "stone": 700000,
+            "iron": 170000,
+            "gold": 75000,
+            "dust": 270,
+            "temperedGold": 0
+          },
+          "time_seconds": 5678,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 10,
+          "cost": {
+            "bread": 4200000,
+            "wood": 4200000,
+            "stone": 840000,
+            "iron": 210000,
+            "gold": 90000,
+            "dust": 324,
+            "temperedGold": 0
+          },
+          "time_seconds": 6814,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 11,
+          "cost": {
+            "bread": 5000000,
+            "wood": 5000000,
+            "stone": 1000000,
+            "iron": 250000,
+            "gold": 100000,
+            "dust": 388,
+            "temperedGold": 0
+          },
+          "time_seconds": 8176,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 12,
+          "cost": {
+            "bread": 6200000,
+            "wood": 6200000,
+            "stone": 1200000,
+            "iron": 310000,
+            "gold": 130000,
+            "dust": 480,
+            "temperedGold": 0
+          },
+          "time_seconds": 10107,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-cavalry",
+      "name": "Truegold Cavalry",
+      "tree": "Cavalry",
+      "description": "Unlock T11 Cavalry",
+      "max_level": 1,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 85000000,
+            "wood": 85000000,
+            "stone": 17000000,
+            "iron": 4200000,
+            "gold": 1000000,
+            "dust": 2236,
+            "temperedGold": 0
+          },
+          "time_seconds": 131500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-cavalry-healing",
+      "name": "TG Cavalry Healing",
+      "tree": "Cavalry",
+      "description": "-5% Heal Cost/lv",
+      "max_level": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 2500000,
+            "wood": 2500000,
+            "stone": 500000,
+            "iron": 120000,
+            "gold": 30000,
+            "dust": 102,
+            "temperedGold": 0
+          },
+          "time_seconds": 3000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 3300000,
+            "wood": 3300000,
+            "stone": 670000,
+            "iron": 160000,
+            "gold": 40000,
+            "dust": 137,
+            "temperedGold": 0
+          },
+          "time_seconds": 4050,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 4600000,
+            "wood": 4600000,
+            "stone": 920000,
+            "iron": 230000,
+            "gold": 55000,
+            "dust": 188,
+            "temperedGold": 0
+          },
+          "time_seconds": 5550,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 6200000,
+            "wood": 6200000,
+            "stone": 1200000,
+            "iron": 310000,
+            "gold": 75000,
+            "dust": 255,
+            "temperedGold": 0
+          },
+          "time_seconds": 7500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 8300000,
+            "wood": 8300000,
+            "stone": 1600000,
+            "iron": 410000,
+            "gold": 100000,
+            "dust": 341,
+            "temperedGold": 0
+          },
+          "time_seconds": 10050,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 11000000,
+            "wood": 11000000,
+            "stone": 2200000,
+            "iron": 560000,
+            "gold": 130000,
+            "dust": 459,
+            "temperedGold": 0
+          },
+          "time_seconds": 13500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 15000000,
+            "wood": 15000000,
+            "stone": 3000000,
+            "iron": 750000,
+            "gold": 180000,
+            "dust": 612,
+            "temperedGold": 0
+          },
+          "time_seconds": 18000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 20000000,
+            "wood": 20000000,
+            "stone": 4100000,
+            "iron": 1000000,
+            "gold": 240000,
+            "dust": 836,
+            "temperedGold": 0
+          },
+          "time_seconds": 24600,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 9,
+          "cost": {
+            "bread": 27000000,
+            "wood": 27000000,
+            "stone": 5500000,
+            "iron": 1300000,
+            "gold": 330000,
+            "dust": 1100,
+            "temperedGold": 0
+          },
+          "time_seconds": 33000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 10,
+          "cost": {
+            "bread": 37000000,
+            "wood": 37000000,
+            "stone": 7500000,
+            "iron": 1800000,
+            "gold": 450000,
+            "dust": 1500,
+            "temperedGold": 0
+          },
+          "time_seconds": 45000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-cavalry-aid",
+      "name": "TG Cavalry Aid",
+      "tree": "Cavalry",
+      "description": "-1.5% Heal Time/lv",
+      "max_level": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 1200000,
+            "wood": 1200000,
+            "stone": 250000,
+            "iron": 62000,
+            "gold": 15000,
+            "dust": 51,
+            "temperedGold": 0
+          },
+          "time_seconds": 1500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 1600000,
+            "wood": 1600000,
+            "stone": 330000,
+            "iron": 84000,
+            "gold": 20000,
+            "dust": 68,
+            "temperedGold": 0
+          },
+          "time_seconds": 2025,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 2300000,
+            "wood": 2300000,
+            "stone": 460000,
+            "iron": 110000,
+            "gold": 27000,
+            "dust": 94,
+            "temperedGold": 0
+          },
+          "time_seconds": 2775,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 3100000,
+            "wood": 3100000,
+            "stone": 620000,
+            "iron": 150000,
+            "gold": 37000,
+            "dust": 127,
+            "temperedGold": 0
+          },
+          "time_seconds": 3750,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 4100000,
+            "wood": 4100000,
+            "stone": 830000,
+            "iron": 200000,
+            "gold": 50000,
+            "dust": 170,
+            "temperedGold": 0
+          },
+          "time_seconds": 5025,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 5600000,
+            "wood": 5600000,
+            "stone": 1100000,
+            "iron": 280000,
+            "gold": 67000,
+            "dust": 229,
+            "temperedGold": 0
+          },
+          "time_seconds": 6750,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 7500000,
+            "wood": 7500000,
+            "stone": 1500000,
+            "iron": 370000,
+            "gold": 90000,
+            "dust": 306,
+            "temperedGold": 0
+          },
+          "time_seconds": 9000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 10000000,
+            "wood": 10000000,
+            "stone": 2000000,
+            "iron": 510000,
+            "gold": 120000,
+            "dust": 418,
+            "temperedGold": 0
+          },
+          "time_seconds": 12300,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 9,
+          "cost": {
+            "bread": 13000000,
+            "wood": 13000000,
+            "stone": 2700000,
+            "iron": 680000,
+            "gold": 160000,
+            "dust": 561,
+            "temperedGold": 0
+          },
+          "time_seconds": 16500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 10,
+          "cost": {
+            "bread": 18000000,
+            "wood": 18000000,
+            "stone": 3700000,
+            "iron": 930000,
+            "gold": 220000,
+            "dust": 765,
+            "temperedGold": 0
+          },
+          "time_seconds": 22500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-cavalry-training",
+      "name": "TG Cavalry Training",
+      "tree": "Cavalry",
+      "description": "-5% Train Cost/lv",
+      "max_level": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 2500000,
+            "wood": 2500000,
+            "stone": 500000,
+            "iron": 120000,
+            "gold": 30000,
+            "dust": 102,
+            "temperedGold": 0
+          },
+          "time_seconds": 3000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 3300000,
+            "wood": 3300000,
+            "stone": 670000,
+            "iron": 160000,
+            "gold": 40000,
+            "dust": 137,
+            "temperedGold": 0
+          },
+          "time_seconds": 4050,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 4600000,
+            "wood": 4600000,
+            "stone": 920000,
+            "iron": 230000,
+            "gold": 55000,
+            "dust": 188,
+            "temperedGold": 0
+          },
+          "time_seconds": 5550,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 6200000,
+            "wood": 6200000,
+            "stone": 1200000,
+            "iron": 310000,
+            "gold": 75000,
+            "dust": 255,
+            "temperedGold": 0
+          },
+          "time_seconds": 7500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 8300000,
+            "wood": 8300000,
+            "stone": 1600000,
+            "iron": 410000,
+            "gold": 100000,
+            "dust": 341,
+            "temperedGold": 0
+          },
+          "time_seconds": 10050,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 11000000,
+            "wood": 11000000,
+            "stone": 2200000,
+            "iron": 560000,
+            "gold": 130000,
+            "dust": 459,
+            "temperedGold": 0
+          },
+          "time_seconds": 13500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 15000000,
+            "wood": 15000000,
+            "stone": 3000000,
+            "iron": 750000,
+            "gold": 180000,
+            "dust": 612,
+            "temperedGold": 0
+          },
+          "time_seconds": 18000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 20000000,
+            "wood": 20000000,
+            "stone": 4100000,
+            "iron": 1000000,
+            "gold": 240000,
+            "dust": 836,
+            "temperedGold": 0
+          },
+          "time_seconds": 24600,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 9,
+          "cost": {
+            "bread": 27000000,
+            "wood": 27000000,
+            "stone": 5500000,
+            "iron": 1300000,
+            "gold": 330000,
+            "dust": 1100,
+            "temperedGold": 0
+          },
+          "time_seconds": 33000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 10,
+          "cost": {
+            "bread": 37000000,
+            "wood": 37000000,
+            "stone": 7500000,
+            "iron": 1800000,
+            "gold": 450000,
+            "dust": 1500,
+            "temperedGold": 0
+          },
+          "time_seconds": 45000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-battalion-arc",
+      "name": "TG Battalion (Arc)",
+      "tree": "Archer",
+      "description": "+200 Deploy Cap/lv",
+      "max_level": 5,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 300000,
+            "wood": 300000,
+            "stone": 60000,
+            "iron": 15000,
+            "gold": 5000,
+            "dust": 16,
+            "temperedGold": 0
+          },
+          "time_seconds": 480,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 480000,
+            "wood": 480000,
+            "stone": 96000,
+            "iron": 24000,
+            "gold": 8000,
+            "dust": 25,
+            "temperedGold": 0
+          },
+          "time_seconds": 768,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 780000,
+            "wood": 780000,
+            "stone": 150000,
+            "iron": 39000,
+            "gold": 13000,
+            "dust": 41,
+            "temperedGold": 0
+          },
+          "time_seconds": 1248,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 1200000,
+            "wood": 1200000,
+            "stone": 250000,
+            "iron": 64000,
+            "gold": 21000,
+            "dust": 68,
+            "temperedGold": 0
+          },
+          "time_seconds": 2064,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 2000000,
+            "wood": 2000000,
+            "stone": 400000,
+            "iron": 100000,
+            "gold": 33000,
+            "dust": 108,
+            "temperedGold": 0
+          },
+          "time_seconds": 3240,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-bracers",
+      "name": "Truegold Bracers",
+      "tree": "Archer",
+      "description": "Archer Health",
+      "max_level": 8,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 800000,
+            "wood": 800000,
+            "stone": 160000,
+            "iron": 40000,
+            "gold": 10000,
+            "dust": 40,
+            "temperedGold": 0
+          },
+          "time_seconds": 1200,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 1100000,
+            "wood": 1100000,
+            "stone": 220000,
+            "iron": 56000,
+            "gold": 14000,
+            "dust": 56,
+            "temperedGold": 0
+          },
+          "time_seconds": 1800,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 1400000,
+            "wood": 1400000,
+            "stone": 290000,
+            "iron": 74000,
+            "gold": 18000,
+            "dust": 74,
+            "temperedGold": 0
+          },
+          "time_seconds": 2220,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 2000000,
+            "wood": 2000000,
+            "stone": 400000,
+            "iron": 100000,
+            "gold": 25000,
+            "dust": 102,
+            "temperedGold": 0
+          },
+          "time_seconds": 3060,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 2700000,
+            "wood": 2700000,
+            "stone": 540000,
+            "iron": 130000,
+            "gold": 34000,
+            "dust": 136,
+            "temperedGold": 0
+          },
+          "time_seconds": 4080,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 3600000,
+            "wood": 3600000,
+            "stone": 730000,
+            "iron": 180000,
+            "gold": 46000,
+            "dust": 184,
+            "temperedGold": 0
+          },
+          "time_seconds": 5520,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 4900000,
+            "wood": 4900000,
+            "stone": 990000,
+            "iron": 240000,
+            "gold": 62000,
+            "dust": 248,
+            "temperedGold": 0
+          },
+          "time_seconds": 7440,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 6600000,
+            "wood": 6600000,
+            "stone": 1300000,
+            "iron": 330000,
+            "gold": 83000,
+            "dust": 334,
+            "temperedGold": 0
+          },
+          "time_seconds": 10020,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-bows",
+      "name": "Truegold Bows",
+      "tree": "Archer",
+      "description": "Archer Lethality",
+      "max_level": 8,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 800000,
+            "wood": 800000,
+            "stone": 160000,
+            "iron": 40000,
+            "gold": 10000,
+            "dust": 40,
+            "temperedGold": 0
+          },
+          "time_seconds": 1200,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 1100000,
+            "wood": 1100000,
+            "stone": 220000,
+            "iron": 56000,
+            "gold": 14000,
+            "dust": 56,
+            "temperedGold": 0
+          },
+          "time_seconds": 1680,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 1400000,
+            "wood": 1400000,
+            "stone": 290000,
+            "iron": 74000,
+            "gold": 18000,
+            "dust": 74,
+            "temperedGold": 0
+          },
+          "time_seconds": 2220,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 2000000,
+            "wood": 2000000,
+            "stone": 400000,
+            "iron": 100000,
+            "gold": 25000,
+            "dust": 102,
+            "temperedGold": 0
+          },
+          "time_seconds": 3060,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 2700000,
+            "wood": 2700000,
+            "stone": 540000,
+            "iron": 130000,
+            "gold": 34000,
+            "dust": 136,
+            "temperedGold": 0
+          },
+          "time_seconds": 4080,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 3600000,
+            "wood": 3600000,
+            "stone": 730000,
+            "iron": 180000,
+            "gold": 46000,
+            "dust": 184,
+            "temperedGold": 0
+          },
+          "time_seconds": 5520,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 4900000,
+            "wood": 4900000,
+            "stone": 990000,
+            "iron": 240000,
+            "gold": 62000,
+            "dust": 248,
+            "temperedGold": 0
+          },
+          "time_seconds": 7440,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 6600000,
+            "wood": 6600000,
+            "stone": 1300000,
+            "iron": 330000,
+            "gold": 83000,
+            "dust": 334,
+            "temperedGold": 0
+          },
+          "time_seconds": 10020,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-legionaries-arc",
+      "name": "TG Legionaries (Arc)",
+      "tree": "Archer",
+      "description": "Rally Squad Cap",
+      "max_level": 12,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 1000000,
+            "wood": 1000000,
+            "stone": 210000,
+            "iron": 54000,
+            "gold": 23000,
+            "dust": 83,
+            "temperedGold": 0
+          },
+          "time_seconds": 1760,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 1300000,
+            "wood": 1300000,
+            "stone": 260000,
+            "iron": 66000,
+            "gold": 28000,
+            "dust": 102,
+            "temperedGold": 0
+          },
+          "time_seconds": 2165,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 1600000,
+            "wood": 1600000,
+            "stone": 320000,
+            "iron": 81000,
+            "gold": 34000,
+            "dust": 125,
+            "temperedGold": 0
+          },
+          "time_seconds": 2640,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 1900000,
+            "wood": 1900000,
+            "stone": 390000,
+            "iron": 97000,
+            "gold": 41000,
+            "dust": 150,
+            "temperedGold": 0
+          },
+          "time_seconds": 3168,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 2300000,
+            "wood": 2300000,
+            "stone": 470000,
+            "iron": 110000,
+            "gold": 51000,
+            "dust": 184,
+            "temperedGold": 0
+          },
+          "time_seconds": 3872,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 2900000,
+            "wood": 2900000,
+            "stone": 580000,
+            "iron": 140000,
+            "gold": 62000,
+            "dust": 225,
+            "temperedGold": 0
+          },
+          "time_seconds": 4752,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 3500000,
+            "wood": 3500000,
+            "stone": 710000,
+            "iron": 170000,
+            "gold": 76000,
+            "dust": 276,
+            "temperedGold": 0
+          },
+          "time_seconds": 5808,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 4300000,
+            "wood": 4300000,
+            "stone": 860000,
+            "iron": 210000,
+            "gold": 93000,
+            "dust": 334,
+            "temperedGold": 0
+          },
+          "time_seconds": 7041,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 9,
+          "cost": {
+            "bread": 5400000,
+            "wood": 5400000,
+            "stone": 1000000,
+            "iron": 270000,
+            "gold": 110000,
+            "dust": 418,
+            "temperedGold": 0
+          },
+          "time_seconds": 8800,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 10,
+          "cost": {
+            "bread": 6500000,
+            "wood": 6500000,
+            "stone": 1300000,
+            "iron": 320000,
+            "gold": 130000,
+            "dust": 502,
+            "temperedGold": 0
+          },
+          "time_seconds": 10562,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 11,
+          "cost": {
+            "bread": 7800000,
+            "wood": 7800000,
+            "stone": 1500000,
+            "iron": 390000,
+            "gold": 160000,
+            "dust": 602,
+            "temperedGold": 0
+          },
+          "time_seconds": 12674,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 12,
+          "cost": {
+            "bread": 9600000,
+            "wood": 9600000,
+            "stone": 1900000,
+            "iron": 480000,
+            "gold": 200000,
+            "dust": 744,
+            "temperedGold": 0
+          },
+          "time_seconds": 15666,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-arrows",
+      "name": "Truegold Arrows",
+      "tree": "Archer",
+      "description": "Archer Attack",
+      "max_level": 12,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 700000,
+            "wood": 700000,
+            "stone": 140000,
+            "iron": 35000,
+            "gold": 15000,
+            "dust": 54,
+            "temperedGold": 0
+          },
+          "time_seconds": 1135,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 860000,
+            "wood": 860000,
+            "stone": 170000,
+            "iron": 43000,
+            "gold": 18000,
+            "dust": 66,
+            "temperedGold": 0
+          },
+          "time_seconds": 1397,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 1000000,
+            "wood": 1000000,
+            "stone": 210000,
+            "iron": 52000,
+            "gold": 22000,
+            "dust": 81,
+            "temperedGold": 0
+          },
+          "time_seconds": 1703,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 1200000,
+            "wood": 1200000,
+            "stone": 250000,
+            "iron": 63000,
+            "gold": 27000,
+            "dust": 97,
+            "temperedGold": 0
+          },
+          "time_seconds": 2044,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 1500000,
+            "wood": 1500000,
+            "stone": 300000,
+            "iron": 77000,
+            "gold": 33000,
+            "dust": 118,
+            "temperedGold": 0
+          },
+          "time_seconds": 2498,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 1800000,
+            "wood": 1800000,
+            "stone": 370000,
+            "iron": 94000,
+            "gold": 40000,
+            "dust": 145,
+            "temperedGold": 0
+          },
+          "time_seconds": 3066,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 2300000,
+            "wood": 2300000,
+            "stone": 460000,
+            "iron": 110000,
+            "gold": 49000,
+            "dust": 178,
+            "temperedGold": 0
+          },
+          "time_seconds": 3748,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 2800000,
+            "wood": 2800000,
+            "stone": 560000,
+            "iron": 140000,
+            "gold": 60000,
+            "dust": 216,
+            "temperedGold": 0
+          },
+          "time_seconds": 4542,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 9,
+          "cost": {
+            "bread": 3500000,
+            "wood": 3500000,
+            "stone": 700000,
+            "iron": 170000,
+            "gold": 75000,
+            "dust": 270,
+            "temperedGold": 0
+          },
+          "time_seconds": 5678,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 10,
+          "cost": {
+            "bread": 4200000,
+            "wood": 4200000,
+            "stone": 840000,
+            "iron": 210000,
+            "gold": 90000,
+            "dust": 324,
+            "temperedGold": 0
+          },
+          "time_seconds": 6814,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 11,
+          "cost": {
+            "bread": 5000000,
+            "wood": 5000000,
+            "stone": 1000000,
+            "iron": 250000,
+            "gold": 100000,
+            "dust": 388,
+            "temperedGold": 0
+          },
+          "time_seconds": 8176,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 12,
+          "cost": {
+            "bread": 6200000,
+            "wood": 6200000,
+            "stone": 1200000,
+            "iron": 310000,
+            "gold": 130000,
+            "dust": 480,
+            "temperedGold": 0
+          },
+          "time_seconds": 10107,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-vests",
+      "name": "Truegold Vests",
+      "tree": "Archer",
+      "description": "Archer Defense",
+      "max_level": 12,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 700000,
+            "wood": 700000,
+            "stone": 140000,
+            "iron": 35000,
+            "gold": 15000,
+            "dust": 54,
+            "temperedGold": 0
+          },
+          "time_seconds": 1135,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 860000,
+            "wood": 860000,
+            "stone": 170000,
+            "iron": 43000,
+            "gold": 18000,
+            "dust": 66,
+            "temperedGold": 0
+          },
+          "time_seconds": 1397,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 1000000,
+            "wood": 1000000,
+            "stone": 210000,
+            "iron": 52000,
+            "gold": 22000,
+            "dust": 81,
+            "temperedGold": 0
+          },
+          "time_seconds": 1703,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 1200000,
+            "wood": 1200000,
+            "stone": 250000,
+            "iron": 63000,
+            "gold": 27000,
+            "dust": 97,
+            "temperedGold": 0
+          },
+          "time_seconds": 2044,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 1500000,
+            "wood": 1500000,
+            "stone": 300000,
+            "iron": 77000,
+            "gold": 33000,
+            "dust": 118,
+            "temperedGold": 0
+          },
+          "time_seconds": 2498,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 1800000,
+            "wood": 1800000,
+            "stone": 370000,
+            "iron": 94000,
+            "gold": 40000,
+            "dust": 145,
+            "temperedGold": 0
+          },
+          "time_seconds": 3066,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 2300000,
+            "wood": 2300000,
+            "stone": 460000,
+            "iron": 110000,
+            "gold": 49000,
+            "dust": 178,
+            "temperedGold": 0
+          },
+          "time_seconds": 3748,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 2800000,
+            "wood": 2800000,
+            "stone": 560000,
+            "iron": 140000,
+            "gold": 60000,
+            "dust": 216,
+            "temperedGold": 0
+          },
+          "time_seconds": 4542,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 9,
+          "cost": {
+            "bread": 3500000,
+            "wood": 3500000,
+            "stone": 700000,
+            "iron": 170000,
+            "gold": 75000,
+            "dust": 270,
+            "temperedGold": 0
+          },
+          "time_seconds": 5678,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 10,
+          "cost": {
+            "bread": 4200000,
+            "wood": 4200000,
+            "stone": 840000,
+            "iron": 210000,
+            "gold": 90000,
+            "dust": 324,
+            "temperedGold": 0
+          },
+          "time_seconds": 6814,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 11,
+          "cost": {
+            "bread": 5000000,
+            "wood": 5000000,
+            "stone": 1000000,
+            "iron": 250000,
+            "gold": 100000,
+            "dust": 388,
+            "temperedGold": 0
+          },
+          "time_seconds": 8176,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 12,
+          "cost": {
+            "bread": 6200000,
+            "wood": 6200000,
+            "stone": 1200000,
+            "iron": 310000,
+            "gold": 130000,
+            "dust": 480,
+            "temperedGold": 0
+          },
+          "time_seconds": 10107,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-archer",
+      "name": "Truegold Archer",
+      "tree": "Archer",
+      "description": "Unlock T11 Archer",
+      "max_level": 1,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 85000000,
+            "wood": 85000000,
+            "stone": 17000000,
+            "iron": 4200000,
+            "gold": 1000000,
+            "dust": 2236,
+            "temperedGold": 0
+          },
+          "time_seconds": 131500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-archer-healing",
+      "name": "TG Archer Healing",
+      "tree": "Archer",
+      "description": "-5% Heal Cost/lv",
+      "max_level": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 2500000,
+            "wood": 2500000,
+            "stone": 500000,
+            "iron": 120000,
+            "gold": 30000,
+            "dust": 102,
+            "temperedGold": 0
+          },
+          "time_seconds": 3000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 3300000,
+            "wood": 3300000,
+            "stone": 670000,
+            "iron": 160000,
+            "gold": 40000,
+            "dust": 137,
+            "temperedGold": 0
+          },
+          "time_seconds": 4050,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 4600000,
+            "wood": 4600000,
+            "stone": 920000,
+            "iron": 230000,
+            "gold": 55000,
+            "dust": 188,
+            "temperedGold": 0
+          },
+          "time_seconds": 5550,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 6200000,
+            "wood": 6200000,
+            "stone": 1200000,
+            "iron": 310000,
+            "gold": 75000,
+            "dust": 255,
+            "temperedGold": 0
+          },
+          "time_seconds": 7500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 8300000,
+            "wood": 8300000,
+            "stone": 1600000,
+            "iron": 410000,
+            "gold": 100000,
+            "dust": 341,
+            "temperedGold": 0
+          },
+          "time_seconds": 10050,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 11000000,
+            "wood": 11000000,
+            "stone": 2200000,
+            "iron": 560000,
+            "gold": 130000,
+            "dust": 459,
+            "temperedGold": 0
+          },
+          "time_seconds": 13500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 15000000,
+            "wood": 15000000,
+            "stone": 3000000,
+            "iron": 750000,
+            "gold": 180000,
+            "dust": 612,
+            "temperedGold": 0
+          },
+          "time_seconds": 18000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 20000000,
+            "wood": 20000000,
+            "stone": 4100000,
+            "iron": 1000000,
+            "gold": 240000,
+            "dust": 836,
+            "temperedGold": 0
+          },
+          "time_seconds": 24600,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 9,
+          "cost": {
+            "bread": 27000000,
+            "wood": 27000000,
+            "stone": 5500000,
+            "iron": 1300000,
+            "gold": 330000,
+            "dust": 1100,
+            "temperedGold": 0
+          },
+          "time_seconds": 33000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 10,
+          "cost": {
+            "bread": 37000000,
+            "wood": 37000000,
+            "stone": 7500000,
+            "iron": 1800000,
+            "gold": 450000,
+            "dust": 1500,
+            "temperedGold": 0
+          },
+          "time_seconds": 45000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-archer-training",
+      "name": "TG Archer Training",
+      "tree": "Archer",
+      "description": "-5% Train Cost/lv",
+      "max_level": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 2500000,
+            "wood": 2500000,
+            "stone": 500000,
+            "iron": 120000,
+            "gold": 30000,
+            "dust": 102,
+            "temperedGold": 0
+          },
+          "time_seconds": 3000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 3300000,
+            "wood": 3300000,
+            "stone": 670000,
+            "iron": 160000,
+            "gold": 40000,
+            "dust": 137,
+            "temperedGold": 0
+          },
+          "time_seconds": 4050,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 4600000,
+            "wood": 4600000,
+            "stone": 920000,
+            "iron": 230000,
+            "gold": 55000,
+            "dust": 188,
+            "temperedGold": 0
+          },
+          "time_seconds": 5550,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 6200000,
+            "wood": 6200000,
+            "stone": 1200000,
+            "iron": 310000,
+            "gold": 75000,
+            "dust": 255,
+            "temperedGold": 0
+          },
+          "time_seconds": 7500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 8300000,
+            "wood": 8300000,
+            "stone": 1600000,
+            "iron": 410000,
+            "gold": 100000,
+            "dust": 341,
+            "temperedGold": 0
+          },
+          "time_seconds": 10050,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 11000000,
+            "wood": 11000000,
+            "stone": 2200000,
+            "iron": 560000,
+            "gold": 130000,
+            "dust": 459,
+            "temperedGold": 0
+          },
+          "time_seconds": 13500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 15000000,
+            "wood": 15000000,
+            "stone": 3000000,
+            "iron": 750000,
+            "gold": 180000,
+            "dust": 612,
+            "temperedGold": 0
+          },
+          "time_seconds": 18000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 20000000,
+            "wood": 20000000,
+            "stone": 4100000,
+            "iron": 1000000,
+            "gold": 240000,
+            "dust": 836,
+            "temperedGold": 0
+          },
+          "time_seconds": 24600,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 9,
+          "cost": {
+            "bread": 27000000,
+            "wood": 27000000,
+            "stone": 5500000,
+            "iron": 1300000,
+            "gold": 330000,
+            "dust": 1100,
+            "temperedGold": 0
+          },
+          "time_seconds": 33000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 10,
+          "cost": {
+            "bread": 37000000,
+            "wood": 37000000,
+            "stone": 7500000,
+            "iron": 1800000,
+            "gold": 450000,
+            "dust": 1500,
+            "temperedGold": 0
+          },
+          "time_seconds": 45000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    },
+    {
+      "id": "truegold-archer-aid",
+      "name": "TG Archer Aid",
+      "tree": "Archer",
+      "description": "-1.5% Heal Time/lv",
+      "max_level": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "bread": 1200000,
+            "wood": 1200000,
+            "stone": 250000,
+            "iron": 62000,
+            "gold": 15000,
+            "dust": 51,
+            "temperedGold": 0
+          },
+          "time_seconds": 1500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 2,
+          "cost": {
+            "bread": 1600000,
+            "wood": 1600000,
+            "stone": 330000,
+            "iron": 84000,
+            "gold": 20000,
+            "dust": 68,
+            "temperedGold": 0
+          },
+          "time_seconds": 2025,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 3,
+          "cost": {
+            "bread": 2300000,
+            "wood": 2300000,
+            "stone": 460000,
+            "iron": 110000,
+            "gold": 27000,
+            "dust": 94,
+            "temperedGold": 0
+          },
+          "time_seconds": 2775,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 4,
+          "cost": {
+            "bread": 3100000,
+            "wood": 3100000,
+            "stone": 620000,
+            "iron": 150000,
+            "gold": 37000,
+            "dust": 127,
+            "temperedGold": 0
+          },
+          "time_seconds": 3750,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 5,
+          "cost": {
+            "bread": 4100000,
+            "wood": 4100000,
+            "stone": 830000,
+            "iron": 200000,
+            "gold": 50000,
+            "dust": 170,
+            "temperedGold": 0
+          },
+          "time_seconds": 5025,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 6,
+          "cost": {
+            "bread": 5600000,
+            "wood": 5600000,
+            "stone": 1100000,
+            "iron": 280000,
+            "gold": 67000,
+            "dust": 229,
+            "temperedGold": 0
+          },
+          "time_seconds": 6750,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 7,
+          "cost": {
+            "bread": 7500000,
+            "wood": 7500000,
+            "stone": 1500000,
+            "iron": 370000,
+            "gold": 90000,
+            "dust": 306,
+            "temperedGold": 0
+          },
+          "time_seconds": 9000,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 8,
+          "cost": {
+            "bread": 10000000,
+            "wood": 10000000,
+            "stone": 2000000,
+            "iron": 510000,
+            "gold": 120000,
+            "dust": 418,
+            "temperedGold": 0
+          },
+          "time_seconds": 12300,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 9,
+          "cost": {
+            "bread": 13000000,
+            "wood": 13000000,
+            "stone": 2700000,
+            "iron": 680000,
+            "gold": 160000,
+            "dust": 561,
+            "temperedGold": 0
+          },
+          "time_seconds": 16500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        },
+        {
+          "level": 10,
+          "cost": {
+            "bread": 18000000,
+            "wood": 18000000,
+            "stone": 3700000,
+            "iron": 930000,
+            "gold": 220000,
+            "dust": 765,
+            "temperedGold": 0
+          },
+          "time_seconds": 22500,
+          "power": null,
+          "effect": null,
+          "requirement": null
+        }
+      ]
+    }
+  ]
+}
