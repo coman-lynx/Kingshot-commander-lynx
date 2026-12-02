@@ -45,6 +45,7 @@ Two shared, read-only reference catalog tables were added without modifying play
 Both tables have RLS enabled and SELECT-only policies for `anon` and `authenticated`; no client write policies are provided. Only trusted administrative/database workflows should write shared game data.
 
 Imported from the current app's calculator constants and source-checked game reference tables:
+- `hero_shards`: 30 star-up tiers, rarity-neutral star costs, recruit costs for Amadeus/Chenko, universal shard restrictions for Amadeus/Helga, and Grow Your Heroes points per rarity. Status **partial / cross-checked**; event rates are community-sourced and should be confirmed against the live event.
 - `hero_gear_xp`: 201 per-level XP entries, six rarity caps, gear merge XP values and sourced stat percentage formulas for Purple, Gold and Red. Status **partial / cross-checked** because exact Grey/Green/Blue percentages and flat Conquest/power tables are not yet available.
 - `hero_gear_mastery`: 20 mastery levels, incremental Forgehammer/Mythic Gear costs, initial ascension, five Red imbuement checkpoints and 10 exclusive-weapon widget costs. Status **verified / cross-checked**.
 - `governor_gear`: 58 base tier rows expanded into 186 calculator steps, including Red T6 3-star and the app's five-part progression interpolation. Status remains **partial / cross-checked** because interpolated fractional stage costs and stats still need direct in-game validation.
@@ -94,7 +95,7 @@ Unknown data must be labelled unavailable or provisional, never guessed. Do not 
 - `/mystery-trials` is a SimpleTrackerPage, not a team optimizer.
 - `/upgrade-planner` is a SimpleTrackerPage.
 - `/pet-planner` now calculates Generation 1–7 breakthrough materials and event points using cumulative milestone differences, compares inventory, and saves per-account plans. Per-level food XP and random refinement remain pending. `/pets` continues to track owned pet level/skill.
-- Hero shard, skill book and exclusive widget calculators are not yet complete.
+- `/hero-shards` now calculates 30 star tiers, recruitment, hero-specific/universal shard shortages and Grow Your Heroes points. Skill-book calculator remains incomplete.
 - Troop training exists; multi-mode train/promote/speedup and event score coverage need validation.
 - Hero Gear planner now reads enhancement XP, mastery, imbuement and widget costs from the shared Supabase reference tables. It shows sourced percentage previews only for Purple, Gold and Red; flat per-slot Conquest stats/power and unsupported lower-rarity percentages remain unavailable.
 - Governor gear and charms calculators exist; validate every source value, fractional step, event rate and set-bonus boundary.
