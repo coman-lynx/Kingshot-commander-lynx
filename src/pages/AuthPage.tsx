@@ -18,7 +18,7 @@ export default function AuthPage() {
     e.preventDefault(); setBusy(true);
     try {
       if(mode==="forgot"){
-        const redirectTo=window.location.origin+import.meta.env.BASE_URL+"settings";
+        const redirectTo=window.location.origin+import.meta.env.BASE_URL+"reset-password";
         const {error}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo});
         if(error)throw error;
         toast.success(ar?"تم إرسال رابط استعادة كلمة المرور إذا كان البريد مسجلًا.":"If this email is registered, a password reset link has been sent.");
