@@ -8,7 +8,7 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 - Generic game roster data for heroes and pets; players enter their own progress.
 - Hero Gear planner with DB-backed 201-level XP, mastery/imbuement and widget costs, plus Hero Shard planner with 30 star tiers, recruit costs, rarity-matched universal shards and event scoring, six-piece Governor Gear planner, eighteen-slot Governor Charm planner, troop training/promotion calculator, building upgrade planner, and a War Academy research planner (basic + kingdom-age-gated advanced only).
 - Generation 1–7 Pet Advancement planner with breakthrough material, inventory shortage and event-point calculations; all 14 pets have breakthrough milestone costs; per-level Pet Food XP remains pending.
-- Kingdom timeline calculated from the opening date entered by the player for the selected account.
+- Kingdom age can be entered as an opening date (day / month / year) or as elapsed days; the same account-level date drives the kingdom timeline.
 - Arabic and English interface with responsive mobile layout.
 - Event-point estimates for supported upgrade paths.
 
@@ -23,11 +23,11 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 ## Research planner coverage
 
 - The research planner is connected to the shared read-only game reference catalog and saves each player’s current/target level, research speed and inventory under that player’s selected account.
-- Ordinary Academy and Alliance research are out of scope. The active planner covers basic War Academy (Infantry, Cavalry, Archers) and Advanced War Academy only. The basic dataset contains 30 technologies / 264 levels; the advanced dataset contains 92 technologies. Full per-level imports are still pending.
+- Ordinary Academy and Alliance research are out of scope. The active planner covers basic War Academy (Infantry, Cavalry, Archers) and Advanced War Academy only. The basic dataset contains 30 technologies / 264 levels and the advanced dataset contains 92 technologies / 1,010 levels. Both include per-level cost and duration entries. The basic per-level timing audit is still partial, so durations should be checked against the live game before committing major speedups.
 
 - Hero Gear reference data includes 201 enhancement XP target-level entries, six rarity caps, merge XP values, Purple/Gold/Red percentage formulas, 20 mastery levels, ascension/imbuement gates and 10 exclusive-weapon widget costs. Flat per-slot Conquest stats and power remain unavailable.
 - Hero shard reference data includes 30 star tiers, recruit exceptions (Amadeus/Chenko), universal-shard exceptions (Amadeus/Helga), and Grow Your Heroes scoring rates (community-sourced).
-- Research scope is limited to War Academy basic research and Advanced War Academy. Ordinary Academy and Alliance research are out of scope. Advanced research rollout follows War Academy TG8 → feature unlock → TG10; the UI requires in-game confirmation and does not assume a fixed kingdom day.
+- Research scope is limited to War Academy basic research and Advanced War Academy. Ordinary Academy and Alliance research are out of scope. Advanced research rollout follows War Academy TG8 → feature unlock → TG10; the UI requires in-game confirmation and does not assume a fixed kingdom day. The advanced dataset includes 92 technologies / 1,010 levels; basic duration data is still under a partial timing audit.
 - Pet advancement data covers 14 pets across Generations 1–7 (117 cumulative breakthrough milestone rows). Pet Food totals are cumulative at each milestone; the calculator subtracts cumulative values and does not estimate per-level food XP outside those milestones. Random refinement is excluded.
 
 ## Game-data references and limitations
@@ -49,6 +49,13 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 - The browser uses only the Supabase publishable key. Never put a service-role or secret key in frontend code or Git.
 - No database reset, user-data seed, public sample account, or destructive migration is part of calculator work.
 
+## Known module boundaries
+
+- Resources, Mystery Trials and Upgrade Planner are currently manual record trackers, not automated calculators or optimizers.
+- Formations and Bear Hunt optimization are not implemented as full interactive modules yet; their reference datasets remain pending.
+- Game sync is not connected. The Sync screen is an audit/status surface and does not fetch player data from the game.
+- Hero Gear total power gain, exact per-slot Conquest stats, Governor Gear intermediate substep costs, Pet Food XP between breakthrough milestones, and some building Truegold power values remain unavailable or partial by source.
+
 ## Development
 
 1. Copy `.env.example` to `.env.local`.
@@ -60,6 +67,6 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 ## Deployment
 
 - GitHub Actions type-checks and builds the React app on pushes and pull requests to `Main`.
-- Deployment uses the existing configured Supabase Edge Function and GitHub Pages workflow.
+- GitHub Pages deployment is independent. Supabase Edge Function deployment runs only when the repository secret `SUPABASE_ACCESS_TOKEN` (or the legacy `LYNX_OPTIMIZER` secret) is configured.
 - Keep the GitHub Pages source set to GitHub Actions and do not add a custom domain unless explicitly requested.
 - Browser end-to-end testing is still required after production deployments.
