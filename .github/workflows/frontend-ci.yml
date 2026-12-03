@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install pinned dependencies
+      - name: Install dependencies (exact direct versions in package.json)
         run: npm install --no-audit --no-fund
 
       - name: Type-check
