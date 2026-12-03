@@ -4,8 +4,7 @@ import { Button, Card, Field, Input } from "../components/ui";
 import { useAppContext } from "../lib/app-context";
 import { toast } from "sonner";
 import { ShieldCheck } from "lucide-react";
-
-const passwordPolicy=(value:string)=>value.length>=12&&/[a-z]/.test(value)&&/[A-Z]/.test(value)&&/[0-9]/.test(value)&&value.split("").some(ch=>!/[A-Za-z0-9]/.test(ch)&&ch.trim()!=="");
+import { assertPasswordSafe, passwordSafetyMessage } from "../lib/password-security.js";
 
 export default function AuthPage() {
   const { t, language } = useAppContext();
@@ -24,15 +23,13 @@ export default function AuthPage() {
         toast.success(ar?"تم إرسال رابط استعادة كلمة المرور إذا كان البريد مسجلًا.":"If this email is registered, a password reset link has been sent.");
         return;
       }
-      if(mode==="signup"&&!passwordPolicy(password)){
-        throw new Error(ar?"كلمة المرور يجب أن تكون 12 حرفًا على الأقل وتحتوي على حرف كبير وصغير ورقم ورمز.":"Use at least 12 characters with uppercase, lowercase, a number and a symbol.");
-      }
+      if(mode==="signup") await assertPasswordSafe(password);
       const result = mode === "signin"
         ? await supabase.auth.signInWithPassword({ email: email.trim(), password })
         : await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL } });
       if (result.error) throw result.error;
       if (mode === "signup" && !result.data.session) toast.success(t("emailConfirm"));
-    } catch (error) { toast.error(error instanceof Error ? error.message : t("error")); }
+    } catch (error) { toast.error(passwordSafetyMessage(error, ar ? "ar" : "en")); }
     finally { setBusy(false); }
   };
   return <div className="grid min-h-[78vh] place-items-center">
