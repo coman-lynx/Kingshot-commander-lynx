@@ -18,7 +18,7 @@ export function makeTrialSplits(step = 5) {
 }
 
 export function isValidTrialStage(value) {
-  if (typeof value !== "string" || !/^\\d{1,3}-\\d{1,2}$/.test(value.trim())) return false;
+  if (typeof value !== "string" || !/^\d{1,3}-\d{1,2}$/.test(value.trim())) return false;
   const [floor, stage] = value.trim().split("-").map(Number);
   return Number.isSafeInteger(floor) && floor > 0
     && Number.isSafeInteger(stage) && stage > 0;
