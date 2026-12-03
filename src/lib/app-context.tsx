@@ -10,6 +10,7 @@ export type AppContextValue = {
   language: Language;
   setLanguage: (language: Language) => void;
   t: (key: TranslationKey) => string;
+  syncStatus: "connecting" | "connected" | "disconnected";
 };
 export const AppContext = createContext<AppContextValue | null>(null);
 export function useAppContext() {
