@@ -22,7 +22,7 @@ import { UpgradeEventPlannerPage } from "./pages/UpgradeEventPlannerPage";
 
 const rootRoute = createRootRoute({ component: AppShell });
 const routeTree = rootRoute.addChildren([
- createRoute({getParentRoute:()=>rootRoute,path:"/",component:DashboardPage}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/",component:HomeRoute}),
  createRoute({getParentRoute:()=>rootRoute,path:"/accounts",component:AccountsPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/heroes",component:HeroesManagerPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/hero-gear",component:HeroGearPlannerPage}),
@@ -84,7 +84,7 @@ export default function App() {
  if(!user)return <AppContext.Provider value={value}><AuthPage/></AppContext.Provider>;
  if(accountsQuery.isLoading)return <div className="grid min-h-screen place-items-center text-sm text-muted">{translations[language].loadingAccounts}</div>;
  if(accountsQuery.error)return <div className="grid min-h-screen place-items-center p-6 text-sm text-red-300">{accountsQuery.error.message}</div>;
- if(accounts.length===0)return <AppContext.Provider value={value}><OnboardingPage/></AppContext.Provider>;
  return <AppContext.Provider value={value}><RouterProvider router={router}/></AppContext.Provider>;
 }
+function HomeRoute(){const {accounts}=useAppContext();return accounts.length===0?<OnboardingPage/>:<DashboardPage/>;}
 function SettingsRoute(){ const {setLanguage}=useAppContext(); return <SettingsPage onLanguageChange={setLanguage}/>; }
