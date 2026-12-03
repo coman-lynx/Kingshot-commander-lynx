@@ -5,6 +5,7 @@ import { useAppContext } from "../lib/app-context";
 import { toast } from "sonner";
 import { ShieldCheck } from "lucide-react";
 import { assertPasswordSafe, passwordSafetyMessage } from "../lib/password-security.js";
+import { buildAuthRedirectUrl, submitAuthRequest } from "../lib/auth-flow.js";
 
 export default function AuthPage() {
   const { t, language } = useAppContext();
@@ -16,19 +17,13 @@ export default function AuthPage() {
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setBusy(true);
     try {
+      const redirectTo=buildAuthRedirectUrl(window.location.origin,import.meta.env.BASE_URL,mode==="forgot"?"reset-password":"");
+      const result=await submitAuthRequest({auth:supabase.auth,mode,email,password,redirectTo,assertPasswordSafe});
       if(mode==="forgot"){
-        const redirectTo=window.location.origin+import.meta.env.BASE_URL+"reset-password";
-        const {error}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo});
-        if(error)throw error;
         toast.success(ar?"تم إرسال رابط استعادة كلمة المرور إذا كان البريد مسجلًا.":"If this email is registered, a password reset link has been sent.");
         return;
       }
-      if(mode==="signup") await assertPasswordSafe(password);
-      const result = mode === "signin"
-        ? await supabase.auth.signInWithPassword({ email: email.trim(), password })
-        : await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL } });
-      if (result.error) throw result.error;
-      if (mode === "signup" && !result.data.session) toast.success(t("emailConfirm"));
+      if(mode==="signup"&&!result.data.session)toast.success(t("emailConfirm"));
     } catch (error) { toast.error(passwordSafetyMessage(error, ar ? "ar" : "en")); }
     finally { setBusy(false); }
   };
