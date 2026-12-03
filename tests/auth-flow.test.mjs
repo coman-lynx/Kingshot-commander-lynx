@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildAuthRedirectUrl, submitAuthRequest, completePasswordRecovery } from "../src/lib/auth-flow.js";
+import { buildAuthRedirectUrl, submitAuthRequest, completePasswordRecovery, initializeAuthSession, signOutUser } from "../src/lib/auth-flow.js";
 
 const safePassword = async (password) => {
   assert.equal(password, "SafePassword9!");
@@ -106,4 +106,70 @@ test("password recovery propagates session and update errors", async () => {
     },
     password: "SafePassword9!", confirmPassword: "SafePassword9!", assertPasswordSafe: safePassword,
   }), /update failed/);
+});
+
+test("session bootstrap subscribes before reading the stored session", async () => {
+  const order = [];
+  let callback;
+  let resolveSession;
+  const cleanup = initializeAuthSession({
+    onAuthStateChange: (listener) => {
+      order.push("subscribe");
+      callback = listener;
+      return { data: { subscription: { unsubscribe: () => order.push("unsubscribe") } } };
+    },
+    getSession: () => {
+      order.push("getSession");
+      return new Promise((resolve) => { resolveSession = resolve; });
+    },
+  }, { onSession: (session) => order.push(session?.user?.id ?? "signed-out"), onReady: () => order.push("ready") });
+
+  assert.deepEqual(order, ["subscribe", "getSession"]);
+  callback("SIGNED_IN", { user: { id: "event-user" } });
+  resolveSession({ data: { session: { user: { id: "stale-user" } } }, error: null });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(order, ["subscribe", "getSession", "event-user", "ready"]);
+  cleanup();
+  assert.equal(order.at(-1), "unsubscribe");
+});
+
+test("session bootstrap restores persisted session when no auth event races", async () => {
+  const order = [];
+  initializeAuthSession({
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+    getSession: async () => ({ data: { session: { user: { id: "persisted-user" } } }, error: null }),
+  }, { onSession: (session) => order.push(session.user.id), onReady: () => order.push("ready") });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(order, ["persisted-user", "ready"]);
+});
+
+test("session bootstrap ignores late getSession results after an auth event", async () => {
+  let callback;
+  const order = [];
+  initializeAuthSession({
+    onAuthStateChange: (listener) => { callback = listener; return { data: { subscription: { unsubscribe() {} } } }; },
+    getSession: async () => ({ data: { session: null }, error: null }),
+  }, { onSession: (session) => order.push(session?.user?.id ?? "signed-out"), onReady: () => order.push("ready") });
+  callback("SIGNED_IN", { user: { id: "fresh-user" } });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(order, ["fresh-user", "ready"]);
+});
+
+test("session cleanup ignores auth events after unmount", () => {
+  let callback;
+  const order = [];
+  const cleanup = initializeAuthSession({
+    onAuthStateChange: (listener) => { callback = listener; return { data: { subscription: { unsubscribe() {} } } }; },
+    getSession: () => new Promise(() => {}),
+  }, { onSession: (session) => order.push(session), onReady: () => order.push("ready") });
+  cleanup();
+  callback("SIGNED_OUT", null);
+  assert.deepEqual(order, []);
+});
+
+test("logout calls Supabase signOut and propagates failures", async () => {
+  let called = false;
+  assert.equal(await signOutUser({ signOut: async () => { called = true; return { error: null }; } }), true);
+  assert.equal(called, true);
+  await assert.rejects(signOutUser({ signOut: async () => ({ error: new Error("sign out failed") }) }), /sign out failed/);
 });
