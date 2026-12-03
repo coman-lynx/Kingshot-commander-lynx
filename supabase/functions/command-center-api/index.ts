@@ -22,7 +22,8 @@ Deno.serve(async (req: Request) => {
       sync_audit: "database_ready",
       game_data_provider: "not_connected",
       google_auth: "not_configured",
-      scheduled_sync: "not_configured"
+      scheduled_snapshots: "database_ready",
+      scheduled_game_sync: "not_configured"
     },
     note: "No game data is fetched until a verified provider is connected."
   }), {
