@@ -21,7 +21,7 @@ test("Pwned Passwords query sends only a five-character SHA-1 prefix", async () 
   });
   assert.equal(count, 1);
   assert.match(requestedUrl, /range\/5BAA6$/);
-  assert.equal(requestedUrl.includes("password"), false);
+  assert.equal(requestedUrl, "https://api.pwnedpasswords.com/range/5BAA6");
   assert.equal(requestedUrl.endsWith("5BAA6"), true);
   assert.equal(requestOptions.headers["Add-Padding"], "true");
   assert.equal(requestOptions.cache, "no-store");
