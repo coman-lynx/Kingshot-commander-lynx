@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Component, useEffect, useMemo, useState, type ErrorInfo, type ReactNode } from "react";
 import { createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
@@ -81,10 +81,18 @@ export default function App() {
  useEffect(()=>{const saved=session?.user.user_metadata?.language;if(saved==="ar"||saved==="en"){setLanguageState(saved);localStorage.setItem("kcl_language",saved);}},[session?.user.id]);
  const value=useMemo(()=>({user:user?{id:user.id,email:user.email}:null,accounts,activeAccount,setActiveAccountId,language,setLanguage,t:(key:TranslationKey)=>translations[language][key]}),[user,accounts,activeAccount,activeId,language]);
  if(!authReady)return <div className="grid min-h-screen place-items-center text-sm text-muted">{translations[language].loadingWorkspace}</div>;
- if(!user)return <AppContext.Provider value={value}><AuthPage/></AppContext.Provider>;
+ if(!user)return <AppContext.Provider value={value}><AppErrorBoundary language={language}><AuthPage/></AppErrorBoundary></AppContext.Provider>;
  if(accountsQuery.isLoading)return <div className="grid min-h-screen place-items-center text-sm text-muted">{translations[language].loadingAccounts}</div>;
- if(accountsQuery.error)return <div className="grid min-h-screen place-items-center p-6 text-sm text-red-300">{accountsQuery.error.message}</div>;
- return <AppContext.Provider value={value}><RouterProvider router={router}/></AppContext.Provider>;
+ if(accountsQuery.error)return <div className="grid min-h-screen place-items-center gap-3 p-6 text-sm text-red-300"><p>{accountsQuery.error.message}</p><button className="rounded-xl border border-line bg-panel px-4 py-2 text-sm text-foreground" onClick={()=>accountsQuery.refetch()}>{language==="ar"?"إعادة المحاولة":"Retry"}</button></div>;
+ return <AppContext.Provider value={value}><AppErrorBoundary language={language}><RouterProvider router={router}/></AppErrorBoundary></AppContext.Provider>;
+}
+type ErrorBoundaryProps={children:ReactNode;language:Language};
+type ErrorBoundaryState={hasError:boolean;message:string};
+class AppErrorBoundary extends Component<ErrorBoundaryProps,ErrorBoundaryState>{
+ state:ErrorBoundaryState={hasError:false,message:""};
+ static getDerivedStateFromError(error:unknown):ErrorBoundaryState{return {hasError:true,message:error instanceof Error?error.message:"Unexpected application error"};}
+ componentDidCatch(error:Error,info:ErrorInfo){console.error("Kingshot Command Center render error",error,info.componentStack);}
+ render(){if(this.state.hasError)return <div className="grid min-h-screen place-items-center p-6"><div className="max-w-lg rounded-2xl border border-line bg-panel p-6 text-center"><h2 className="text-lg font-bold">{this.props.language==="ar"?"حدث خطأ غير متوقع":"Something went wrong"}</h2><p className="mt-2 text-sm text-muted">{this.props.language==="ar"?"الصفحة واجهت خطأ. أعد تحميل التطبيق للمتابعة.":"The page encountered an error. Reload the app to continue."}</p><p className="mt-2 break-words text-xs text-red-300">{this.state.message}</p><button className="mt-4 rounded-xl bg-gold px-4 py-2 font-semibold text-slate-950" onClick={()=>window.location.reload()}>{this.props.language==="ar"?"إعادة تحميل التطبيق":"Reload app"}</button></div></div>;return this.props.children;}
 }
 function HomeRoute(){const {accounts}=useAppContext();return accounts.length===0?<OnboardingPage/>:<DashboardPage/>;}
 function SettingsRoute(){ const {setLanguage}=useAppContext(); return <SettingsPage onLanguageChange={setLanguage}/>; }
