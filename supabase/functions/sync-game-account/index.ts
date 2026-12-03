@@ -17,7 +17,7 @@ Deno.serve(async (req: Request) => {
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   // Accept the existing user-configured secret name, while keeping the standard name supported.
-  const mightPulseKey = Deno.env.get("MIGHTPULSE_API_KEY") ?? Deno.env.get("command-Lynx");
+  const mightPulseKey = Deno.env.get("MIGHTPULSE_API_KEY") ?? Deno.env.get("Command-Lynx");
   if (!supabaseUrl || !anonKey || !serviceKey) return json({ error: "server_not_configured" }, 500);
   const authorization = req.headers.get("Authorization") ?? "";
   const token = authorization.replace(/^Bearer\\s+/i, "");
