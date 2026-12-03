@@ -33,12 +33,12 @@ jobs:
         run: VITE_BASE_PATH=/Kingshot-commander-lynx/ npm run build
 
       - name: Add SPA fallback for GitHub Pages
-        run: cp supabase/functions/command-center-web/public/index.html supabase/functions/command-center-web/public/404.html
+        run: cp dist/index.html dist/404.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: supabase/functions/command-center-web/public
+          path: dist
 
   deploy:
     environment:
