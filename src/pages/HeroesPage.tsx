@@ -29,6 +29,11 @@ export default function HeroesPage() {
   enabled:!!activeAccount,
   queryFn:()=>listAccountRecords(activeAccount!.id,"heroes"),
  });
+ const providerQuery=useQuery({
+  queryKey:["records",activeAccount?.id,"provider_heroes"],
+  enabled:!!activeAccount,
+  queryFn:()=>listAccountRecords(activeAccount!.id,"provider_heroes"),
+ });
  const mutation=useMutation({
   mutationFn:async({id,payload}:{id?:string;payload:{record_name:string;data:Record<string,unknown>}})=>{
    await saveValidatedRecord({accountId:activeAccount!.id,category:"heroes",recordId:id,recordName:payload.record_name,data:payload.data,schema:heroSchema});
@@ -64,6 +69,23 @@ export default function HeroesPage() {
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
  return <div className="space-y-4">
   <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">{t("heroes")}</h2><p className="mt-1 text-sm text-muted">{activeAccount.account_name}</p></div><Button variant="primary" onClick={()=>start()}><Plus size={16}/>{t("addHero")}</Button></div>
+  {providerQuery.data?.length>0&&<section className="space-y-3">
+   <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-lg font-bold">{language==="ar"?"بيانات الأبطال المستوردة":"Imported hero data"}</h3><p className="mt-1 text-xs text-muted">{language==="ar"?"قراءة فقط من المزامنة؛ لا تغيّر سجلات الأبطال اليدوية.":"Read-only game data; your manual hero records remain separate."}</p></div><Badge>{providerQuery.data.length} {language==="ar"?"أبطال":"heroes"}</Badge></div>
+   <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{providerQuery.data.map(record=>{
+    const d=record.data as Record<string,any>;
+    const gear=Array.isArray(d.gear)?d.gear:[];
+    const skills=Array.isArray(d.skill_levels)?d.skill_levels:[];
+    return <Card key={record.id} className="space-y-3 border border-line/80">
+     <div className="flex items-start justify-between gap-2"><div><h4 className="font-bold">{record.record_name}</h4><p className="text-xs text-muted">{d.level!=null?(language==="ar"?"المستوى ":"Lv. ")+d.level:""}{d.star_label?" · "+d.star_label:""}</p></div><Badge>{d.stars??"—"} ★</Badge></div>
+     <div className="grid grid-cols-3 gap-2 rounded-lg bg-panel2 p-2 text-center"><div><p className="text-[10px] text-muted">{language==="ar"?"المستوى":"Level"}</p><p className="font-bold">{d.level??"—"}</p></div><div><p className="text-[10px] text-muted">{language==="ar"?"النجوم":"Stars"}</p><p className="font-bold">{d.stars??"—"}/5</p></div><div><p className="text-[10px] text-muted">{language==="ar"?"السلاح الخاص":"Exclusive"}</p><p className="font-bold">{d.exclusive_gear_level??"—"}</p></div></div>
+     {skills.length>0&&<div><p className="mb-1 text-xs font-semibold text-muted">{language==="ar"?"المهارات":"Skills"}</p><div className="flex flex-wrap gap-2">{skills.map((s:any,i:number)=><Badge key={s.id??i}>#{i+1}: {s.level??"—"}</Badge>)}</div></div>}
+     {gear.length>0&&<div><p className="mb-1 text-xs font-semibold text-muted">{language==="ar"?"معدات البطل":"Hero gear"}</p><div className="space-y-1">{gear.map((g:any,i:number)=><div key={g.eid??i} className="flex items-center justify-between gap-2 rounded-lg bg-panel2/70 px-2 py-1.5 text-xs"><span className="min-w-0 truncate">{g.slot??g.name}</span><span className="shrink-0 font-semibold tabular-nums">{g.enhancement_level??g.gear_level??0} · M{g.refine_level??0}</span></div>)}</div></div>}
+     {d.exclusive_gear&&<p className="text-xs text-muted">{language==="ar"?"السلاح الخاص: ":"Exclusive: "}{d.exclusive_gear.name??"—"} · Lv. {d.exclusive_gear.level??d.exclusive_gear_level??"—"}</p>}
+     <p className="text-[10px] text-muted">{language==="ar"?"آخر استيراد: ":"Imported: "}{d.synced_at?new Date(d.synced_at).toLocaleString(language):"—"}</p>
+    </Card>;
+   })}</div>
+  </section>}
+  {providerQuery.isError&&<p className="text-xs text-muted">{language==="ar"?"تعذر تحميل بيانات الأبطال المستوردة.":"Could not load imported hero data."}</p>}
   <Card className="p-4"><div className="relative"><Search size={16} className="absolute start-3 top-3 text-muted"/><Input className="ps-9" placeholder={t("search")} value={search} onChange={e=>setSearch(e.target.value)}/></div></Card>
   {query.isLoading?<p className="py-10 text-center text-sm text-muted">{t("loading")}</p>:query.error?<EmptyState title={t("error")} detail={query.error.message}/>:filtered.length?<div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{filtered.map(r=>{
    const d=r.data as Partial<HeroInput>;
