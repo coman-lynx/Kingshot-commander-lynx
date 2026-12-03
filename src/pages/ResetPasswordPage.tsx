@@ -5,8 +5,7 @@ import { ShieldCheck } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { useAppContext } from "../lib/app-context";
 import { Button, Card, Field, Input } from "../components/ui";
-
-const passwordPolicy=(value:string)=>value.length>=12&&/[a-z]/.test(value)&&/[A-Z]/.test(value)&&/[0-9]/.test(value)&&value.split("").some(ch=>!/[A-Za-z0-9]/.test(ch)&&ch.trim()!=="");
+import { assertPasswordSafe, passwordSafetyMessage } from "../lib/password-security.js";
 
 export function ResetPasswordPage() {
   const { language } = useAppContext();
@@ -17,18 +16,18 @@ export function ResetPasswordPage() {
   const [busy,setBusy]=useState(false);
   const submit=async(e:FormEvent)=>{
     e.preventDefault();
-    if(!passwordPolicy(password)){toast.error(ar?"كلمة المرور يجب أن تكون 12 حرفًا على الأقل وتحتوي على حرف كبير وصغير ورقم ورمز.":"Use at least 12 characters with uppercase, lowercase, a number and a symbol.");return;}
     if(password!==confirm){toast.error(ar?"كلمتا المرور غير متطابقتين.":"Passwords do not match.");return;}
     setBusy(true);
     try{
       const {data:{session},error:sessionError}=await supabase.auth.getSession();
       if(sessionError)throw sessionError;
       if(!session)throw new Error(ar?"رابط الاستعادة غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.":"This recovery link is invalid or expired. Request a new one.");
+      await assertPasswordSafe(password);
       const {error}=await supabase.auth.updateUser({password});
       if(error)throw error;
       toast.success(ar?"تم تغيير كلمة المرور بنجاح.":"Password updated successfully.");
       await navigate({to:"/"});
-    }catch(error){toast.error(error instanceof Error?error.message:(ar?"تعذر تحديث كلمة المرور.":"Could not update password."));}
+    }catch(error){toast.error(passwordSafetyMessage(error, ar ? "ar" : "en"));}
     finally{setBusy(false);}
   };
   return <div className="grid min-h-[78vh] place-items-center">
