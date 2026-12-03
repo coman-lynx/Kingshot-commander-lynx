@@ -1,6 +1,6 @@
 import { Component, useEffect, useMemo, useState, type ErrorInfo, type ReactNode } from "react";
 import { createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
 import { AppShell } from "./components/AppShell";
 import { AppContext, useAppContext } from "./lib/app-context";
@@ -51,6 +51,8 @@ const router=createRouter({routeTree,basepath:import.meta.env.BASE_URL==="."||im
 declare module "@tanstack/react-router" { interface Register { router: typeof router } }
 
 export default function App() {
+ const queryClient=useQueryClient();
+ const [syncStatus,setSyncStatus]=useState<"connecting"|"connected"|"disconnected">("connecting");
  const [session,setSession]=useState<Session|null>(null);
  const [authReady,setAuthReady]=useState(false);
  const [language,setLanguageState]=useState<Language>(()=>{const stored=localStorage.getItem("kcl_language");return stored==="ar"||stored==="en"?stored:browserLanguage();});
@@ -76,10 +78,31 @@ export default function App() {
  },[accounts,activeId]);
  const activeAccount=accounts.find(a=>a.id===activeId)??accounts[0]??null;
  const setActiveAccountId=(id:string)=>{setActiveId(id);localStorage.setItem("kcl_active_account",id);};
+ useEffect(()=>{
+  if(!user||!activeAccount){setSyncStatus("disconnected");return;}
+  let alive=true;
+  setSyncStatus("connecting");
+  const refreshAccount=()=>{void queryClient.invalidateQueries({predicate:query=>query.queryKey.includes(activeAccount.id)});};
+  const channel=supabase.channel("workspace-sync:"+user.id+":"+activeAccount.id)
+   .on("postgres_changes",{event:"*",schema:"public",table:"player_accounts",filter:"owner_id=eq."+user.id},()=>{
+    void queryClient.invalidateQueries({queryKey:["accounts",user.id]});
+   })
+   .on("postgres_changes",{event:"*",schema:"public",table:"account_records",filter:"account_id=eq."+activeAccount.id},refreshAccount)
+   .on("postgres_changes",{event:"*",schema:"public",table:"account_change_log",filter:"account_id=eq."+activeAccount.id},refreshAccount)
+   .on("postgres_changes",{event:"*",schema:"public",table:"account_snapshots",filter:"account_id=eq."+activeAccount.id},refreshAccount)
+   .on("postgres_changes",{event:"*",schema:"public",table:"account_sync_runs",filter:"account_id=eq."+activeAccount.id},refreshAccount)
+   .subscribe(status=>{
+    if(!alive)return;
+    if(status==="SUBSCRIBED")setSyncStatus("connected");
+    else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")setSyncStatus("disconnected");
+    else setSyncStatus("connecting");
+   });
+  return ()=>{alive=false;void supabase.removeChannel(channel);};
+ },[user?.id,activeAccount?.id,queryClient]);
  const setLanguage=(l:Language)=>{setLanguageState(l);localStorage.setItem("kcl_language",l);};
  useEffect(()=>{document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";},[language]);
  useEffect(()=>{const saved=session?.user.user_metadata?.language;if(saved==="ar"||saved==="en"){setLanguageState(saved);localStorage.setItem("kcl_language",saved);}},[session?.user.id]);
- const value=useMemo(()=>({user:user?{id:user.id,email:user.email}:null,accounts,activeAccount,setActiveAccountId,language,setLanguage,t:(key:TranslationKey)=>translations[language][key]}),[user,accounts,activeAccount,activeId,language]);
+ const value=useMemo(()=>({user:user?{id:user.id,email:user.email}:null,accounts,activeAccount,setActiveAccountId,language,setLanguage,t:(key:TranslationKey)=>translations[language][key],syncStatus}),[user,accounts,activeAccount,activeId,language,syncStatus]);
  if(!authReady)return <div className="grid min-h-screen place-items-center text-sm text-muted">{translations[language].loadingWorkspace}</div>;
  if(!user)return <AppContext.Provider value={value}><AppErrorBoundary language={language}><AuthPage/></AppErrorBoundary></AppContext.Provider>;
  if(accountsQuery.isLoading)return <div className="grid min-h-screen place-items-center text-sm text-muted">{translations[language].loadingAccounts}</div>;
