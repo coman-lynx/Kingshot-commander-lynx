@@ -10,10 +10,5 @@ export function buildAuthRedirectUrl(origin: string, baseUrl: string, route: str
 export function submitAuthRequest(input: { auth: AuthClient; mode: AuthMode; email: string; password?: string; redirectTo: string; assertPasswordSafe: (password: string) => Promise<unknown> }): Promise<{ mode: AuthMode; data: any }>;
 export function completePasswordRecovery(input: { auth: AuthClient; password: string; confirmPassword: string; assertPasswordSafe: (password: string) => Promise<unknown> }): Promise<true>;
 
-type SessionLike = { user?: { id?: string } } | null;
-type AuthSubscription = { unsubscribe: () => void };
-export function initializeAuthSession(auth: {
-  onAuthStateChange: (callback: (event: string, session: SessionLike) => void) => { data: { subscription: AuthSubscription } };
-  getSession: () => Promise<{ data: { session: SessionLike }; error: Error | null }>;
-}, callbacks: { onSession: (session: SessionLike) => void; onReady: () => void }): () => void;
-export function signOutUser(auth: { signOut: () => Promise<{ error: Error | null }> }): Promise<true>;
+export function initializeAuthSession(auth: any, callbacks: { onSession: (session: any) => void; onReady: () => void }): () => void;
+export function signOutUser(auth: any): Promise<true>;
