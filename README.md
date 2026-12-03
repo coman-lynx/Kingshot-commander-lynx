@@ -54,12 +54,12 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 ## Known module boundaries
 
 - Formations Builder now saves account-scoped troop ratios, march size, purpose and notes; it validates that the three troop ratios total exactly 100%. It is a formation workspace, not yet a battle simulator.
-- Mystic Trials Planner tracks completed and best stages for all six towers and includes an empirical split-testing log. It enumerates all 231 troop splits in 5% increments and ranks only splits for which the player recorded actual in-game wins/losses at the selected stage. The displayed win rate is an observed sample, not a simulated or guaranteed probability. Hero-lineup battle simulation and stage look-ahead are not implemented.
+- Mystic Trials Planner tracks completed and best stages for all six towers and includes an empirical split-testing log. It enumerates all 231 troop splits in 5% increments, validates stage IDs and nonnegative integer counts, and ranks only splits for which the player recorded actual in-game wins/losses at the selected stage. The displayed win rate is an observed sample, not a simulated or guaranteed probability. Hero-lineup battle simulation and stage look-ahead are not implemented.
 - Resources and Upgrade Planner remain manual record trackers, not automated calculators.
-- Game sync is not connected. The Sync screen is an audit/status surface and does not fetch player data from the game.
+- Game sync is not connected. The Sync screen now has a cloud-refresh action that invalidates and reloads the selected account's saved Supabase queries; it does not fetch or import game data. A verified game provider is still required for automatic in-game synchronization.
 - Hero Gear total power gain, exact per-slot Conquest stats, Governor Gear intermediate substep costs and set bonuses, random pet refinement outcomes, and some building Truegold power values remain unavailable or partial by source.
 - Basic War Academy timing audit remains partial; advanced War Academy totals match the current community reference dataset but should be rechecked after game updates.
-- Signup and password changes in the app now enforce a 12-character minimum with uppercase, lowercase, numeric and non-whitespace symbol characters; the sign-in flow remains compatible with existing passwords. Password reset email flow returns to the dedicated `/reset-password` route, which also works before a game account has been created. Supabase currently reports Leaked Password Protection (Have I Been Pwned checks) as disabled. It is plan-gated; enable it under Authentication → Security and Protection if the project's plan supports it. Add the deployed `/reset-password` URL to Supabase Auth's redirect allow-list. Two currently unused indexes are informational and have not been dropped.
+- Signup, password reset and password changes in the app enforce a 12-character minimum plus uppercase, lowercase, digit and allowed special character. Before accepting a new password, the browser computes its SHA-1 hash locally and queries the free Have I Been Pwned Pwned Passwords range API using only the first five hash characters (k-anonymity); the full password and full hash are never sent. The app fails closed if the exposure check is unavailable. This is a UI-level safeguard, not server-side enforcement: direct calls to Supabase Auth can bypass it. Supabase's native Leaked Password Protection remains disabled because the current organization is on the Free plan; Supabase documents the native feature as Pro and above. Upgrade to Pro and enable it under Authentication → Security and Protection for server-side enforcement. The sign-in flow remains compatible with existing passwords. Password reset email flow returns to the dedicated `/reset-password` route, which also works before a game account has been created. Add the deployed `/reset-password` URL to Supabase Auth's redirect allow-list. Two currently unused indexes are informational and have not been dropped.
 - Google sign-in is intentionally hidden until the provider is enabled and configured; email/password sign-in remains available. The authenticated `delete-account` Edge Function is tracked in the repository, verifies the caller's JWT, and deletes only the caller after explicit confirmation.
 - Mystic Trials starter ratios and schedules are community reference data, not an in-game guarantee. See Kingshot Optimizer and KingShot Toolkit before treating them as authoritative.
 
@@ -69,7 +69,7 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
 3. Install dependencies with `npm install`.
 4. Run `npm run dev`.
-5. Run `npm run typecheck` and `npm run build` before deployment.
+5. Run `npm test`, `npm run typecheck` and `npm run build` before deployment.
 
 ## Deployment
 
