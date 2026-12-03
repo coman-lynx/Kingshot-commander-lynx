@@ -6,6 +6,7 @@ import { supabase } from "../lib/supabase";
 import { useAppContext } from "../lib/app-context";
 import { Button, Card, Field, Input } from "../components/ui";
 import { assertPasswordSafe, passwordSafetyMessage } from "../lib/password-security.js";
+import { completePasswordRecovery } from "../lib/auth-flow.js";
 
 export function ResetPasswordPage() {
   const { language } = useAppContext();
@@ -19,12 +20,7 @@ export function ResetPasswordPage() {
     if(password!==confirm){toast.error(ar?"كلمتا المرور غير متطابقتين.":"Passwords do not match.");return;}
     setBusy(true);
     try{
-      const {data:{session},error:sessionError}=await supabase.auth.getSession();
-      if(sessionError)throw sessionError;
-      if(!session)throw new Error(ar?"رابط الاستعادة غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.":"This recovery link is invalid or expired. Request a new one.");
-      await assertPasswordSafe(password);
-      const {error}=await supabase.auth.updateUser({password});
-      if(error)throw error;
+      await completePasswordRecovery({auth:supabase.auth,password,confirmPassword:confirm,assertPasswordSafe});
       toast.success(ar?"تم تغيير كلمة المرور بنجاح.":"Password updated successfully.");
       await navigate({to:"/"});
     }catch(error){toast.error(passwordSafetyMessage(error, ar ? "ar" : "en"));}
