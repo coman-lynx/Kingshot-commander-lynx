@@ -17,9 +17,9 @@ const trialFloors = [
   { key: "colosseum", en: "Colosseum", ar: "الكولوسيوم", stats: "Heroes · Hero Gear · Widgets", days: "Mon–Tue UTC", ratio: "50 / 10 / 40" },
   { key: "forest", en: "Forest of Life", ar: "غابة الحياة", stats: "Pets", days: "Wed–Thu UTC", ratio: "50 / 15 / 35" },
   { key: "crystal", en: "Crystal Cave", ar: "الكهف البلوري", stats: "Governor Charms", days: "Wed–Thu UTC", ratio: "60 / 20 / 20" },
-  { key: "knowledge", en: "Knowledge Nexus", ar: "مركز المعرفة", stats: "Academy · War Academy", days: "Fri–Sat UTC", ratio: "50 / 20 / 30" },
-  { key: "molten", en: "Molten Fort", ar: "القلعة المنصهرة", stats: "Governor Gear", days: "Fri–Sat UTC", ratio: "60 / 15 / 25" },
-  { key: "radiation", en: "Radiant Spire", ar: "البرج المشع", stats: "Almost all account stats", days: "Sun UTC", ratio: "50 / 15 / 35" },
+  { key: "knowledge", en: "Knowledge Center", ar: "مركز المعرفة", stats: "Academy · War Academy", days: "Fri–Sat UTC", ratio: "50 / 20 / 30" },
+  { key: "molten", en: "Molten Fortress", ar: "القلعة المنصهرة", stats: "Governor Gear", days: "Fri–Sat UTC", ratio: "60 / 15 / 25" },
+  { key: "radiation", en: "Radiation Tower", ar: "برج الإشعاع", stats: "Almost all account stats", days: "Sun UTC", ratio: "50 / 15 / 35" },
 ] as const;
 
 function useSavedRecords(accountId: string | undefined, category: string) {
