@@ -68,7 +68,7 @@ export function SyncPage() {
  const q=useQuery({
   queryKey:["sync-runs",activeAccount?.id],enabled:!!activeAccount,
   queryFn:async()=>{const {data,error}=await supabase.from("account_sync_runs").select("*").eq("account_id",activeAccount!.id).order("started_at",{ascending:false}).limit(50);if(error)throw error;return (data??[]) as SyncRun[];},
-  refetchInterval:gameSyncPending=>gameSyncPending.state.fetchStatus==="fetching"?false:30_000,
+  refetchInterval:30_000,
  });
  const gameSync=useMutation({
   mutationFn:async()=>{
