@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Badge, Button, Card, EmptyState, Field, Input } from "../components/ui";
 import { useAppContext } from "../lib/app-context";
 import { supabase } from "../lib/supabase";
+import { makeTrialSplits, isValidTrialStage, isValidTrialTroopCount, isValidTrialProgress } from "../lib/mystic-trials.js";
 
 type RecordRow = { id: string; record_name: string; data: Record<string, unknown>; updated_at: string };
 type Troop = "infantry" | "cavalry" | "archers";
@@ -56,17 +57,7 @@ function useSaveRecord(accountId: string, category: string, recordName: string, 
   });
 }
 
-function makeSplits(step = 5) {
-  const splits: { infantry: number; cavalry: number; archers: number; label: string }[] = [];
-  for (let infantry = 0; infantry <= 100; infantry += step) {
-    for (let cavalry = 0; cavalry <= 100 - infantry; cavalry += step) {
-      const archers = 100 - infantry - cavalry;
-      splits.push({ infantry, cavalry, archers, label: `${infantry} / ${cavalry} / ${archers}` });
-    }
-  }
-  return splits;
-}
-const TRIAL_SPLITS = makeSplits();
+const TRIAL_SPLITS = makeTrialSplits(5);
 
 function numberValue(value: unknown, fallback = 0) {
   const n = Number(value);
@@ -164,17 +155,21 @@ export function MysticTrialsPlannerPage() {
   }, undefined, ar?"تم حفظ تقدم الاختبارات":"Mystic Trials progress saved");
   const totalCompleted = trialFloors.reduce((sum,f)=>sum+Math.max(0,numberValue(values[f.key] ?? data.floors?.[f.key]?.completed)),0);
   const bestTotal = trialFloors.reduce((sum,f)=>sum+Math.max(0,numberValue(values[f.key+"_best"] ?? data.floors?.[f.key]?.best_stage)),0);
+  const progressValid = trialFloors.every(f =>
+    isValidTrialProgress(values[f.key] ?? data.floors?.[f.key]?.completed ?? 0)
+    && isValidTrialProgress(values[f.key+"_best"] ?? data.floors?.[f.key]?.best_stage ?? 0)
+  );
   if (!activeAccount) return <EmptyState title={t("selectAccountFirst")} />;
   return <div className="space-y-4">
     <div><h2 className="text-xl font-bold">{ar?"مخطط الاختبارات الغامضة":"Mystic Trials Planner"}</h2><p className="mt-1 text-sm text-muted">{ar?"تابع التقدم في الأبراج الستة واحفظ أفضل مرحلة وصلت لها. حقول التقدم يدوية؛ لا توجد توصيات تشكيل تلقائية قبل توثيق بيانات المراحل ومتطلبات كل مرحلة." : "Track progress across all six towers and save your best stage. Progress is manual; formation recommendations are withheld until stage requirements are verified."}</p></div>
     <div className="grid gap-3 sm:grid-cols-2"><Card><p className="text-xs text-muted">{ar?"مجموع المراحل المنجزة":"Total completed stages"}</p><p className="mt-1 text-2xl font-bold tabular-nums">{totalCompleted.toLocaleString()}</p></Card><Card><p className="text-xs text-muted">{ar?"مجموع أفضل المراحل":"Combined best-stage entries"}</p><p className="mt-1 text-2xl font-bold tabular-nums">{bestTotal.toLocaleString()}</p></Card></div>
     <Card className="space-y-3"><div className="grid gap-2 sm:grid-cols-2">{trialFloors.map(f=><div key={f.key} className="rounded-xl border border-line p-3"><b className="text-sm">{ar?f.ar:f.en}</b><p className="mt-1 text-[10px] text-muted">{f.stats} · {f.days}</p><p className="mt-1 text-[10px] text-gold">{ar?"نسبة بداية مقترحة (مش أفضل تشكيل مضمون): ":"Suggested starting split (not guaranteed best): "}{f.ratio}</p><div className="mt-2 grid grid-cols-2 gap-2"><Field label={ar?"مراحل مكتملة":"Completed"}><Input type="number" min="0" value={values[f.key] ?? String(data.floors?.[f.key]?.completed ?? "")} onChange={e=>setValues(p=>({...p,[f.key]:e.target.value}))}/></Field><Field label={ar?"أفضل مرحلة":"Best stage"}><Input type="number" min="0" value={values[f.key+"_best"] ?? String(data.floors?.[f.key]?.best_stage ?? "")} onChange={e=>setValues(p=>({...p,[f.key+"_best"]:e.target.value}))}/></Field></div></div>)}</div>
       <Field label={ar?"ملاحظات عامة":"Notes"}><Input value={notes} onChange={e=>setNotes(e.target.value)}/></Field>
-      <div className="flex justify-end"><Button variant="primary" disabled={!q.isSuccess||draftAccountId!==activeAccount?.id||save.isPending} onClick={()=>save.mutate()}><Trophy size={16}/>{ar?"حفظ التقدم":"Save progress"}</Button></div>
+      <div className="flex justify-end"><Button variant="primary" disabled={!q.isSuccess||draftAccountId!==activeAccount?.id||save.isPending||!progressValid} onClick={()=>save.mutate()}><Trophy size={16}/>{ar?"حفظ التقدم":"Save progress"}</Button></div>
     </Card>
     <Card className="space-y-3"><div><h3 className="font-bold">{ar?"اختبار التشكيلات وتسجيل النتائج الفعلية":"Formation testing & observed results"}</h3><p className="mt-1 text-xs text-muted">{ar?"اختر المرحلة والتشكيل، ثم سجّل فوز أو خسارة بعد المحاولة داخل اللعبة. الأداة تختبر 231 توزيعًا ممكنًا بخطوات 5%، لكنها ترتب فقط التوزيعات التي سجلت لها نتائج فعلية؛ لا تحاكي معركة غير موثقة.":"Choose a stage and split, then log the actual in-game win/loss. The tool enumerates all 231 five-percent splits, but ranks only splits with observed results; it does not simulate undocumented battle mechanics."}</p></div>
       <div className="grid gap-3 sm:grid-cols-2"><Field label={ar?"البرج":"Trial"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={trialKey} onChange={e=>setTrialKey(e.target.value)}>{trialFloors.map(f=><option key={f.key} value={f.key}>{ar?f.ar:f.en}</option>)}</select></Field><Field label={ar?"المرحلة":"Stage"}><Input value={trialStage} onChange={e=>setTrialStage(e.target.value)} placeholder="1-1"/></Field><Field label={ar?"توزيع القوات":"Troop split"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={trialSplit} onChange={e=>setTrialSplit(e.target.value)}>{TRIAL_SPLITS.map(s=><option key={s.label} value={s.label}>{s.label}</option>)}</select></Field><Field label={ar?"عدد القوات (اختياري)":"Troop count (optional)"}><Input type="number" min="0" value={trialTroops} onChange={e=>setTrialTroops(e.target.value)}/></Field><Field label={ar?"نتيجة المحاولة":"Attempt result"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={trialOutcome} onChange={e=>setTrialOutcome(e.target.value)}><option value="win">{ar?"فوز":"Win"}</option><option value="loss">{ar?"خسارة":"Loss"}</option></select></Field></div>
-      <div className="flex justify-end"><Button variant="primary" disabled={!q.isSuccess||draftAccountId!==activeAccount?.id||!trialStage.trim()||trialRunSave.isPending} onClick={()=>trialRunSave.mutate()}>{ar?"حفظ نتيجة المحاولة":"Save observed result"}</Button></div>
+      <div className="flex justify-end"><Button variant="primary" disabled={!q.isSuccess||draftAccountId!==activeAccount?.id||!isValidTrialStage(trialStage)||!isValidTrialTroopCount(trialTroops)||trialRunSave.isPending} onClick={()=>trialRunSave.mutate()}>{ar?"حفظ نتيجة المحاولة":"Save observed result"}</Button></div>
       <div><p className="mb-2 text-sm font-semibold">{ar?"أفضل التشكيلات حسب سجلاتك لهذه المرحلة":"Your best observed splits for this stage"}</p>{splitStats.length?<div className="space-y-2">{splitStats.slice(0,8).map(s=><div key={s.label} className="flex items-center justify-between rounded-lg bg-panel2 p-2 text-sm"><b>{s.label}</b><span>{s.wins}/{s.matches} · {Math.round(s.rate*100)}%</span></div>)}</div>:<p className="text-xs text-muted">{ar?"لم تسجل نتائج لهذه المرحلة بعد.":"No outcomes logged for this stage yet."}</p>}</div>
       <p className="text-[10px] text-muted">{ar?"تنبيه: نسبة الفوز هنا نسبة تجريبية من محاولاتك المسجلة وليست احتمال فوز إحصائي مضمون.":"Note: this is your observed win rate, not a guaranteed statistical win probability."}</p>
     </Card>
