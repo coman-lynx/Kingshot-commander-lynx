@@ -44,6 +44,7 @@ export default function HeroesPage() {
  const remove=async(r:AccountRecord)=>{if(!window.confirm(t("confirmDelete")))return;try{await deleteAccountRecord({accountId:activeAccount!.id,category:"heroes",recordId:r.id});}catch(e){toast.error(e instanceof Error?e.message:t("error"));return;}await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"heroes"]});await qc.invalidateQueries({queryKey:["dashboard-records",activeAccount?.id]});toast.success(t("heroDeleted"));};
  const filtered=useMemo(()=>query.data?.filter(r=>(r.record_name+" "+JSON.stringify(r.data)).toLowerCase().includes(search.toLowerCase()))??[],[query.data,search]);
  const generations=useMemo(()=>Array.from(new Set(HEROES.map(h=>h.generation))).sort((a,b)=>a-b),[]);
+ const importedHeroes=providerQuery.data??[];
  const generationHeroes=useMemo(()=>HEROES.filter(h=>h.generation===Number(draft.generation)),[draft.generation]);
  const start=(r?:AccountRecord)=>{setEditing(r??null);setDraft(r?fromRecord(r):blank);setOpen(true);};
  const set=(key:keyof HeroDraft,value:string)=>setDraft(p=>({...p,[key]:value}));
@@ -69,9 +70,9 @@ export default function HeroesPage() {
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
  return <div className="space-y-4">
   <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">{t("heroes")}</h2><p className="mt-1 text-sm text-muted">{activeAccount.account_name}</p></div><Button variant="primary" onClick={()=>start()}><Plus size={16}/>{t("addHero")}</Button></div>
-  {providerQuery.data?.length>0&&<section className="space-y-3">
-   <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-lg font-bold">{language==="ar"?"بيانات الأبطال المستوردة":"Imported hero data"}</h3><p className="mt-1 text-xs text-muted">{language==="ar"?"قراءة فقط من المزامنة؛ لا تغيّر سجلات الأبطال اليدوية.":"Read-only game data; your manual hero records remain separate."}</p></div><Badge>{providerQuery.data.length} {language==="ar"?"أبطال":"heroes"}</Badge></div>
-   <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{providerQuery.data.map(record=>{
+  {importedHeroes.length>0&&<section className="space-y-3">
+   <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-lg font-bold">{language==="ar"?"بيانات الأبطال المستوردة":"Imported hero data"}</h3><p className="mt-1 text-xs text-muted">{language==="ar"?"قراءة فقط من المزامنة؛ لا تغيّر سجلات الأبطال اليدوية.":"Read-only game data; your manual hero records remain separate."}</p></div><Badge>{importedHeroes.length} {language==="ar"?"أبطال":"heroes"}</Badge></div>
+   <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{importedHeroes.map(record=>{
     const d=record.data as Record<string,any>;
     const gear=Array.isArray(d.gear)?d.gear:[];
     const skills=Array.isArray(d.skill_levels)?d.skill_levels:[];
