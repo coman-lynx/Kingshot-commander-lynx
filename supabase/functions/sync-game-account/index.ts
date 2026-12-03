@@ -14,7 +14,6 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   // Read the exact secret name already configured by the user in Supabase.
   const rawMightPulseKey = Deno.env.get("Command-Lynx");
@@ -23,7 +22,7 @@ Deno.serve(async (req: Request) => {
     .replace(/[\p{Cf}\p{White_Space}\uFEFF]/gu, "")
     .replace(/^(["'“”‘’])(.*)\1$/, "$2");
 
-  if (!supabaseUrl || !anonKey || !serviceKey) return json({ error: "server_not_configured" }, 500);
+  if (!supabaseUrl || !serviceKey) return json({ error: "server_not_configured" }, 500);
   const authorization = req.headers.get("Authorization") ?? "";
   const token = authorization.replace(/^Bearer\s+/i, "");
   if (!token) return json({ error: "unauthorized" }, 401);
