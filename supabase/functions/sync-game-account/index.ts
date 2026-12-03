@@ -68,7 +68,7 @@ Deno.serve(async (req: Request) => {
   // API keys must be ASCII for HTTP header values. Trim accidental surrounding whitespace,
   // but never log or return the key itself.
   const normalizedMightPulseKey = mightPulseKey?.trim();
-  if (normalizedMightPulseKey && !/^[\\x21-\\x7E]+$/.test(normalizedMightPulseKey)) {
+  if (normalizedMightPulseKey && !/^[\x21-\x7E]+$/.test(normalizedMightPulseKey)) {
     await finish("failed", "mightpulse_key_invalid_encoding", "The MightPulse API key contains unsupported characters. Copy a fresh API key from MightPulse and save it as the Supabase Edge Function secret Command-Lynx (or MIGHTPULSE_API_KEY).", { provider: "MightPulse", key_present: true, key_ascii: false });
     return json({ error: "mightpulse_key_invalid_encoding", message: "The saved MightPulse API key contains unsupported characters. Generate/copy a fresh key and replace the Supabase secret. The key value was not exposed." }, 422);
   }
