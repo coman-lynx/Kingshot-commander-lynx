@@ -77,28 +77,32 @@ export default function App() {
   }
  },[accounts,activeId]);
  const activeAccount=accounts.find(a=>a.id===activeId)??accounts[0]??null;
+ const accountIds=accounts.map(account=>account.id).sort().join(",");
  const setActiveAccountId=(id:string)=>{setActiveId(id);localStorage.setItem("kcl_active_account",id);};
  useEffect(()=>{
-  if(!user||!activeAccount){setSyncStatus("disconnected");return;}
+  if(!user||!accountIds){setSyncStatus("disconnected");return;}
   let alive=true;
   setSyncStatus("connecting");
-  const refreshAccount=()=>{void queryClient.invalidateQueries({predicate:query=>query.queryKey.includes(activeAccount.id)});};
-  const channel=supabase.channel("workspace-sync:"+user.id+":"+activeAccount.id)
-   .on("postgres_changes",{event:"*",schema:"public",table:"player_accounts",filter:"owner_id=eq."+user.id},()=>{
-    void queryClient.invalidateQueries({queryKey:["accounts",user.id]});
-   })
-   .on("postgres_changes",{event:"*",schema:"public",table:"account_records",filter:"account_id=eq."+activeAccount.id},refreshAccount)
-   .on("postgres_changes",{event:"*",schema:"public",table:"account_change_log",filter:"account_id=eq."+activeAccount.id},refreshAccount)
-   .on("postgres_changes",{event:"*",schema:"public",table:"account_snapshots",filter:"account_id=eq."+activeAccount.id},refreshAccount)
-   .on("postgres_changes",{event:"*",schema:"public",table:"account_sync_runs",filter:"account_id=eq."+activeAccount.id},refreshAccount)
-   .subscribe(status=>{
-    if(!alive)return;
-    if(status==="SUBSCRIBED")setSyncStatus("connected");
-    else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")setSyncStatus("disconnected");
-    else setSyncStatus("connecting");
-   });
+  let channel=supabase.channel("workspace-sync:"+user.id+":"+accountIds);
+  channel=channel.on("postgres_changes",{event:"*",schema:"public",table:"player_accounts",filter:"owner_id=eq."+user.id},()=>{
+   void queryClient.invalidateQueries({queryKey:["accounts",user.id]});
+  });
+  for(const accountId of accountIds.split(",")){
+   const refreshAccount=()=>{void queryClient.invalidateQueries({predicate:query=>query.queryKey.includes(accountId)});};
+   channel=channel
+    .on("postgres_changes",{event:"*",schema:"public",table:"account_records",filter:"account_id=eq."+accountId},refreshAccount)
+    .on("postgres_changes",{event:"*",schema:"public",table:"account_change_log",filter:"account_id=eq."+accountId},refreshAccount)
+    .on("postgres_changes",{event:"*",schema:"public",table:"account_snapshots",filter:"account_id=eq."+accountId},refreshAccount)
+    .on("postgres_changes",{event:"*",schema:"public",table:"account_sync_runs",filter:"account_id=eq."+accountId},refreshAccount);
+  }
+  channel=channel.subscribe(status=>{
+   if(!alive)return;
+   if(status==="SUBSCRIBED")setSyncStatus("connected");
+   else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")setSyncStatus("disconnected");
+   else setSyncStatus("connecting");
+  });
   return ()=>{alive=false;void supabase.removeChannel(channel);};
- },[user?.id,activeAccount?.id,queryClient]);
+ },[user?.id,accountIds,queryClient]);
  const setLanguage=(l:Language)=>{setLanguageState(l);localStorage.setItem("kcl_language",l);};
  useEffect(()=>{document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";},[language]);
  useEffect(()=>{const saved=session?.user.user_metadata?.language;if(saved==="ar"||saved==="en"){setLanguageState(saved);localStorage.setItem("kcl_language",saved);}},[session?.user.id]);
