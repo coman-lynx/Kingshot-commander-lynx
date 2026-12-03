@@ -16,8 +16,14 @@ Deno.serve(async (req: Request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  // Accept the existing user-configured secret name, while keeping the standard name supported.
-  const mightPulseKey = Deno.env.get("MIGHTPULSE_API_KEY") ?? Deno.env.get("Command-Lynx");
+  // Support the configured secret name and the conventional env name.
+  const rawMightPulseKey = Deno.env.get("MIGHTPULSE_API_KEY") ?? Deno.env.get("Command-Lynx");
+  const mightPulseKey = rawMightPulseKey
+    ?.replace(/^\\uFEFF/, "")
+    .replace(/[\\u200B-\\u200D\\u2060]/g, "")
+    .replace(/[\\s\\u00A0]+/g, "")
+    .replace(/^(["'“”‘’])(.*)\\1$/, "$2");
+
   if (!supabaseUrl || !anonKey || !serviceKey) return json({ error: "server_not_configured" }, 500);
   const authorization = req.headers.get("Authorization") ?? "";
   const token = authorization.replace(/^Bearer\s+/i, "");
@@ -65,20 +71,33 @@ Deno.serve(async (req: Request) => {
     return json({ error: "mightpulse_secret_missing", message: "MIGHTPULSE_API_KEY or command-Lynx is missing from Supabase Edge Function secrets. Add the key in Supabase > Edge Functions > Secrets, then retry." }, 503);
   }
 
-  // API keys must be ASCII for HTTP header values. Trim accidental surrounding whitespace,
-  // but never log or return the key itself.
-  const normalizedMightPulseKey = mightPulseKey?.trim();
-  if (normalizedMightPulseKey && !/^[\x21-\x7E]+$/.test(normalizedMightPulseKey)) {
-    await finish("failed", "mightpulse_key_invalid_encoding", "The MightPulse API key contains unsupported characters. Copy a fresh API key from MightPulse and save it as the Supabase Edge Function secret Command-Lynx (or MIGHTPULSE_API_KEY).", { provider: "MightPulse", key_present: true, key_ascii: false });
-    return json({ error: "mightpulse_key_invalid_encoding", message: "The saved MightPulse API key contains unsupported characters. Generate/copy a fresh key and replace the Supabase secret. The key value was not exposed." }, 422);
+  // Header values must be ASCII. Log only safe diagnostics, never the key.
+  const normalizedMightPulseKey = mightPulseKey;
+  const invalidKeyPositions = normalizedMightPulseKey
+    ? Array.from(normalizedMightPulseKey).flatMap((char, index) => char.charCodeAt(0) > 0x7e || char.charCodeAt(0) < 0x21 ? [index] : [])
+    : [];
+  if (normalizedMightPulseKey && invalidKeyPositions.length > 0) {
+    await finish("failed", "mightpulse_key_invalid_encoding", "The configured API key contains unsupported characters. Replace the Supabase secret with the raw MightPulse key beginning with kss_, without quotes or extra text.", {
+      provider: "MightPulse", key_present: true, key_ascii: false,
+      key_length: normalizedMightPulseKey.length, invalid_character_positions: invalidKeyPositions.slice(0, 10),
+      expected_prefix: normalizedMightPulseKey.startsWith("kss_"),
+    });
+    return json({ error: "mightpulse_key_invalid_encoding", message: "The configured API key is not valid for an HTTP header. Replace the Supabase secret with the raw MightPulse key beginning with kss_, without quotes or extra text." }, 422);
+  }
+  if (normalizedMightPulseKey && !normalizedMightPulseKey.startsWith("kss_")) {
+    await finish("failed", "mightpulse_key_format_unexpected", "The configured key does not have the documented MightPulse kss_ prefix.", {
+      provider: "MightPulse", key_present: true, key_length: normalizedMightPulseKey.length, expected_prefix: false,
+    });
+    return json({ error: "mightpulse_key_format_unexpected", message: "The saved value does not look like a MightPulse API key. Use the raw key beginning with kss_." }, 422);
   }
 
   try {
     const url = new URL("https://api.mightpulse.com/v1/players/" + encodeURIComponent(account.external_player_id));
     url.searchParams.set("include", "base,heroes,ranks,gov_gear");
+    url.searchParams.set("wait", "20");
     const response = await fetch(url, {
-      headers: { "Authorization": "Bearer " + normalizedMightPulseKey, "Accept": "application/json" },
-      signal: AbortSignal.timeout(25000),
+      headers: { "X-Api-Key": normalizedMightPulseKey, "Accept": "application/json" },
+      signal: AbortSignal.timeout(35000),
     });
     const payload = await response.json().catch(() => ({}));
     if (response.status === 202 || payload?.pending === true) {
@@ -102,7 +121,7 @@ Deno.serve(async (req: Request) => {
     const hasBase = Object.keys(player).length > 0;
     if (!hasBase && !heroes.length && !ranks && !governorGear) {
       await finish("partial", "empty_provider_payload", "MightPulse returned no player sections.", { provider: "MightPulse", fresh: payload?.fresh ?? null, refresh: payload?.refresh ?? null });
-      return json({ ok: false, message: "Provider returned no player data.", payload }, 502);
+      return json({ ok: false, message: "MightPulse returned no player data for this account." }, 502);
     }
 
     const metadata = {
