@@ -8,6 +8,7 @@ import { supabase } from "../lib/supabase";
 import type { ChangeLogEntry, Snapshot, SyncRun } from "../lib/types";
 import type { Language, TranslationKey } from "../lib/i18n";
 import { assertPasswordSafe, isStrongPassword, passwordSafetyMessage } from "../lib/password-security.js";
+import { signOutUser } from "../lib/auth-flow.js";
 
 export function PlaceholderPage({titleKey}:{titleKey:TranslationKey}) {
  const {t}=useAppContext();
@@ -195,7 +196,7 @@ export function SettingsPage({onLanguageChange}:{onLanguageChange:(l:Language)=>
    if(error)throw error;
    if(data?.ok!==true)throw new Error("Account deletion was not confirmed by the server.");
    localStorage.removeItem("kcl_active_account");
-   await supabase.auth.signOut();
+   await signOutUser(supabase.auth);
   }catch(e){toast.error(e instanceof Error?e.message:"Account deletion failed.");setBusy(false);}
  };
  const saveLanguage=async(l:Language)=>{
