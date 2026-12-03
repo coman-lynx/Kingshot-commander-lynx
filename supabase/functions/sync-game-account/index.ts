@@ -16,9 +16,8 @@ Deno.serve(async (req: Request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  // Use one canonical Supabase Edge Function secret name to avoid silently
-  // selecting an older key from an alternate environment variable.
-  const rawMightPulseKey = Deno.env.get("MIGHTPULSE_API_KEY");
+  // Read the exact secret name already configured by the user in Supabase.
+  const rawMightPulseKey = Deno.env.get("Command-Lynx");
   const mightPulseKey = rawMightPulseKey
     ?.normalize("NFKC")
     .replace(/[\p{Cf}\p{White_Space}\uFEFF]/gu, "")
