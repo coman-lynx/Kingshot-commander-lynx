@@ -7,6 +7,7 @@ import { useAppContext } from "../lib/app-context";
 import { supabase } from "../lib/supabase";
 import type { ChangeLogEntry, Snapshot, SyncRun } from "../lib/types";
 import type { Language, TranslationKey } from "../lib/i18n";
+import { assertPasswordSafe, isStrongPassword, passwordSafetyMessage } from "../lib/password-security.js";
 
 export function PlaceholderPage({titleKey}:{titleKey:TranslationKey}) {
  const {t}=useAppContext();
@@ -62,12 +63,23 @@ export function ChangeLogPage() {
 }
 
 export function SyncPage() {
- const {activeAccount,t}=useAppContext();
+ const {activeAccount,t,language}=useAppContext();
+ const qc=useQueryClient();
  const q=useQuery({
   queryKey:["sync-runs",activeAccount?.id],enabled:!!activeAccount,
   queryFn:async()=>{const {data,error}=await supabase.from("account_sync_runs").select("*").eq("account_id",activeAccount!.id).order("started_at",{ascending:false}).limit(50);if(error)throw error;return (data??[]) as SyncRun[];},
  });
- return <div className="space-y-4"><Card><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-xl bg-panel2 text-gold"><RefreshCw size={20}/></div><div><Badge>{t("providerStatus")}</Badge><h2 className="mt-2 text-lg font-bold">{t("manualOnly")}</h2></div></div><span className="text-xs text-muted">{t("phaseOneShort")}</span></div><p className="mt-4 text-sm leading-6 text-muted">{t("gameProviderWarning")} {t("syncDescription")}</p></Card>
+ const refresh=useMutation({
+  mutationFn:async()=>{
+   if(!activeAccount)throw new Error("No active account selected.");
+   await qc.invalidateQueries({predicate:query=>query.queryKey.includes(activeAccount.id)});
+   await q.refetch({throwOnError:true});
+  },
+  onSuccess:()=>toast.success(language==="ar"?"تم تحديث البيانات المحفوظة من السحابة.":"Saved cloud data refreshed."),
+  onError:error=>toast.error(error instanceof Error?error.message:"Cloud refresh failed."),
+ });
+ if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
+ return <div className="space-y-4"><Card><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-xl bg-panel2 text-gold"><RefreshCw size={20}/></div><div><Badge>{t("providerStatus")}</Badge><h2 className="mt-2 text-lg font-bold">{t("manualOnly")}</h2></div></div><div className="flex items-center gap-2"><span className="text-xs text-muted">{t("phaseOneShort")}</span><Button size="sm" variant="primary" disabled={refresh.isPending} onClick={()=>refresh.mutate()}><RefreshCw size={15} className={refresh.isPending?"animate-spin":""}/>{refresh.isPending?(language==="ar"?"جارٍ التحديث…":"Refreshing…"):(language==="ar"?"تحديث من السحابة":"Refresh cloud data")}</Button></div></div><p className="mt-4 text-sm leading-6 text-muted">{t("gameProviderWarning")} {t("syncDescription")}</p><p className="mt-2 text-xs text-amber-300">{language==="ar"?"الزر يعيد تحميل بيانات مساحة العمل المحفوظة في Supabase؛ لا يستورد بيانات اللعبة تلقائيًا لأن مزود اللعبة غير متصل بعد.":"This reloads workspace data already saved in Supabase. It does not import game data because no game provider is connected yet."}</p></Card>
   <div><h3 className="mb-3 font-bold">{t("syncHistory")}</h3>{q.isLoading?<p className="text-sm text-muted">{t("loading")}</p>:q.data?.length?<div className="space-y-2">{q.data.map(r=><Card key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div><p className="font-semibold">{r.source}</p><p className="mt-1 text-xs text-muted">{new Date(r.started_at).toLocaleString()}</p></div><div className="flex items-center gap-3"><span className="text-xs text-muted">{r.records_received} {t("records")}</span><Badge>{r.status}</Badge></div>{r.error_message&&<p className="w-full text-xs text-red-300">{r.error_message}</p>}</Card>)}</div>:<EmptyState title={t("noSyncRuns")} detail={t("noSyncSynthetic")}/>}</div>
  </div>;
 }
@@ -79,7 +91,7 @@ export function SettingsPage({onLanguageChange}:{onLanguageChange:(l:Language)=>
  const [newPassword,setNewPassword]=useState("");
  const [confirmPassword,setConfirmPassword]=useState("");
  const [passwordBusy,setPasswordBusy]=useState(false);
- const passwordStrong=(value:string)=>value.length>=12&&/[a-z]/.test(value)&&/[A-Z]/.test(value)&&/[0-9]/.test(value)&&value.split("").some(ch=>!/[A-Za-z0-9]/.test(ch)&&ch.trim()!=="");
+
  const deleteAccount=async()=>{
   if(deleteConfirm!=="DELETE")return;
   setBusy(true);
@@ -96,6 +108,17 @@ export function SettingsPage({onLanguageChange}:{onLanguageChange:(l:Language)=>
   const {error}=await supabase.auth.updateUser({data:{language:l}});
   if(error)toast.error(error.message);else toast.success(t("languageSaved"));
   setBusy(false);
+ };
+ const updatePassword=async()=>{
+  setPasswordBusy(true);
+  try{
+   await assertPasswordSafe(newPassword);
+   const {error}=await supabase.auth.updateUser({password:newPassword});
+   if(error)throw error;
+   setNewPassword("");setConfirmPassword("");
+   toast.success(language==="ar"?"تم تحديث كلمة المرور":"Password updated successfully");
+  }catch(error){toast.error(passwordSafetyMessage(error,language==="ar"?"ar":"en"));}
+  finally{setPasswordBusy(false);}
  };
  const exportData=async()=>{
   setBusy(true);
@@ -122,7 +145,7 @@ export function SettingsPage({onLanguageChange}:{onLanguageChange:(l:Language)=>
  };
  return <div className="max-w-3xl space-y-4"><div><h2 className="text-xl font-bold">{t("settings")}</h2><p className="mt-1 text-sm text-muted">{t("workspacePreferences")}</p></div>
   <Card><div className="mb-4 flex items-center gap-2"><Settings2 className="text-gold" size={18}/><h3 className="font-bold">{t("language")}</h3></div><Field label={t("language")}><select disabled={busy} className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3 text-sm" value={language} onChange={e=>saveLanguage(e.target.value as Language)}><option value="en">English</option><option value="ar">العربية</option></select></Field></Card>
-  <Card className="space-y-3"><div className="flex items-center gap-2"><Settings2 className="text-gold" size={18}/><h3 className="font-bold">{language==="ar"?"تغيير كلمة المرور":"Change password"}</h3></div><p className="text-xs leading-5 text-muted">{language==="ar"?"استخدم 12 حرفًا على الأقل مع حرف كبير وصغير ورقم ورمز خاص. إذا وصلت من رابط الاستعادة، أدخل كلمة المرور الجديدة هنا.":"Use at least 12 characters with uppercase, lowercase, a number and a symbol. If you arrived from a password reset email, enter your new password here."}</p><Field label={language==="ar"?"كلمة المرور الجديدة":"New password"}><Input type="password" autoComplete="new-password" minLength={12} value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="••••••••••••"/></Field><Field label={language==="ar"?"تأكيد كلمة المرور":"Confirm password"}><Input type="password" autoComplete="new-password" minLength={12} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="••••••••••••"/></Field><div className="flex justify-end"><Button variant="primary" disabled={passwordBusy||!passwordStrong(newPassword)||newPassword!==confirmPassword} onClick={async()=>{setPasswordBusy(true);const {error}=await supabase.auth.updateUser({password:newPassword});setPasswordBusy(false);if(error){toast.error(error.message);return;}setNewPassword("");setConfirmPassword("");toast.success(language==="ar"?"تم تحديث كلمة المرور":"Password updated successfully");}}>{passwordBusy?(language==="ar"?"جارٍ التحديث":"Updating…"):(language==="ar"?"تحديث كلمة المرور":"Update password")}</Button></div></Card>
+  <Card className="space-y-3"><div className="flex items-center gap-2"><Settings2 className="text-gold" size={18}/><h3 className="font-bold">{language==="ar"?"تغيير كلمة المرور":"Change password"}</h3></div><p className="text-xs leading-5 text-muted">{language==="ar"?"استخدم 12 حرفًا على الأقل مع حرف كبير وصغير ورقم ورمز خاص. إذا وصلت من رابط الاستعادة، أدخل كلمة المرور الجديدة هنا.":"Use at least 12 characters with uppercase, lowercase, a number and a symbol. If you arrived from a password reset email, enter your new password here."}</p><Field label={language==="ar"?"كلمة المرور الجديدة":"New password"}><Input type="password" autoComplete="new-password" minLength={12} value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="••••••••••••"/></Field><Field label={language==="ar"?"تأكيد كلمة المرور":"Confirm password"}><Input type="password" autoComplete="new-password" minLength={12} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="••••••••••••"/></Field><div className="flex justify-end"><Button variant="primary" disabled={passwordBusy||!isStrongPassword(newPassword)||newPassword!==confirmPassword} onClick={updatePassword}>{passwordBusy?(language==="ar"?"جارٍ التحديث":"Updating…"):(language==="ar"?"تحديث كلمة المرور":"Update password")}</Button></div></Card>
   <Card><div className="mb-2 flex items-center gap-2"><Download className="text-gold" size={18}/><h3 className="font-bold">{t("export")}</h3></div><p className="mb-4 text-sm text-muted">{t("exportDescription")}</p><Button variant="primary" disabled={busy} onClick={exportData}><Download size={16}/>{busy?t("loading"):t("export")}</Button></Card>
   <Card className="border border-red-500/30"><div className="flex items-center gap-2 text-red-300"><Trash2 size={17}/><h3 className="font-bold">{language==="ar"?"حذف مساحة العمل والحساب":"Delete account and workspace"}</h3></div><p className="mt-2 text-sm leading-6 text-muted">{language==="ar"?"سيؤدي هذا إلى حذف حساب تسجيل الدخول وكل حسابات اللعبة والسجلات والنسخ المحفوظة المرتبطة به نهائيًا. لا يمكن التراجع عن العملية.":"This permanently deletes your sign-in account and all linked game accounts, records, snapshots and history. This cannot be undone."}</p><Field label={language==="ar"?"اكتب DELETE للتأكيد":"Type DELETE to confirm"}><Input value={deleteConfirm} onChange={e=>setDeleteConfirm(e.target.value)} placeholder="DELETE" /></Field><div className="mt-3 flex justify-end"><Button variant="primary" disabled={busy||deleteConfirm!=="DELETE"} onClick={deleteAccount}><Trash2 size={16}/>{language==="ar"?"حذف نهائي":"Permanently delete"}</Button></div></Card>\n  <Card><p className="text-xs text-muted">{t("signedInAs")}</p><p className="mt-1 font-semibold">{user?.email??"—"}</p><p className="mt-2 text-xs text-muted">{t("publicKeyNote")}</p></Card>
  </div>;
