@@ -741,7 +741,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
   if(!Number.isInteger(currentIndex)||!Number.isInteger(targetIndex)||currentIndex<0||targetIndex<currentIndex||targetIndex>stageRows.length)return null;
   const rows=stageRows.filter((r:any)=>r.stage_index>currentIndex&&r.stage_index<=targetIndex);
   const out:any={};for(const key of resourceKeys){const values=rows.map((r:any)=>r[key]);out[key]={value:values.reduce((sum:number,v:any)=>sum+(typeof v==="number"?v:0),0),incomplete:values.some((v:any)=>typeof v!=="number")};}
-  out.from=current;out.to=target;out.steps=rows.length;out.note="";
+  out.from=current;out.to=target;out.steps=rows.length;out.note=name==="Command Center"&&sharedBuildingSteps.validation?.command_center_tempered_conflict?(ar?"تكلفة الذهب المعالج لمبنى Command Center في TG6 وTG7 مختلفة بين المصادر. الحاسبة تعرض القيم الأساسية من Toolbox/KingshotData؛ راجع اللعبة قبل الصرف.":"Command Center TG6/TG7 tempered costs differ across sources. This calculator uses the primary Toolbox/KingshotData values; verify in-game before spending."): "";
   return applyBonuses(out);
  };
  const normalResults=BUILDING_ORDER.map(name=>({name,result:calculateNormal(name)})).filter(x=>x.result);
