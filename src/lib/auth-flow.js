@@ -37,3 +37,38 @@ export async function completePasswordRecovery({ auth, password, confirmPassword
   if (updateError) throw updateError;
   return true;
 }
+
+export function initializeAuthSession(auth, { onSession, onReady }) {
+  let active = true;
+  let authEventReceived = false;
+  const { data: { subscription } } = auth.onAuthStateChange((_event, nextSession) => {
+    authEventReceived = true;
+    if (active) {
+      onSession(nextSession);
+      onReady();
+    }
+  });
+
+  auth.getSession().then(({ data, error }) => {
+    if (active && !authEventReceived) {
+      onSession(error ? null : data.session);
+      onReady();
+    }
+  }).catch(() => {
+    if (active && !authEventReceived) {
+      onSession(null);
+      onReady();
+    }
+  });
+
+  return () => {
+    active = false;
+    subscription.unsubscribe();
+  };
+}
+
+export async function signOutUser(auth) {
+  const { error } = await auth.signOut();
+  if (error) throw error;
+  return true;
+}
