@@ -49,3 +49,8 @@ Do not replace or rename the MightPulse secret `Command-Lynx`.
 - CI uses `npm ci` against the generated lockfile for reproducible dependency installation.
 - `npm audit --audit-level=high` runs on every CI build.
 - Dependabot checks npm packages and GitHub Actions weekly. Review major-version updates separately; do not auto-merge them without a passing CI run and compatibility review.
+
+
+## Supabase function deployment
+
+The `Frontend CI and Deploy` workflow deploys the tracked Edge Functions on pushes to `Main` and on manual workflow dispatch. It reads the repository Actions secret `SUPABASE_ACCESS_TOKEN`; never store service-role keys or database passwords in the repository. Confirm the `Deploy tracked Supabase functions` step succeeds before treating a deployment as complete.
