@@ -19,9 +19,8 @@ Deno.serve(async (req: Request) => {
   // Support the configured secret name and the conventional env name.
   const rawMightPulseKey = Deno.env.get("MIGHTPULSE_API_KEY") ?? Deno.env.get("Command-Lynx");
   const mightPulseKey = rawMightPulseKey
-    ?.replace(/^\uFEFF/, "")
-    .replace(/[\u200B-\u200D\u2060]/g, "")
-    .replace(/[\s\u00A0]+/g, "")
+    ?.normalize("NFKC")
+    .replace(/[\p{Cf}\p{White_Space}\uFEFF]/gu, "")
     .replace(/^(["'“”‘’])(.*)\1$/, "$2");
 
   if (!supabaseUrl || !anonKey || !serviceKey) return json({ error: "server_not_configured" }, 500);
