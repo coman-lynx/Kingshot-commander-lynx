@@ -18,8 +18,6 @@ Deno.serve(async (req: Request) => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const mightPulseKey = Deno.env.get("MIGHTPULSE_API_KEY");
   if (!supabaseUrl || !anonKey || !serviceKey) return json({ error: "server_not_configured" }, 500);
-  if (!mightPulseKey) return json({ error: "mightpulse_secret_missing", message: "Add MIGHTPULSE_API_KEY to Supabase Edge Function secrets." }, 503);
-
   const authorization = req.headers.get("Authorization") ?? "";
   const token = authorization.replace(/^Bearer\s+/i, "");
   if (!token) return json({ error: "unauthorized" }, 401);
@@ -60,6 +58,11 @@ Deno.serve(async (req: Request) => {
       ...(status === "success" || status === "partial" ? { last_synced_at: new Date().toISOString(), data_source: "mightpulse", source_version: "v1" } : {}),
     }).eq("id", account.id).eq("owner_id", authData.user.id);
   };
+
+  if (!mightPulseKey) {
+    await finish("failed", "mightpulse_secret_missing", "MIGHTPULSE_API_KEY is missing from Supabase Edge Function secrets.", { provider: "MightPulse", setup_required: true });
+    return json({ error: "mightpulse_secret_missing", message: "MIGHTPULSE_API_KEY is missing from Supabase Edge Function secrets. Add it in Supabase > Edge Functions > Secrets, then retry." }, 503);
+  }
 
   try {
     const url = new URL("https://api.mightpulse.com/v1/players/" + encodeURIComponent(account.external_player_id));
