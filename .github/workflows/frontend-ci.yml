@@ -39,7 +39,7 @@ jobs:
         with:
           version: 3.0.0
 
-      - name: Deploy Supabase redirect alias and account deletion function
+      - name: Deploy tracked Supabase functions
         if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/Main' && env.SUPABASE_ACCESS_TOKEN != ''
         run: |
           supabase functions deploy command-center-web --project-ref eqsfjshkljvmlcvnwgco --yes
