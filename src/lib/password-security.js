@@ -43,7 +43,7 @@ export async function getPwnedPasswordCount(password, fetcher = globalThis.fetch
     if (!response.ok) throw new Error("password_exposure_check_unavailable");
 
     const body = await response.text();
-    for (const line of body.split(/\\r?\\n/)) {
+    for (const line of body.split(/\r?\n/)) {
       const separator = line.indexOf(":");
       if (separator < 0) continue;
       const candidateSuffix = line.slice(0, separator).trim().toUpperCase();
