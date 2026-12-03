@@ -59,7 +59,7 @@ export function UpgradeEventPlannerPage(){
  const totals=useMemo(()=>EVENTS.map(event=>{
   const eventKey=event.key.startsWith("hog")?"hall_of_governors":event.key==="sg"?"strongest_governor":event.key==="kvk"?"kingdom_of_power":"alliance_brawl";
   const sourceRates=scoringQuery.data?.events?.[eventKey];
-  const dbRates:Rates=sourceRates?{
+  const dbRatesRaw:Rates=sourceRates?{
    construction_speedups:sourceRates.speedup_per_minute,research_speedups:sourceRates.speedup_per_minute,training_speedups:sourceRates.speedup_per_minute,
    truegold:sourceRates.truegold,truegold_dust:sourceRates.truegold_dust,tempered_truegold:sourceRates.tempered_truegold,
    forgehammers:sourceRates.forgehammer,widgets:sourceRates.widget,mithril:sourceRates.mithril,gear_xp:sourceRates.gear_xp_per_xp,
@@ -67,7 +67,8 @@ export function UpgradeEventPlannerPage(){
    pet_score:sourceRates.pet_score,advanced_marks:sourceRates.advanced_taming_mark,common_marks:sourceRates.common_taming_mark,
    charm_score:sourceRates.charm_score,governor_gear_score:sourceRates.governor_gear_score,infusion_score:sourceRates.infusion_score,
    construction_power:event.key==="hog45"?45:event.key==="hog30"?30:0,research_power:event.key==="hog45"?45:event.key==="hog30"?30:0,troop_power:event.key.startsWith("hog")?20:0
-  }:event.rates;
+  }:{};
+  const dbRates=Object.fromEntries(Object.entries(dbRatesRaw).filter(([,value])=>value!==undefined&&value!==null&&Number.isFinite(Number(value)))) as Rates;
   const rates={...event.rates,...dbRates};
   const contributions=FIELDS.map(field=>({key:field.key,label:ar?field.ar:field.en,amount:Number(values[field.key]||0),points:Number(values[field.key]||0)*Number(rates[field.key]??0)})).filter(x=>x.amount>0&&x.points>0);
   return {...event,points:contributions.reduce((sum,x)=>sum+x.points,0),contributions};
