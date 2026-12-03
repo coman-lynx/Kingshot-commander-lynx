@@ -20,7 +20,7 @@ Deno.serve(async (req: Request) => {
   const mightPulseKey = Deno.env.get("MIGHTPULSE_API_KEY") ?? Deno.env.get("Command-Lynx");
   if (!supabaseUrl || !anonKey || !serviceKey) return json({ error: "server_not_configured" }, 500);
   const authorization = req.headers.get("Authorization") ?? "";
-  const token = authorization.replace(/^Bearer\\s+/i, "");
+  const token = authorization.replace(/^Bearer\s+/i, "");
   if (!token) return json({ error: "unauthorized" }, 401);
 
   // The gateway already verifies the user's JWT (verify_jwt=true). Resolve the user
