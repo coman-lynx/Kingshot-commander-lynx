@@ -6,6 +6,7 @@ import { AppShell } from "./components/AppShell";
 import { AppContext, useAppContext } from "./lib/app-context";
 import { browserLanguage, translations, type Language, type TranslationKey } from "./lib/i18n";
 import { supabase } from "./lib/supabase";
+import { initializeAuthSession } from "./lib/auth-flow.js";
 import type { PlayerAccount } from "./lib/types";
 import AuthPage from "./pages/AuthPage";
 import OnboardingPage from "./pages/OnboardingPage";
@@ -57,23 +58,10 @@ export default function App() {
  const [authReady,setAuthReady]=useState(false);
  const [language,setLanguageState]=useState<Language>(()=>{const stored=localStorage.getItem("kcl_language");return stored==="ar"||stored==="en"?stored:browserLanguage();});
  const [activeId,setActiveId]=useState(localStorage.getItem("kcl_active_account")||"");
- useEffect(()=>{
-  let alive=true;
-  let authEventReceived=false;
-  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{
-   authEventReceived=true;
-   if(alive){setSession(next);setAuthReady(true);}
-  });
-  supabase.auth.getSession().then(({data,error})=>{
-   if(alive&&!authEventReceived){
-    setSession(error?null:data.session);
-    setAuthReady(true);
-   }
-  }).catch(()=>{
-   if(alive&&!authEventReceived){setSession(null);setAuthReady(true);}
-  });
-  return ()=>{alive=false;subscription.unsubscribe();};
- },[]);
+ useEffect(()=>initializeAuthSession(supabase.auth,{
+  onSession:setSession,
+  onReady:()=>setAuthReady(true),
+ }),[]);
  const user=session?.user??null;
  const accountsQuery=useQuery({
   queryKey:["accounts",user?.id],enabled:!!user,
