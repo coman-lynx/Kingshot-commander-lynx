@@ -30,7 +30,7 @@ jobs:
       - name: Type-check
         run: npm run typecheck
 
-      - name: Build React app into the existing Edge Function
+      - name: Build React app
         run: npm run build
 
       - name: Set up Supabase CLI
@@ -39,7 +39,7 @@ jobs:
         with:
           version: 3.0.0
 
-      - name: Deploy React app to the existing Supabase project
+      - name: Deploy Supabase redirect alias and account deletion function
         if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/Main' && env.SUPABASE_ACCESS_TOKEN != ''
         run: |
           supabase functions deploy command-center-web --project-ref eqsfjshkljvmlcvnwgco --yes
