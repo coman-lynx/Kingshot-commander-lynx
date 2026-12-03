@@ -16,10 +16,11 @@ Deno.serve(async (req: Request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const mightPulseKey = Deno.env.get("MIGHTPULSE_API_KEY");
+  // Accept the existing user-configured secret name, while keeping the standard name supported.
+  const mightPulseKey = Deno.env.get("MIGHTPULSE_API_KEY") ?? Deno.env.get("command-Lynx");
   if (!supabaseUrl || !anonKey || !serviceKey) return json({ error: "server_not_configured" }, 500);
   const authorization = req.headers.get("Authorization") ?? "";
-  const token = authorization.replace(/^Bearer\s+/i, "");
+  const token = authorization.replace(/^Bearer\\s+/i, "");
   if (!token) return json({ error: "unauthorized" }, 401);
 
   const authClient = createClient(supabaseUrl, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -60,8 +61,8 @@ Deno.serve(async (req: Request) => {
   };
 
   if (!mightPulseKey) {
-    await finish("failed", "mightpulse_secret_missing", "MIGHTPULSE_API_KEY is missing from Supabase Edge Function secrets.", { provider: "MightPulse", setup_required: true });
-    return json({ error: "mightpulse_secret_missing", message: "MIGHTPULSE_API_KEY is missing from Supabase Edge Function secrets. Add it in Supabase > Edge Functions > Secrets, then retry." }, 503);
+    await finish("failed", "mightpulse_secret_missing", "MIGHTPULSE_API_KEY or command-Lynx is missing from Supabase Edge Function secrets.", { provider: "MightPulse", setup_required: true });
+    return json({ error: "mightpulse_secret_missing", message: "MIGHTPULSE_API_KEY or command-Lynx is missing from Supabase Edge Function secrets. Add the key in Supabase > Edge Functions > Secrets, then retry." }, 503);
   }
 
   try {
