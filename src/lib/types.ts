@@ -68,6 +68,6 @@ export type SyncRun = {
 export const RECORD_CATEGORIES = [
   "heroes", "hero_gear", "hero_shards", "pets", "governor_gear", "charms", "buildings",
   "research", "troops", "resources", "mystery_trials", "formations",
-  "upgrades", "sources", "masters", "buffs",
+  "upgrades", "sources", "masters", "buffs", "game_sync", "provider_heroes",
 ] as const;
 export type RecordCategory = typeof RECORD_CATEGORIES[number];
