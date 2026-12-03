@@ -63,7 +63,7 @@ export function ChangeLogPage() {
 }
 
 export function SyncPage() {
- const {activeAccount,t,language}=useAppContext();
+ const {activeAccount,t,language,user,syncStatus}=useAppContext();
  const qc=useQueryClient();
  const q=useQuery({
   queryKey:["sync-runs",activeAccount?.id],enabled:!!activeAccount,
@@ -72,14 +72,17 @@ export function SyncPage() {
  const refresh=useMutation({
   mutationFn:async()=>{
    if(!activeAccount)throw new Error("No active account selected.");
-   await qc.invalidateQueries({predicate:query=>query.queryKey.includes(activeAccount.id)});
+   await Promise.all([
+    qc.invalidateQueries({queryKey:["accounts",user?.id]}),
+    qc.invalidateQueries({predicate:query=>query.queryKey.includes(activeAccount.id)}),
+   ]);
    await q.refetch({throwOnError:true});
   },
   onSuccess:()=>toast.success(language==="ar"?"تم تحديث البيانات المحفوظة من السحابة.":"Saved cloud data refreshed."),
   onError:error=>toast.error(error instanceof Error?error.message:"Cloud refresh failed."),
  });
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
- return <div className="space-y-4"><Card><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-xl bg-panel2 text-gold"><RefreshCw size={20}/></div><div><Badge>{t("providerStatus")}</Badge><h2 className="mt-2 text-lg font-bold">{t("manualOnly")}</h2></div></div><div className="flex items-center gap-2"><span className="text-xs text-muted">{t("phaseOneShort")}</span><Button size="sm" variant="primary" disabled={refresh.isPending} onClick={()=>refresh.mutate()}><RefreshCw size={15} className={refresh.isPending?"animate-spin":""}/>{refresh.isPending?(language==="ar"?"جارٍ التحديث…":"Refreshing…"):(language==="ar"?"تحديث من السحابة":"Refresh cloud data")}</Button></div></div><p className="mt-4 text-sm leading-6 text-muted">{t("gameProviderWarning")} {t("syncDescription")}</p><p className="mt-2 text-xs text-amber-300">{language==="ar"?"الزر يعيد تحميل بيانات مساحة العمل المحفوظة في Supabase؛ لا يستورد بيانات اللعبة تلقائيًا لأن مزود اللعبة غير متصل بعد.":"This reloads workspace data already saved in Supabase. It does not import game data because no game provider is connected yet."}</p></Card>
+ return <div className="space-y-4"><Card><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-xl bg-panel2 text-gold"><RefreshCw size={20}/></div><div><Badge>{t("providerStatus")}</Badge><h2 className="mt-2 text-lg font-bold">{t("manualOnly")}</h2></div></div><div className="flex items-center gap-2"><Badge>{syncStatus==="connected"?(language==="ar"?"المزامنة الفورية متصلة":"Live sync connected"):syncStatus==="connecting"?(language==="ar"?"جارٍ الاتصال بالمزامنة":"Connecting live sync"):(language==="ar"?"المزامنة الفورية غير متصلة":"Live sync offline")}</Badge><Button size="sm" variant="primary" disabled={refresh.isPending} onClick={()=>refresh.mutate()}><RefreshCw size={15} className={refresh.isPending?"animate-spin":""}/>{refresh.isPending?(language==="ar"?"جارٍ التحديث…":"Refreshing…"):(language==="ar"?"تحديث من السحابة":"Refresh cloud data")}</Button></div></div><p className="mt-4 text-sm leading-6 text-muted">{t("gameProviderWarning")} {t("syncDescription")}</p><p className="mt-2 text-xs text-muted">{language==="ar"?"أي تعديل محفوظ من جهاز آخر سيظهر تلقائيًا عند اتصال المزامنة، والزر يعيد تحميل البيانات يدويًا عند الحاجة.":"Saved changes from another device will appear automatically while live sync is connected; use the button for a manual refresh."}</p><p className="mt-2 text-xs text-amber-300">{language==="ar"?"الزر يعيد تحميل بيانات مساحة العمل المحفوظة في Supabase؛ لا يستورد بيانات اللعبة تلقائيًا لأن مزود اللعبة غير متصل بعد.":"This reloads workspace data already saved in Supabase. It does not import game data because no game provider is connected yet."}</p></Card>
   <div><h3 className="mb-3 font-bold">{t("syncHistory")}</h3>{q.isLoading?<p className="text-sm text-muted">{t("loading")}</p>:q.data?.length?<div className="space-y-2">{q.data.map(r=><Card key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div><p className="font-semibold">{r.source}</p><p className="mt-1 text-xs text-muted">{new Date(r.started_at).toLocaleString()}</p></div><div className="flex items-center gap-3"><span className="text-xs text-muted">{r.records_received} {t("records")}</span><Badge>{r.status}</Badge></div>{r.error_message&&<p className="w-full text-xs text-red-300">{r.error_message}</p>}</Card>)}</div>:<EmptyState title={t("noSyncRuns")} detail={t("noSyncSynthetic")}/>}</div>
  </div>;
 }
