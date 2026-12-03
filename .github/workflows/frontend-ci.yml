@@ -27,6 +27,9 @@ jobs:
       - name: Install dependencies (exact direct versions in package.json)
         run: npm install --no-audit --no-fund
 
+      - name: Audit installed dependencies
+        run: npm audit --audit-level=high
+
       - name: Type-check
         run: npm run typecheck
 
