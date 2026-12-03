@@ -44,9 +44,10 @@ function useSaveRecord(accountId: string, category: string, recordName: string, 
         .eq("account_id", accountId).eq("category", category).eq("record_name", recordName).maybeSingle();
       if (findError) throw findError;
       const result = existing
-        ? await supabase.from("account_records").update({ data }).eq("id", existing.id).eq("account_id", accountId)
-        : await supabase.from("account_records").insert({ account_id: accountId, category, record_name: recordName, data });
+        ? await supabase.from("account_records").update({ data }).eq("id", existing.id).eq("account_id", accountId).select("id").maybeSingle()
+        : await supabase.from("account_records").insert({ account_id: accountId, category, record_name: recordName, data }).select("id").single();
       if (result.error) throw result.error;
+      if (!result.data?.id) throw new Error("The database did not confirm this save.");
     },
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["records", accountId, category] });
@@ -134,8 +135,8 @@ export function MysticTrialsPlannerPage() {
   const current = saved.find(r=>r.record_name==="Mystic Trials Progress");
   const data = (current?.data ?? {}) as any;
   const trialRuns = saved.filter(r => (r.data as any).tool === "mystic_trial_empirical");
-  const trialRunSave = useSaveRecord(activeAccount?.id ?? "", "mystery_trials", `Trial ${trialKey} ${trialStage} ${trialStamp}`, {
-    tool: "mystic_trial_empirical", trial: trialKey, stage: trialStage, split: trialSplit, outcome: trialOutcome,
+  const trialRunSave = useSaveRecord(activeAccount?.id ?? "", "mystery_trials", `Trial ${trialKey} ${trialStage.trim()} ${trialStamp}`, {
+    tool: "mystic_trial_empirical", trial: trialKey, stage: trialStage.trim(), split: trialSplit, outcome: trialOutcome,
     troops: Math.max(0, numberValue(trialTroops)), recorded_at: trialStamp,
   }, () => setTrialStamp(new Date().toISOString()), ar?"تم حفظ سجل المحاولة":"Trial run saved");
   const splitStats = TRIAL_SPLITS.map(split => {
