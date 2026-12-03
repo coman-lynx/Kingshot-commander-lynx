@@ -83,7 +83,7 @@ export function SyncPage() {
     }
     if(language==="ar"){
      if(code.includes("key_invalid")||code.includes("key_format")) message="مفتاح الربط المحفوظ غير صحيح. استخدم المفتاح الأصلي الذي يبدأ بـ kss_ من غير علامات اقتباس أو نص إضافي.";
-     else if(code==="provider_http_401") message="الخدمة رفضت مفتاح الربط. تأكد أنه صحيح وغير ملغي.";
+     else if(code==="provider_http_401"||code==="invalid_api_key") message="الخدمة رفضت مفتاح الربط. تأكد أنه صحيح وغير ملغي.";
      else if(code==="provider_http_404") message="معرّف اللاعب غير موجود لدى الخدمة.";
      else if(code==="provider_http_429") message="تم تجاوز حد الطلبات. جرّب مرة أخرى بعد قليل.";
      else if(code==="provider_pending") message="ما زال البحث عن الحساب جاريًا. جرّب مرة أخرى بعد قليل.";
