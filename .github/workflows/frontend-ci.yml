@@ -49,6 +49,7 @@ jobs:
           supabase functions deploy command-center-next --project-ref eqsfjshkljvmlcvnwgco --yes
           supabase functions deploy command-center-api --project-ref eqsfjshkljvmlcvnwgco --yes
           supabase functions deploy delete-account --project-ref eqsfjshkljvmlcvnwgco --yes
+          supabase functions deploy sync-game-account --project-ref eqsfjshkljvmlcvnwgco --yes
           supabase functions deploy html-test --project-ref eqsfjshkljvmlcvnwgco --yes
 
       - name: Explain skipped deployment
