@@ -35,7 +35,7 @@ function useSavedRecords(accountId: string | undefined, category: string) {
   });
 }
 
-function useSaveRecord(accountId: string, category: string, recordName: string, data: Record<string, unknown>, onSaved?: () => void) {
+function useSaveRecord(accountId: string, category: string, recordName: string, data: Record<string, unknown>, onSaved?: () => void, successMessage = "Saved") {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async () => {
@@ -49,7 +49,7 @@ function useSaveRecord(accountId: string, category: string, recordName: string, 
     },
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["records", accountId, category] });
-      toast.success("Saved");
+      toast.success(successMessage);
       onSaved?.();
     },
     onError: (error) => toast.error(error.message),
@@ -86,11 +86,11 @@ export function FormationBuilderPage() {
   const [notes, setNotes] = useState("");const [draftAccountId,setDraftAccountId]=useState<string|null>(activeAccount?.id??null);
   useEffect(()=>{setName("");setPurpose("attack");setInfantry("50");setCavalry("10");setArchers("40");setMarchSize("");setNotes("");setDraftAccountId(activeAccount?.id??null);},[activeAccount?.id]);
   const total = numberValue(infantry) + numberValue(cavalry) + numberValue(archers);
-  const valid = [infantry, cavalry, archers].every(v => v.trim() !== "" && Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= 100) && total === 100;
+  const valid = [infantry, cavalry, archers].every(v => v.trim() !== "" && Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= 100) && total === 100 && (marchSize.trim()==="" || (Number.isInteger(Number(marchSize)) && Number(marchSize)>0));
   const save = useSaveRecord(activeAccount?.id ?? "", "formations", name.trim(), {
     purpose, ratios: { infantry: numberValue(infantry), cavalry: numberValue(cavalry), archers: numberValue(archers) },
     march_size: marchSize.trim() ? numberValue(marchSize) : null, notes: notes.trim(), updated_at: new Date().toISOString(),
-  }, () => { setName(""); setNotes(""); });
+  }, () => { setName(""); setNotes(""); }, ar?"تم حفظ التشكيل":"Formation saved");
   const saved = (q.data ?? []).filter(row => (row.data as any).tool !== "bear_hunt");
   const load = (row: RecordRow) => {
     const d = row.data as any;
@@ -146,7 +146,7 @@ export function MysticTrialsPlannerPage() {
   const trialRunSave = useSaveRecord(activeAccount?.id ?? "", "mystery_trials", `Trial ${trialKey} ${trialStage} ${trialStamp}`, {
     tool: "mystic_trial_empirical", trial: trialKey, stage: trialStage, split: trialSplit, outcome: trialOutcome,
     troops: Math.max(0, numberValue(trialTroops)), recorded_at: trialStamp,
-  }, () => setTrialStamp(new Date().toISOString()));
+  }, () => setTrialStamp(new Date().toISOString()), ar?"تم حفظ سجل المحاولة":"Trial run saved");
   const splitStats = TRIAL_SPLITS.map(split => {
     const matches = trialRuns.filter(r => {
       const d = r.data as any;
@@ -161,7 +161,7 @@ export function MysticTrialsPlannerPage() {
       best_stage: Math.max(0,numberValue(values[f.key+"_best"] ?? data.floors?.[f.key]?.best_stage)),
     }])),
     notes: notes.trim() || String(data.notes ?? ""), updated_at: new Date().toISOString(),
-  });
+  }, undefined, ar?"تم حفظ تقدم الاختبارات":"Mystic Trials progress saved");
   const totalCompleted = trialFloors.reduce((sum,f)=>sum+Math.max(0,numberValue(values[f.key] ?? data.floors?.[f.key]?.completed)),0);
   const bestTotal = trialFloors.reduce((sum,f)=>sum+Math.max(0,numberValue(values[f.key+"_best"] ?? data.floors?.[f.key]?.best_stage)),0);
   if (!activeAccount) return <EmptyState title={t("selectAccountFirst")} />;
