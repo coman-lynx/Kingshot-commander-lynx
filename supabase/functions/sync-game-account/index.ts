@@ -17,7 +17,8 @@ Deno.serve(async (req: Request) => {
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   // Support the configured secret name and the conventional env name.
-  const rawMightPulseKey = Deno.env.get("MIGHTPULSE_API_KEY") ?? Deno.env.get("Command-Lynx");
+  // Prefer the exact secret name the user configured; fall back to the conventional name only if absent.
+  const rawMightPulseKey = Deno.env.get("Command-Lynx") ?? Deno.env.get("MIGHTPULSE_API_KEY");
   const mightPulseKey = rawMightPulseKey
     ?.normalize("NFKC")
     .replace(/[\p{Cf}\p{White_Space}\uFEFF]/gu, "")
@@ -95,7 +96,7 @@ Deno.serve(async (req: Request) => {
     url.searchParams.set("include", "base,heroes,ranks,gov_gear");
     url.searchParams.set("wait", "20");
     const response = await fetch(url, {
-      headers: { "X-Api-Key": normalizedMightPulseKey, "Accept": "application/json" },
+      headers: { "Authorization": "Bearer " + normalizedMightPulseKey, "Accept": "application/json" },
       signal: AbortSignal.timeout(35000),
     });
     const payload = await response.json().catch(() => ({}));
