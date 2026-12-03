@@ -286,8 +286,8 @@ export function TroopTrainingCalculatorPage(){
  const eventValues=(TROOP_EVENT_POINTS as any)[event] as number[];
  const eventPerTroop=operation==="promote"?eventValues[toTier-1]-eventValues[fromTier-1]:eventValues[toTier-1];
  const eventPoints=Math.max(0,eventPerTroop)*resultCount;
- const targetPower=toTier===11?(t11Power.trim()===""?null:Math.max(0,Number(t11Power))):TROOP_POWER[toTier-1];
- const sourcePower=operation==="promote"?(fromTier===11?(t11Power.trim()===""?null:Math.max(0,Number(t11Power))):TROOP_POWER[fromTier-1]):0;
+ const validT11Power=t11Power.trim()!==""&&Number.isInteger(Number(t11Power))&&Number(t11Power)>0;const targetPower=toTier===11?(validT11Power?Number(t11Power):null):TROOP_POWER[toTier-1];
+ const sourcePower=operation==="promote"?(fromTier===11?(validT11Power?Number(t11Power):null):TROOP_POWER[fromTier-1]):0;
  const powerPerTroop=targetPower===null||sourcePower===null?null:Math.max(0,(targetPower as number)-(sourcePower as number));
  const powerGain=powerPerTroop===null?null:powerPerTroop*resultCount;
  const eventLabels={hog:gameEventName("hog",ar),kvk:gameEventName("kvk",ar),sg:gameEventName("sg",ar),brawl:gameEventName("brawl",ar)};
@@ -296,7 +296,8 @@ export function TroopTrainingCalculatorPage(){
  const resourceLabels=resources;
  const setOperationMode=(v:"train"|"promote")=>{setOperation(v);setCalcMode("quantity");if(v==="promote"&&fromTier>=toTier)setFromTier(Math.max(1,toTier-1));};
  return <div className="space-y-4">
-  <div><h2 className="text-xl font-bold">{ar?"حاسبة القوات":"Troop Calculator"}</h2><p className="text-sm text-muted">{ar?"اختار تدريب قوات جديدة أو ترقية قوات موجودة، والحسابات والموارد بتتحدد تلقائيًا من بيانات اللعبة.":"Choose fresh training or promote existing troops. Costs are calculated from game reference data."}</p></div>
+  <div><h2 className="text-xl font-bold">{ar?"حاسبة القوات":"Troop Calculator"}</h2><p className="text-sm text-muted">{ar?"اختار تدريب قوات جديدة أو ترقية قوات موجودة. الحسابات تستخدم جدولًا مرجعيًا مضمّنًا، وراجع اللعبة قبل صرف موارد أو تسريعات كبيرة.":"Choose fresh training or promote existing troops. Calculations use a built-in reference table; verify in-game before committing large resources or speedups."}</p></div>
+  <p className="text-xs text-amber-300">{ar?"تنبيه: جدول تكاليف القوات ونقاط الأحداث ما زال يحتاج مراجعة مباشرة داخل اللعبة؛ قوة T11 تُدخل يدويًا من معاينة المعسكر.":"Note: troop cost and event-point tables still need live in-game spot checks; T11 power must be entered manually from the camp preview."}</p>
   <div className="grid grid-cols-2 gap-2">
    <Button variant={operation==="train"?"primary":"secondary"} onClick={()=>setOperationMode("train")}>{ar?"تدريب":"Training"}</Button>
    <Button variant={operation==="promote"?"primary":"secondary"} onClick={()=>setOperationMode("promote")}>{ar?"ترقية":"Upgrade"}</Button>
