@@ -119,7 +119,7 @@ export default function App() {
  useEffect(()=>{const saved=session?.user.user_metadata?.language;if(saved==="ar"||saved==="en"){setLanguageState(saved);localStorage.setItem("kcl_language",saved);}},[session?.user.id]);
  const value=useMemo(()=>({user:user?{id:user.id,email:user.email}:null,accounts,activeAccount,setActiveAccountId,language,setLanguage,t:(key:TranslationKey)=>translations[language][key],syncStatus}),[user,accounts,activeAccount,activeId,language,syncStatus]);
  if(!authReady)return <div className="grid min-h-screen place-items-center text-sm text-muted">{translations[language].loadingWorkspace}</div>;
- const isPasswordRecoveryRoute=window.location.pathname.replace(/\\/+$/,"").endsWith("/reset-password");
+ const isPasswordRecoveryRoute=window.location.pathname.replace(/\/+$/,"").endsWith("/reset-password");
  if(!user&&!isPasswordRecoveryRoute)return <AppContext.Provider value={value}><AppErrorBoundary language={language}><AuthPage/></AppErrorBoundary></AppContext.Provider>;
  if(user&&accountsQuery.isLoading)return <div className="grid min-h-screen place-items-center text-sm text-muted">{translations[language].loadingAccounts}</div>;
  if(accountsQuery.error)return <div className="grid min-h-screen place-items-center gap-3 p-6 text-sm text-red-300"><p>{accountsQuery.error.message}</p><button className="rounded-xl border border-line bg-panel px-4 py-2 text-sm text-foreground" onClick={()=>accountsQuery.refetch()}>{language==="ar"?"إعادة المحاولة":"Retry"}</button></div>;
