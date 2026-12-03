@@ -10,19 +10,20 @@
 
 ## Manual database exports (Free plan)
 
-The Free plan does not include scheduled downloadable database backups. Create regular exports from a trusted computer with the Supabase CLI installed and the project linked:
+The Free plan does not include scheduled downloadable database backups. Create regular exports from a trusted computer with Docker Desktop and the Supabase CLI installed. Get the connection string from the Supabase Dashboard **Connect** panel (prefer the Session pooler unless direct IPv6 connectivity is available), and enter the database password locally. Never paste the connection string or password into chat or commit it.
 
 ```bash
-supabase login
-supabase link --project-ref eqsfjshkljvmlcvnwgco
 mkdir -p backups
-supabase db dump --linked > backups/schema-$(date +%F).sql
-supabase db dump --linked --data-only > backups/data-$(date +%F).sql
+supabase db dump --db-url "$DATABASE_URL" -f "backups/roles-$(date +%F).sql" --role-only
+supabase db dump --db-url "$DATABASE_URL" -f "backups/schema-$(date +%F).sql"
+supabase db dump --db-url "$DATABASE_URL" -f "backups/data-$(date +%F).sql" --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
 ```
 
-Keep the exports encrypted and copy them to storage outside this GitHub repository. Do not commit the `backups/` directory. Test restore procedures on a separate disposable database before relying on a backup.
+Set `DATABASE_URL` only in your local shell or a password manager; do not save it in a committed `.env` file. Keep all three exports encrypted and copy them to storage outside this GitHub repository. Do not commit the `backups/` directory. Test restore procedures on a separate disposable Supabase project before relying on a backup.
 
-Important scope limitation: `supabase db dump` excludes Supabase-managed schemas such as Auth and Storage. It does not export Storage object bytes. These exports protect the application schema/data in scope; they are not a complete export of Auth users or Storage files. Keep a separate recovery plan for Auth configuration and Storage objects. The daily in-app account snapshots are in the same database and are not disaster-recovery backups.
+The CLI dump includes database roles, schema, RLS policies, functions, triggers, and database data including Auth user records where supported by the platform dump. It does **not** copy the bytes of Storage objects; export those separately. Auth provider settings, OAuth secrets, SMTP configuration, Edge Function secrets, custom domains, and deployment configuration also need a separate secure inventory. The daily in-app account snapshots are in the same database and are not disaster-recovery backups.
+
+Official procedure: [Supabase Backup and Restore using the CLI](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore).
 
 ## GitHub Actions deployment
 
