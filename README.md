@@ -6,7 +6,7 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 
 - Multi-account profiles with account switching and owner-scoped records.
 - Generic game roster data for heroes and pets; players enter their own progress. Pet names and signature skill descriptions are localized in Arabic, and pet ownership can be marked.
-- Hero Gear planner with DB-backed 201-level XP, mastery/imbuement and widget costs, plus Hero Shard planner with 30 star tiers, recruit costs, rarity-matched universal shards and event scoring, six-piece Governor Gear planner, eighteen-slot Governor Charm planner, troop training/promotion calculator, building upgrade planner, and a War Academy research planner (basic + kingdom-age-gated advanced only).
+- Hero Gear planner with DB-backed 201-level XP, mastery/imbuement and widget costs, plus Hero Shard planner with 30 star tiers, recruit costs, rarity-matched universal shards and event scoring, six-piece Governor Gear planner, eighteen-slot Governor Charm planner, troop training/promotion calculator, building upgrade planner, and a War Academy research planner (basic + manually confirmed Advanced Truegold Research only).
 - Generation 1–7 Pet Advancement planner with current-to-target level calculations for all 14 pets, exact per-level Pet Food, breakthrough materials, inventory shortages and event points. The saved pet level from the Pets page is used as the planner starting level; breakthrough materials are charged at each 10-level milestone.
 - Kingdom age can be entered as an opening date (day / month / year) or as elapsed days; the same account-level date drives the kingdom timeline.
 - Arabic and English interface with responsive mobile layout.
