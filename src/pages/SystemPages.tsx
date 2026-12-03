@@ -76,9 +76,18 @@ export function SyncPage() {
    const {data,error}=await supabase.functions.invoke("sync-game-account",{body:{account_id:activeAccount.id}});
    if(error){
     let message=error.message;
+    let code="";
     const context=(error as {context?:Response}).context;
     if(context instanceof Response){
-     try{const detail=await context.clone().json() as {message?:string;error?:string};message=detail.message??detail.error??message;}catch{/* keep SDK message */}
+     try{const detail=await context.clone().json() as {message?:string;error?:string};message=detail.message??detail.error??message;code=detail.error??"";}catch{/* keep SDK message */}
+    }
+    if(language==="ar"){
+     if(code.includes("key_invalid")||code.includes("key_format")) message="مفتاح الربط المحفوظ غير صحيح. استخدم المفتاح الأصلي الذي يبدأ بـ kss_ من غير علامات اقتباس أو نص إضافي.";
+     else if(code==="provider_http_401") message="الخدمة رفضت مفتاح الربط. تأكد أنه صحيح وغير ملغي.";
+     else if(code==="provider_http_404") message="معرّف اللاعب غير موجود لدى الخدمة.";
+     else if(code==="provider_http_429") message="تم تجاوز حد الطلبات. جرّب مرة أخرى بعد قليل.";
+     else if(code==="provider_pending") message="ما زال البحث عن الحساب جاريًا. جرّب مرة أخرى بعد قليل.";
+     else if(code==="sync_failed") message="حدث خطأ أثناء حفظ بيانات الحساب. حاول مرة أخرى.";
     }
     throw new Error(message);
    }
