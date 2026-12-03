@@ -11,6 +11,7 @@ A public, multi-user planning workspace for Kingshot players. Each player signs 
 - Kingdom age can be entered as an opening date (day / month / year) or as elapsed days; the same account-level date drives the kingdom timeline.
 - Arabic and English interface with responsive mobile layout.
 - Event-point estimates for supported upgrade paths.
+- Known feature gaps: a standalone Star Gold calculator and a standalone Dust calculator are not implemented yet. The Hero Shard planner is not a substitute for Star Gold, and the War Academy planner only tracks Truegold Dust inventory as a research input. No missing cost or scoring formulas are fabricated while verified specifications are unavailable.
 
 ## Public game data vs. player data
 
