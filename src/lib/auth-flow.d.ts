@@ -7,5 +7,5 @@ type AuthClient = {
   updateUser: (input: { password: string }) => Promise<{ error: Error | null }>;
 };
 export function buildAuthRedirectUrl(origin: string, baseUrl: string, route: string): string;
-export function submitAuthRequest(input: { auth: AuthClient; mode: AuthMode; email: string; password?: string; redirectTo: string; assertPasswordSafe?: (password: string) => Promise<unknown> }): Promise<{ mode: AuthMode; data: any }>;
+export function submitAuthRequest(input: { auth: AuthClient; mode: AuthMode; email: string; password?: string; redirectTo: string; assertPasswordSafe: (password: string) => Promise<unknown> }): Promise<{ mode: AuthMode; data: any }>;
 export function completePasswordRecovery(input: { auth: AuthClient; password: string; confirmPassword: string; assertPasswordSafe: (password: string) => Promise<unknown> }): Promise<true>;
