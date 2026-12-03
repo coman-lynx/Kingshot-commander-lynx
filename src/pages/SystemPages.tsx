@@ -73,7 +73,14 @@ export function SyncPage() {
   mutationFn:async()=>{
    if(!activeAccount)throw new Error("No active account selected.");
    const {data,error}=await supabase.functions.invoke("sync-game-account",{body:{account_id:activeAccount.id}});
-   if(error)throw error;
+   if(error){
+    let message=error.message;
+    const context=(error as {context?:Response}).context;
+    if(context instanceof Response){
+     try{const detail=await context.clone().json() as {message?:string;error?:string};message=detail.message??detail.error??message;}catch{/* keep SDK message */}
+    }
+    throw new Error(message);
+   }
    if(!data?.ok)throw new Error(data?.message??data?.error??"Game sync failed.");
    return data as {status:"success"|"partial";sections:Record<string,boolean>;heroes_received:number;fresh:boolean|null;age_seconds:number|null;records_received:number};
   },
@@ -133,6 +140,9 @@ export function SettingsPage({onLanguageChange}:{onLanguageChange:(l:Language)=>
   setBusy(false);
  };
  const updatePassword=async()=>{
+  if(!newPassword||!confirmPassword){toast.error(language==="ar"?"اكتب كلمة المرور الجديدة وأكدها أولًا.":"Enter and confirm the new password first.");return;}
+  if(newPassword!==confirmPassword){toast.error(language==="ar"?"كلمتا المرور غير متطابقتين.":"Passwords do not match.");return;}
+  if(!isStrongPassword(newPassword)){toast.error(passwordSafetyMessage(new Error("password_weak"),language==="ar"?"ar":"en"));return;}
   setPasswordBusy(true);
   try{
    await assertPasswordSafe(newPassword);
@@ -168,7 +178,7 @@ export function SettingsPage({onLanguageChange}:{onLanguageChange:(l:Language)=>
  };
  return <div className="max-w-3xl space-y-4"><div><h2 className="text-xl font-bold">{t("settings")}</h2><p className="mt-1 text-sm text-muted">{t("workspacePreferences")}</p></div>
   <Card><div className="mb-4 flex items-center gap-2"><Settings2 className="text-gold" size={18}/><h3 className="font-bold">{t("language")}</h3></div><Field label={t("language")}><select disabled={busy} className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3 text-sm" value={language} onChange={e=>saveLanguage(e.target.value as Language)}><option value="en">English</option><option value="ar">العربية</option></select></Field></Card>
-  <Card className="space-y-3"><div className="flex items-center gap-2"><Settings2 className="text-gold" size={18}/><h3 className="font-bold">{language==="ar"?"تغيير كلمة المرور":"Change password"}</h3></div><p className="text-xs leading-5 text-muted">{language==="ar"?"استخدم 12 حرفًا على الأقل مع حرف كبير وصغير ورقم ورمز خاص. إذا وصلت من رابط الاستعادة، أدخل كلمة المرور الجديدة هنا.":"Use at least 12 characters with uppercase, lowercase, a number and a symbol. If you arrived from a password reset email, enter your new password here."}</p><Field label={language==="ar"?"كلمة المرور الجديدة":"New password"}><Input type="password" autoComplete="new-password" minLength={12} value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="••••••••••••"/></Field><Field label={language==="ar"?"تأكيد كلمة المرور":"Confirm password"}><Input type="password" autoComplete="new-password" minLength={12} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="••••••••••••"/></Field><div className="flex justify-end"><Button variant="primary" disabled={passwordBusy||!isStrongPassword(newPassword)||newPassword!==confirmPassword} onClick={updatePassword}>{passwordBusy?(language==="ar"?"جارٍ التحديث":"Updating…"):(language==="ar"?"تحديث كلمة المرور":"Update password")}</Button></div></Card>
+  <Card className="space-y-3"><div className="flex items-center gap-2"><Settings2 className="text-gold" size={18}/><h3 className="font-bold">{language==="ar"?"تغيير كلمة المرور":"Change password"}</h3></div><p className="text-xs leading-5 text-muted">{language==="ar"?"استخدم 12 حرفًا على الأقل مع حرف كبير وصغير ورقم ورمز خاص. إذا وصلت من رابط الاستعادة، أدخل كلمة المرور الجديدة هنا.":"Use at least 12 characters with uppercase, lowercase, a number and a symbol. If you arrived from a password reset email, enter your new password here."}</p><Field label={language==="ar"?"كلمة المرور الجديدة":"New password"}><Input type="password" autoComplete="new-password" minLength={12} value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="••••••••••••"/></Field><Field label={language==="ar"?"تأكيد كلمة المرور":"Confirm password"}><Input type="password" autoComplete="new-password" minLength={12} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="••••••••••••"/></Field><div className="flex justify-end"><Button variant="primary" disabled={passwordBusy||!newPassword||!confirmPassword} onClick={updatePassword}>{passwordBusy?(language==="ar"?"جارٍ التحديث":"Updating…"):(language==="ar"?"تحديث كلمة المرور":"Update password")}</Button></div></Card>
   <Card><div className="mb-2 flex items-center gap-2"><Download className="text-gold" size={18}/><h3 className="font-bold">{t("export")}</h3></div><p className="mb-4 text-sm text-muted">{t("exportDescription")}</p><Button variant="primary" disabled={busy} onClick={exportData}><Download size={16}/>{busy?t("loading"):t("export")}</Button></Card>
   <Card className="border border-red-500/30"><div className="flex items-center gap-2 text-red-300"><Trash2 size={17}/><h3 className="font-bold">{language==="ar"?"حذف مساحة العمل والحساب":"Delete account and workspace"}</h3></div><p className="mt-2 text-sm leading-6 text-muted">{language==="ar"?"سيؤدي هذا إلى حذف حساب تسجيل الدخول وكل حسابات اللعبة والسجلات والنسخ المحفوظة المرتبطة به نهائيًا. لا يمكن التراجع عن العملية.":"This permanently deletes your sign-in account and all linked game accounts, records, snapshots and history. This cannot be undone."}</p><Field label={language==="ar"?"اكتب DELETE للتأكيد":"Type DELETE to confirm"}><Input value={deleteConfirm} onChange={e=>setDeleteConfirm(e.target.value)} placeholder="DELETE" /></Field><div className="mt-3 flex justify-end"><Button variant="primary" disabled={busy||deleteConfirm!=="DELETE"} onClick={deleteAccount}><Trash2 size={16}/>{language==="ar"?"حذف نهائي":"Permanently delete"}</Button></div></Card>\n  <Card><p className="text-xs text-muted">{t("signedInAs")}</p><p className="mt-1 font-semibold">{user?.email??"—"}</p><p className="mt-2 text-xs text-muted">{t("publicKeyNote")}</p></Card>
  </div>;
