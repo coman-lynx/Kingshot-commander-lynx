@@ -70,6 +70,15 @@ export function SyncPage() {
   queryFn:async()=>{const {data,error}=await supabase.from("account_sync_runs").select("*").eq("account_id",activeAccount!.id).order("started_at",{ascending:false}).limit(1);if(error)throw error;return (data??[]) as SyncRun[];},
   refetchInterval:30_000,
  });
+ const importedProfile=useQuery({
+  queryKey:["game-sync-profile",activeAccount?.id],
+  enabled:!!activeAccount,
+  queryFn:async()=>{
+   const {data,error}=await supabase.from("account_records").select("data,updated_at").eq("account_id",activeAccount!.id).eq("category","game_sync").eq("record_name","MightPulse Profile").maybeSingle();
+   if(error)throw error;
+   return data as {data:Record<string,any>;updated_at:string}|null;
+  },
+ });
  const gameSync=useMutation({
   mutationFn:async()=>{
    if(!activeAccount)throw new Error("No active account selected.");
@@ -142,6 +151,31 @@ export function SyncPage() {
    </div>
    <p className="text-xs leading-5 text-muted">{language==="ar"?"يتم استيراد البيانات المتاحة فقط، وتظل بياناتك اليدوية كما هي.":"Only available game data is imported. Your manually entered data stays unchanged."}</p>
   </Card>
+  {importedProfile.data?.data&&(()=>{
+   const profile=importedProfile.data.data;
+   const player=profile.player??{};
+   const ranks=profile.ranks??{};
+   const alliance=player.alliance??{};
+   const stats=[
+    [language==="ar"?"القوة":"Power",player.power],
+    [language==="ar"?"القتلى":"Kills",player.kills],
+    ["VIP",player.vip],
+    [language==="ar"?"مستوى المدينة":"Town Center",player.town_center_level??ranks.town_center_level],
+    [language==="ar"?"ترتيب القوة":"Power rank",ranks.power_rank!=null?"#"+ranks.power_rank:null],
+    [language==="ar"?"ترتيب القتلى":"Kills rank",ranks.kills_rank!=null?"#"+ranks.kills_rank:null],
+    [language==="ar"?"ترتيب الاختبارات":"Mystic rank",ranks.mystic_rank!=null?"#"+ranks.mystic_rank:null],
+    [language==="ar"?"ترتيب الهجرة":"Migrant rank",ranks.migrant_rank!=null?"#"+ranks.migrant_rank:null],
+   ].filter(item=>item[1]!==null&&item[1]!==undefined);
+   const boards=Array.isArray(ranks.leaderboards)?ranks.leaderboards:[];
+   return <Card className="space-y-4 p-4 sm:p-5">
+    <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-bold">{language==="ar"?"البيانات المستوردة":"Imported account data"}</h3><p className="mt-1 text-xs text-muted">{language==="ar"?"ملخص القراءة من اللعبة":"Read-only game profile summary"}</p></div><Badge>{profile.fresh?(language==="ar"?"حديثة":"Fresh"):(language==="ar"?"من الذاكرة المؤقتة":"Cached")}</Badge></div>
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{stats.map(([label,value])=><div key={String(label)} className="rounded-xl bg-panel2 p-3"><p className="text-[10px] text-muted">{label}</p><p className="mt-1 break-words text-sm font-bold tabular-nums">{typeof value==="number"?value.toLocaleString():String(value)}</p></div>)}</div>
+    {alliance.name&&<div className="rounded-xl border border-line p-3 text-sm"><span className="text-muted">{language==="ar"?"التحالف: ":"Alliance: "}</span><strong>{alliance.name}</strong>{alliance.abbr?" ("+alliance.abbr+")":""}{alliance.rank_label?" · "+alliance.rank_label:""}</div>}
+    {boards.length>0&&<div><p className="mb-2 text-xs font-semibold text-muted">{language==="ar"?"تصنيفات المملكة":"Kingdom leaderboards"}</p><div className="grid gap-2 sm:grid-cols-2">{boards.map((item:any,index:number)=><div key={item.rank_type??index} className="flex items-center justify-between gap-2 rounded-lg bg-panel2/70 px-3 py-2 text-xs"><span>{item.name}</span><strong className="shrink-0">{item.kingdom_rank_label??(item.kingdom_rank!=null?"#"+item.kingdom_rank:"—")}</strong></div>)}</div></div>}
+    {profile.gov_gear?.hidden&&<p className="text-xs text-muted">{language==="ar"?"تفاصيل Governor Gear مخفية من إعدادات الحساب داخل اللعبة.":"Governor Gear details are hidden by the player’s in-game privacy settings."}</p>}
+    <p className="text-[10px] text-muted">{language==="ar"?"آخر استيراد: ":"Imported: "}{profile.synced_at?new Date(profile.synced_at).toLocaleString(language):"—"}{profile.age_seconds!=null?" · "+profile.age_seconds+"s":""}</p>
+   </Card>;
+  })()}
  </div>;
 }
 
