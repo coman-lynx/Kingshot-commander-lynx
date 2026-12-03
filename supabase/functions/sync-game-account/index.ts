@@ -23,15 +23,15 @@ Deno.serve(async (req: Request) => {
   const token = authorization.replace(/^Bearer\\s+/i, "");
   if (!token) return json({ error: "unauthorized" }, 401);
 
-  const authClient = createClient(supabaseUrl, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data: authData, error: authError } = await authClient.auth.getUser(token);
-  if (authError || !authData.user) return json({ error: "unauthorized" }, 401);
+  // The gateway already verifies the user's JWT (verify_jwt=true). Resolve the user
+  // through the service client to avoid anon/publishable-key auth lookup mismatches.
+  const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: authData, error: authError } = await admin.auth.getUser(token);
+  if (authError || !authData.user) return json({ error: "unauthorized", detail: authError?.message ?? "User token could not be resolved." }, 401);
 
   let body: { account_id?: string } = {};
   try { body = await req.json(); } catch { return json({ error: "invalid_json" }, 400); }
   if (!body.account_id || typeof body.account_id !== "string") return json({ error: "account_id_required" }, 400);
-
-  const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: account, error: accountError } = await admin
     .from("player_accounts")
     .select("id,owner_id,account_name,kingdom,player_name,total_power,metadata,external_player_id")
