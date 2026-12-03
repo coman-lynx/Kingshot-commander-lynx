@@ -31,15 +31,23 @@ export async function getPwnedPasswordCount(password, fetcher = globalThis.fetch
 
     // Only the first five SHA-1 characters leave the browser (k-anonymity).
     // The full password and full hash are compared locally and never transmitted.
-    const response = await fetcher(
-      `https://api.pwnedpasswords.com/range/${prefix}`,
-      {
-        method: "GET",
-        headers: { "Add-Padding": "true" },
-        cache: "no-store",
-        referrerPolicy: "no-referrer",
-      },
-    );
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    let response;
+    try {
+      response = await fetcher(
+        `https://api.pwnedpasswords.com/range/${prefix}`,
+        {
+          method: "GET",
+          headers: { "Add-Padding": "true" },
+          cache: "no-store",
+          referrerPolicy: "no-referrer",
+          signal: controller.signal,
+        },
+      );
+    } finally {
+      clearTimeout(timeoutId);
+    }
     if (!response.ok) throw new Error("password_exposure_check_unavailable");
 
     const body = await response.text();
