@@ -68,6 +68,7 @@ export function SyncPage() {
  const q=useQuery({
   queryKey:["sync-runs",activeAccount?.id],enabled:!!activeAccount,
   queryFn:async()=>{const {data,error}=await supabase.from("account_sync_runs").select("*").eq("account_id",activeAccount!.id).order("started_at",{ascending:false}).limit(50);if(error)throw error;return (data??[]) as SyncRun[];},
+  refetchInterval:gameSyncPending=>gameSyncPending.state.fetchStatus==="fetching"?false:30_000,
  });
  const gameSync=useMutation({
   mutationFn:async()=>{
@@ -87,21 +88,24 @@ export function SyncPage() {
   onSuccess:async(data)=>{
    await Promise.all([
     qc.invalidateQueries({queryKey:["accounts",user?.id]}),
-    qc.invalidateQueries({predicate:query=>query.queryKey.includes(activeAccount!.id)}),
+    qc.invalidateQueries({predicate:query=>!!activeAccount&&query.queryKey.includes(activeAccount.id)}),
     q.refetch({throwOnError:true}),
    ]);
    toast.success(language==="ar"
-    ? `اكتملت المزامنة: تم استيراد ${data.heroes_received} من الأبطال المتاحين.`
-    : `Game sync complete: imported ${data.heroes_received} available heroes.`);
+    ? `تم استيراد بيانات اللعبة. الأبطال المتاحون: ${data.heroes_received}.`
+    : `Game data imported. Available heroes: ${data.heroes_received}.`);
   },
-  onError:error=>toast.error(error instanceof Error?error.message:"Game sync failed."),
+  onError:async error=>{
+   await q.refetch();
+   toast.error(error instanceof Error?error.message:"Game sync failed.");
+  },
  });
  const refresh=useMutation({
   mutationFn:async()=>{
    if(!activeAccount)throw new Error("No active account selected.");
    await Promise.all([
     qc.invalidateQueries({queryKey:["accounts",user?.id]}),
-    qc.invalidateQueries({predicate:query=>query.queryKey.includes(activeAccount.id)}),
+    qc.invalidateQueries({predicate:query=>!!activeAccount&&query.queryKey.includes(activeAccount.id)}),
    ]);
    await q.refetch({throwOnError:true});
   },
@@ -109,8 +113,77 @@ export function SyncPage() {
   onError:error=>toast.error(error instanceof Error?error.message:"Cloud refresh failed."),
  });
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
- return <div className="space-y-4"><Card><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-xl bg-panel2 text-gold"><RefreshCw size={20}/></div><div><Badge>{t("providerStatus")}</Badge><h2 className="mt-2 text-lg font-bold">MightPulse API</h2></div></div><div className="flex items-center gap-2"><Badge>{syncStatus==="connected"?(language==="ar"?"المزامنة الفورية متصلة":"Live sync connected"):syncStatus==="connecting"?(language==="ar"?"جارٍ الاتصال بالمزامنة":"Connecting live sync"):(language==="ar"?"المزامنة الفورية غير متصلة":"Live sync offline")}</Badge><Button size="sm" variant="primary" disabled={gameSync.isPending} onClick={()=>gameSync.mutate()}><RefreshCw size={15} className={gameSync.isPending?"animate-spin":""}/>{gameSync.isPending?(language==="ar"?"جارٍ سحب بيانات اللعبة…":"Syncing game…"):(language==="ar"?"مزامنة بيانات اللعبة":"Sync game data")}</Button><Button size="sm" variant="primary" disabled={refresh.isPending} onClick={()=>refresh.mutate()}><RefreshCw size={15} className={refresh.isPending?"animate-spin":""}/>{refresh.isPending?(language==="ar"?"جارٍ التحديث…":"Refreshing…"):(language==="ar"?"تحديث من السحابة":"Refresh cloud data")}</Button></div></div><p className="mt-4 text-sm leading-6 text-muted">{t("gameProviderWarning")} {t("syncDescription")}</p><p className="mt-2 text-xs text-muted">{language==="ar"?"أي تعديل محفوظ من جهاز آخر سيظهر تلقائيًا عند اتصال المزامنة، والزر يعيد تحميل البيانات يدويًا عند الحاجة.":"Saved changes from another device will appear automatically while live sync is connected; use the button for a manual refresh."}</p><p className="mt-2 text-xs text-muted">{language==="ar"?"المزامنة تسحب البيانات التي يتيحها MightPulse فقط؛ البيانات غير المتاحة تظل محفوظة يدويًا ولا يتم استبدالها.":"MightPulse sync imports only the fields it provides. Unavailable fields remain manual and are never overwritten."}</p></Card>
-  <div><h3 className="mb-3 font-bold">{t("syncHistory")}</h3>{q.isLoading?<p className="text-sm text-muted">{t("loading")}</p>:q.data?.length?<div className="space-y-2">{q.data.map(r=><Card key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div><p className="font-semibold">{r.source}</p><p className="mt-1 text-xs text-muted">{new Date(r.started_at).toLocaleString()}</p></div><div className="flex items-center gap-3"><span className="text-xs text-muted">{r.records_received} {t("records")}</span><Badge>{r.status}</Badge></div>{r.error_message&&<p className="w-full text-xs text-red-300">{r.error_message}</p>}</Card>)}</div>:<EmptyState title={t("noSyncRuns")} detail={t("noSyncSynthetic")}/>}</div>
+ const latest=q.data?.[0];
+ const providerState=latest?.status==="success"
+  ?(language==="ar"?"آخر استيراد ناجح":"Last import successful")
+  :latest?.status==="partial"
+   ?(language==="ar"?"آخر استيراد جزئي":"Last import partial")
+   :latest?.status==="failed"
+    ?(language==="ar"?"آخر محاولة فشلت":"Last attempt failed")
+    :latest?.status==="running"
+     ?(language==="ar"?"الاستيراد جارٍ":"Import running")
+     :(language==="ar"?"لم تتم مزامنة اللعبة بعد":"Game data not synced yet");
+ const liveState=syncStatus==="connected"
+  ?(language==="ar"?"اتصال مساحة العمل بين الأجهزة نشط":"Cross-device workspace sync connected")
+  :syncStatus==="connecting"
+   ?(language==="ar"?"جارٍ الاتصال بمزامنة مساحة العمل":"Connecting workspace sync")
+   :(language==="ar"?"اتصال مساحة العمل غير متاح":"Workspace sync unavailable");
+ const errorMessage=gameSync.error instanceof Error?gameSync.error.message:null;
+ return <div className="space-y-5">
+  <Card className="space-y-5 p-4 sm:p-6">
+   <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div className="flex min-w-0 items-center gap-3">
+     <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-panel2 text-gold"><RefreshCw size={21}/></div>
+     <div className="min-w-0">
+      <p className="text-xs font-semibold uppercase tracking-wider text-gold">{language==="ar"?"مصدر بيانات اللعبة":"GAME DATA PROVIDER"}</p>
+      <h2 className="mt-1 text-xl font-bold">MightPulse API</h2>
+      <p className="mt-1 text-xs text-muted">{activeAccount.account_name} · {language==="ar"?"المملكة":"Kingdom"} {activeAccount.kingdom??"—"}</p>
+     </div>
+    </div>
+    <Badge className="self-start whitespace-normal text-center">{providerState}</Badge>
+   </div>
+
+   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <Button className="h-auto min-h-12 w-full min-w-0 whitespace-normal px-4 py-3 text-center leading-5" variant="primary" disabled={gameSync.isPending||!activeAccount.external_player_id} onClick={()=>gameSync.mutate()}>
+     <RefreshCw size={17} className={gameSync.isPending?"shrink-0 animate-spin":"shrink-0"}/>
+     <span>{gameSync.isPending?(language==="ar"?"جارٍ استيراد بيانات اللعبة…":"Importing game data…"):(language==="ar"?"مزامنة بيانات اللعبة":"Sync game data")}</span>
+    </Button>
+    <Button className="h-auto min-h-12 w-full min-w-0 whitespace-normal px-4 py-3 text-center leading-5" variant="secondary" disabled={refresh.isPending} onClick={()=>refresh.mutate()}>
+     <RefreshCw size={17} className={refresh.isPending?"shrink-0 animate-spin":"shrink-0"}/>
+     <span>{refresh.isPending?(language==="ar"?"جارٍ تحديث بيانات السحابة…":"Refreshing cloud data…"):(language==="ar"?"تحديث بيانات السحابة":"Refresh cloud data")}</span>
+    </Button>
+   </div>
+   {!activeAccount.external_player_id&&<p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm leading-6 text-amber-200">{language==="ar"?"أضف Governor ID للحساب أولًا حتى يمكن البحث عنه في MightPulse.":"Add the account's Governor ID before syncing with MightPulse."}</p>}
+   {errorMessage&&<div role="alert" className="break-words rounded-xl border border-red-500/40 bg-red-950/50 p-3 text-sm leading-6 text-red-200">{errorMessage}</div>}
+
+   <div className="space-y-2 border-t border-line pt-4">
+    <div className="flex flex-wrap items-center gap-2">
+     <span className="text-xs font-semibold text-muted">{language==="ar"?"حالة المزامنة بين الأجهزة:":"Cross-device workspace sync:"}</span>
+     <Badge className={syncStatus==="connected"?"border-emerald-500/30 bg-emerald-500/10 text-emerald-300":syncStatus==="connecting"?"border-amber-500/30 bg-amber-500/10 text-amber-200":"border-red-500/30 bg-red-500/10 text-red-300"}>{liveState}</Badge>
+    </div>
+    <p className="text-sm leading-6 text-muted">{t("gameProviderWarning")}</p>
+    <p className="text-sm leading-6 text-muted">{t("syncDescription")}</p>
+    <p className="text-xs leading-5 text-muted">{language==="ar"?"بيانات اللعبة المستوردة لا تشمل كل الأقسام؛ البيانات اليدوية لا تُستبدل.":"The provider does not expose every game module; manually entered data is not overwritten."}</p>
+   </div>
+  </Card>
+
+  <section className="space-y-3">
+   <div className="flex items-center justify-between gap-3">
+    <h3 className="font-bold">{t("syncHistory")}</h3>
+    <span className="text-xs text-muted">{q.data?.length??0} {t("records")}</span>
+   </div>
+   {q.isLoading?<p className="text-sm text-muted">{t("loading")}</p>
+    :q.isError?<p className="rounded-xl border border-red-500/30 p-3 text-sm text-red-300">{language==="ar"?"تعذر تحميل سجل المزامنة.":"Could not load sync history."}</p>
+    :q.data?.length?<div className="space-y-2">{q.data.map(r=><Card key={r.id} className="space-y-2 p-4">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+       <div className="min-w-0"><p className="font-semibold">{r.source==="mightpulse"?"MightPulse":r.source}</p><p className="mt-1 text-xs text-muted">{new Date(r.started_at).toLocaleString()}</p></div>
+       <Badge className={r.status==="success"?"border-emerald-500/30 bg-emerald-500/10 text-emerald-300":r.status==="failed"?"border-red-500/30 bg-red-500/10 text-red-300":r.status==="partial"?"border-amber-500/30 bg-amber-500/10 text-amber-200":""}>{r.status==="success"?(language==="ar"?"ناجحة":"Success"):r.status==="partial"?(language==="ar"?"جزئية":"Partial"):r.status==="failed"?(language==="ar"?"فشلت":"Failed"):(language==="ar"?"قيد التنفيذ":"Running")}</Badge>
+      </div>
+      <p className="text-xs text-muted">{r.records_received} {t("records")}{r.error_code? ` · ${r.error_code}`:""}</p>
+      {r.error_message&&<p className="break-words text-sm leading-5 text-red-300">{r.error_message}</p>}
+     </Card>)}</div>
+    :<EmptyState title={t("noSyncRuns")} detail={language==="ar"?"ستظهر هنا نتيجة كل محاولة استيراد فعلية من MightPulse.":"Each real MightPulse import attempt will appear here."}/>}
+  </section>
  </div>;
 }
 
