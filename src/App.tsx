@@ -59,8 +59,19 @@ export default function App() {
  const [activeId,setActiveId]=useState(localStorage.getItem("kcl_active_account")||"");
  useEffect(()=>{
   let alive=true;
-  supabase.auth.getSession().then(({data})=>{if(alive){setSession(data.session);setAuthReady(true);}}).catch(()=>{if(alive){setSession(null);setAuthReady(true);}});
-  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{setSession(next);setAuthReady(true);});
+  let authEventReceived=false;
+  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{
+   authEventReceived=true;
+   if(alive){setSession(next);setAuthReady(true);}
+  });
+  supabase.auth.getSession().then(({data,error})=>{
+   if(alive&&!authEventReceived){
+    setSession(error?null:data.session);
+    setAuthReady(true);
+   }
+  }).catch(()=>{
+   if(alive&&!authEventReceived){setSession(null);setAuthReady(true);}
+  });
   return ()=>{alive=false;subscription.unsubscribe();};
  },[]);
  const user=session?.user??null;
@@ -108,8 +119,9 @@ export default function App() {
  useEffect(()=>{const saved=session?.user.user_metadata?.language;if(saved==="ar"||saved==="en"){setLanguageState(saved);localStorage.setItem("kcl_language",saved);}},[session?.user.id]);
  const value=useMemo(()=>({user:user?{id:user.id,email:user.email}:null,accounts,activeAccount,setActiveAccountId,language,setLanguage,t:(key:TranslationKey)=>translations[language][key],syncStatus}),[user,accounts,activeAccount,activeId,language,syncStatus]);
  if(!authReady)return <div className="grid min-h-screen place-items-center text-sm text-muted">{translations[language].loadingWorkspace}</div>;
- if(!user)return <AppContext.Provider value={value}><AppErrorBoundary language={language}><AuthPage/></AppErrorBoundary></AppContext.Provider>;
- if(accountsQuery.isLoading)return <div className="grid min-h-screen place-items-center text-sm text-muted">{translations[language].loadingAccounts}</div>;
+ const isPasswordRecoveryRoute=window.location.pathname.replace(/\\/+$/,"").endsWith("/reset-password");
+ if(!user&&!isPasswordRecoveryRoute)return <AppContext.Provider value={value}><AppErrorBoundary language={language}><AuthPage/></AppErrorBoundary></AppContext.Provider>;
+ if(user&&accountsQuery.isLoading)return <div className="grid min-h-screen place-items-center text-sm text-muted">{translations[language].loadingAccounts}</div>;
  if(accountsQuery.error)return <div className="grid min-h-screen place-items-center gap-3 p-6 text-sm text-red-300"><p>{accountsQuery.error.message}</p><button className="rounded-xl border border-line bg-panel px-4 py-2 text-sm text-foreground" onClick={()=>accountsQuery.refetch()}>{language==="ar"?"إعادة المحاولة":"Retry"}</button></div>;
  return <AppContext.Provider value={value}><AppErrorBoundary language={language}><RouterProvider router={router}/></AppErrorBoundary></AppContext.Provider>;
 }
