@@ -53,11 +53,11 @@ declare module "@tanstack/react-router" { interface Register { router: typeof ro
 export default function App() {
  const [session,setSession]=useState<Session|null>(null);
  const [authReady,setAuthReady]=useState(false);
- const [language,setLanguageState]=useState<Language>(()=>(localStorage.getItem("kcl_language") as Language)||browserLanguage());
+ const [language,setLanguageState]=useState<Language>(()=>{const stored=localStorage.getItem("kcl_language");return stored==="ar"||stored==="en"?stored:browserLanguage();});
  const [activeId,setActiveId]=useState(localStorage.getItem("kcl_active_account")||"");
  useEffect(()=>{
   let alive=true;
-  supabase.auth.getSession().then(({data})=>{if(alive){setSession(data.session);setAuthReady(true);}});
+  supabase.auth.getSession().then(({data})=>{if(alive){setSession(data.session);setAuthReady(true);}}).catch(()=>{if(alive){setSession(null);setAuthReady(true);}});
   const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{setSession(next);setAuthReady(true);});
   return ()=>{alive=false;subscription.unsubscribe();};
  },[]);
