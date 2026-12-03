@@ -21,12 +21,14 @@ export async function saveValidatedRecord<T extends object>(args:{
   const payload={record_name:args.recordName.trim(),data:parsed.data as Record<string,unknown>};
   if(!payload.record_name)throw new Error("Record name is required.");
   const result=args.recordId
-    ? await supabase.from("account_records").update(payload).eq("id",args.recordId).eq("account_id",args.accountId).eq("category",args.category)
+    ? await supabase.from("account_records").update(payload).eq("id",args.recordId).eq("account_id",args.accountId).eq("category",args.category).select("id").maybeSingle()
     : await supabase.from("account_records").insert({account_id:args.accountId,category:args.category,...payload});
   if(result.error)throw result.error;
+  if(args.recordId&&!result.data)throw new Error("Record not found or access denied.");
 }
 
 export async function deleteAccountRecord(args:{accountId:string;category:RecordCategory;recordId:string}):Promise<void> {
-  const {error}=await supabase.from("account_records").delete().eq("id",args.recordId).eq("account_id",args.accountId).eq("category",args.category);
+  const {data,error}=await supabase.from("account_records").delete().eq("id",args.recordId).eq("account_id",args.accountId).eq("category",args.category).select("id").maybeSingle();
   if(error)throw error;
+  if(!data)throw new Error("Record not found or access denied.");
 }
