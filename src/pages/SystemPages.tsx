@@ -69,6 +69,26 @@ export function SyncPage() {
   queryKey:["sync-runs",activeAccount?.id],enabled:!!activeAccount,
   queryFn:async()=>{const {data,error}=await supabase.from("account_sync_runs").select("*").eq("account_id",activeAccount!.id).order("started_at",{ascending:false}).limit(50);if(error)throw error;return (data??[]) as SyncRun[];},
  });
+ const gameSync=useMutation({
+  mutationFn:async()=>{
+   if(!activeAccount)throw new Error("No active account selected.");
+   const {data,error}=await supabase.functions.invoke("sync-game-account",{body:{account_id:activeAccount.id}});
+   if(error)throw error;
+   if(!data?.ok)throw new Error(data?.message??data?.error??"Game sync failed.");
+   return data as {status:"success"|"partial";sections:Record<string,boolean>;heroes_received:number;fresh:boolean|null;age_seconds:number|null;records_received:number};
+  },
+  onSuccess:async(data)=>{
+   await Promise.all([
+    qc.invalidateQueries({queryKey:["accounts",user?.id]}),
+    qc.invalidateQueries({predicate:query=>query.queryKey.includes(activeAccount!.id)}),
+    q.refetch({throwOnError:true}),
+   ]);
+   toast.success(language==="ar"
+    ? `اكتملت المزامنة: تم استيراد ${data.heroes_received} من الأبطال المتاحين.`
+    : `Game sync complete: imported ${data.heroes_received} available heroes.`);
+  },
+  onError:error=>toast.error(error instanceof Error?error.message:"Game sync failed."),
+ });
  const refresh=useMutation({
   mutationFn:async()=>{
    if(!activeAccount)throw new Error("No active account selected.");
@@ -82,7 +102,7 @@ export function SyncPage() {
   onError:error=>toast.error(error instanceof Error?error.message:"Cloud refresh failed."),
  });
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
- return <div className="space-y-4"><Card><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-xl bg-panel2 text-gold"><RefreshCw size={20}/></div><div><Badge>{t("providerStatus")}</Badge><h2 className="mt-2 text-lg font-bold">{t("manualOnly")}</h2></div></div><div className="flex items-center gap-2"><Badge>{syncStatus==="connected"?(language==="ar"?"المزامنة الفورية متصلة":"Live sync connected"):syncStatus==="connecting"?(language==="ar"?"جارٍ الاتصال بالمزامنة":"Connecting live sync"):(language==="ar"?"المزامنة الفورية غير متصلة":"Live sync offline")}</Badge><Button size="sm" variant="primary" disabled={refresh.isPending} onClick={()=>refresh.mutate()}><RefreshCw size={15} className={refresh.isPending?"animate-spin":""}/>{refresh.isPending?(language==="ar"?"جارٍ التحديث…":"Refreshing…"):(language==="ar"?"تحديث من السحابة":"Refresh cloud data")}</Button></div></div><p className="mt-4 text-sm leading-6 text-muted">{t("gameProviderWarning")} {t("syncDescription")}</p><p className="mt-2 text-xs text-muted">{language==="ar"?"أي تعديل محفوظ من جهاز آخر سيظهر تلقائيًا عند اتصال المزامنة، والزر يعيد تحميل البيانات يدويًا عند الحاجة.":"Saved changes from another device will appear automatically while live sync is connected; use the button for a manual refresh."}</p><p className="mt-2 text-xs text-amber-300">{language==="ar"?"الزر يعيد تحميل بيانات مساحة العمل المحفوظة في Supabase؛ لا يستورد بيانات اللعبة تلقائيًا لأن مزود اللعبة غير متصل بعد.":"This reloads workspace data already saved in Supabase. It does not import game data because no game provider is connected yet."}</p></Card>
+ return <div className="space-y-4"><Card><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-xl bg-panel2 text-gold"><RefreshCw size={20}/></div><div><Badge>{t("providerStatus")}</Badge><h2 className="mt-2 text-lg font-bold">MightPulse API</h2></div></div><div className="flex items-center gap-2"><Badge>{syncStatus==="connected"?(language==="ar"?"المزامنة الفورية متصلة":"Live sync connected"):syncStatus==="connecting"?(language==="ar"?"جارٍ الاتصال بالمزامنة":"Connecting live sync"):(language==="ar"?"المزامنة الفورية غير متصلة":"Live sync offline")}</Badge><Button size="sm" variant="primary" disabled={gameSync.isPending} onClick={()=>gameSync.mutate()}><RefreshCw size={15} className={gameSync.isPending?"animate-spin":""}/>{gameSync.isPending?(language==="ar"?"جارٍ سحب بيانات اللعبة…":"Syncing game…"):(language==="ar"?"مزامنة بيانات اللعبة":"Sync game data")}</Button><Button size="sm" variant="primary" disabled={refresh.isPending} onClick={()=>refresh.mutate()}><RefreshCw size={15} className={refresh.isPending?"animate-spin":""}/>{refresh.isPending?(language==="ar"?"جارٍ التحديث…":"Refreshing…"):(language==="ar"?"تحديث من السحابة":"Refresh cloud data")}</Button></div></div><p className="mt-4 text-sm leading-6 text-muted">{t("gameProviderWarning")} {t("syncDescription")}</p><p className="mt-2 text-xs text-muted">{language==="ar"?"أي تعديل محفوظ من جهاز آخر سيظهر تلقائيًا عند اتصال المزامنة، والزر يعيد تحميل البيانات يدويًا عند الحاجة.":"Saved changes from another device will appear automatically while live sync is connected; use the button for a manual refresh."}</p><p className="mt-2 text-xs text-muted">{language==="ar"?"المزامنة تسحب البيانات التي يتيحها MightPulse فقط؛ البيانات غير المتاحة تظل محفوظة يدويًا ولا يتم استبدالها.":"MightPulse sync imports only the fields it provides. Unavailable fields remain manual and are never overwritten."}</p></Card>
   <div><h3 className="mb-3 font-bold">{t("syncHistory")}</h3>{q.isLoading?<p className="text-sm text-muted">{t("loading")}</p>:q.data?.length?<div className="space-y-2">{q.data.map(r=><Card key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div><p className="font-semibold">{r.source}</p><p className="mt-1 text-xs text-muted">{new Date(r.started_at).toLocaleString()}</p></div><div className="flex items-center gap-3"><span className="text-xs text-muted">{r.records_received} {t("records")}</span><Badge>{r.status}</Badge></div>{r.error_message&&<p className="w-full text-xs text-red-300">{r.error_message}</p>}</Card>)}</div>:<EmptyState title={t("noSyncRuns")} detail={t("noSyncSynthetic")}/>}</div>
  </div>;
 }
