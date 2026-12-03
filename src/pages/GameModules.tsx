@@ -669,7 +669,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
    const migratedLevels:any={};for(const name of TRUEGOLD_BUILDINGS){const value=d.truegold_levels?.[name];const migrated=normalizeSavedTruegoldStage(value,name);if(migrated!=="")migratedLevels[name]=migrated;}
    setTruegoldLevels(migratedLevels);
    setTruegoldTargets(Object.fromEntries(TRUEGOLD_BUILDINGS.map(name=>[name,normalizeSavedTruegoldStage(d.truegold_targets?.[name]??truegoldStageCount(name),name)])));
-   setConstructionSpeed(String(d.construction_speed??0));setSpeedupUsagePercent(String(d.speedup_usage_percent??100));setSaulLevel(String(d.saul_level??0));
+   setConstructionSpeed(String(Math.max(0,Number(d.construction_speed??0)||0)));setSpeedupUsagePercent(String(d.speedup_usage_percent??100));setSaulLevel(String(d.saul_level??0));
    setGroundWorks(!!d.ground_works);setChiefMinister(!!d.chief_minister);
   }else{
    const normal:any={},tg:any={};
@@ -686,7 +686,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
    setNormalLevels(normal);setTruegoldLevels(tg);setNormalTargets(Object.fromEntries(BUILDING_ORDER.map(name=>[name,"30"])));setTruegoldTargets(Object.fromEntries(TRUEGOLD_BUILDINGS.map(name=>[name,String(truegoldStageCount(name))])));
    const settings=(savedBuildings.data??[]).find(r=>r.record_name==="Building Upgrade Settings");
    const sd=(settings?.data??{}) as any;
-   setConstructionSpeed(String(sd.construction_speed??0));setSpeedupUsagePercent(String(sd.speedup_usage_percent??100));setSaulLevel(String(sd.saul_level??0));
+   setConstructionSpeed(String(Math.max(0,Number(sd.construction_speed??0)||0)));setSpeedupUsagePercent(String(sd.speedup_usage_percent??100));setSaulLevel(String(sd.saul_level??0));
    setGroundWorks(!!sd.ground_works);setChiefMinister(!!sd.chief_minister);
   }
   setLoadedBuildingAccount(activeAccount.id);
@@ -758,7 +758,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
  const eventPointRows=Object.entries(eventRates).map(([key,rates]:any)=>({key,points:Math.round(plannedTruegold*rates.gold+plannedTempered*rates.tempered+plannedSpeedupMinutes*rates.minute+plannedConstructionPower*rates.power),goldPoints:plannedTruegold*rates.gold,temperedPoints:plannedTempered*rates.tempered,speedupPoints:plannedSpeedupMinutes*rates.minute,powerPoints:plannedConstructionPower*rates.power}));
  const save=useMutation({mutationFn:async()=>{
   if(!activeAccount)throw Error("No active account");
-  const payload={record_name:"Building Upgrade Plans",data:{normal_levels:normalLevels,normal_targets:normalTargets,truegold_levels:truegoldLevels,truegold_targets:truegoldTargets,construction_speed:Number(constructionSpeed)||0,speedup_usage_percent:Math.max(0,Math.min(100,Number(speedupUsagePercent)||0)),saul_level:Number(saulLevel)||0,ground_works:groundWorks,chief_minister:chiefMinister,updated_at:new Date().toISOString()}};
+  const payload={record_name:"Building Upgrade Plans",data:{normal_levels:normalLevels,normal_targets:normalTargets,truegold_levels:truegoldLevels,truegold_targets:truegoldTargets,construction_speed:Math.max(0,Number(constructionSpeed)||0),speedup_usage_percent:Math.max(0,Math.min(100,Number(speedupUsagePercent)||0)),saul_level:Number(saulLevel)||0,ground_works:groundWorks,chief_minister:chiefMinister,updated_at:new Date().toISOString()}};
   const existing=(savedBuildings.data??[]).find(r=>r.record_name===payload.record_name);
   if(existing){
    const {data,error}=await supabase.from("account_records").update({data:payload.data,updated_at:new Date().toISOString()}).eq("id",existing.id).eq("account_id",activeAccount.id).eq("category","buildings").select("id").maybeSingle();
@@ -779,8 +779,8 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
   <details className="rounded-xl border border-line p-3">
    <summary className="cursor-pointer text-sm font-medium">{ar?"إعدادات السرعة والتخفيض":"Speed and discount settings"}</summary>
    <div className="mt-3 grid gap-3 sm:grid-cols-2">
-    <Field label={ar?"سرعة البناء الشخصية (%)":"Your construction speed (%)"}><Input type="number" min="0" value={constructionSpeed} onChange={e=>setConstructionSpeed(e.target.value)} placeholder="0"/></Field>
-    <Field label={ar?"نسبة وقت البناء التي ستغطيها بالتسريعات (%)":"Share of build time covered by speedups (%)"}><Input type="number" min="0" max="100" value={speedupUsagePercent} onChange={e=>setSpeedupUsagePercent(e.target.value)} placeholder="100"/></Field>
+    <Field label={ar?"سرعة البناء الشخصية (%)":"Your construction speed (%)"}><Input type="number" min="0" value={constructionSpeed} onChange={e=>setConstructionSpeed(String(Math.max(0,Number(e.target.value)||0)))} placeholder="0"/></Field>
+    <Field label={ar?"نسبة وقت البناء التي ستغطيها بالتسريعات (%)":"Share of build time covered by speedups (%)"}><Input type="number" min="0" max="100" value={speedupUsagePercent} onChange={e=>setSpeedupUsagePercent(String(Math.max(0,Math.min(100,Number(e.target.value)||0))))} placeholder="100"/></Field>
     <Field label={ar?"مستوى مهارة شاول":"Saul skill level"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={saulLevel} onChange={e=>setSaulLevel(e.target.value)}>{[0,1,2,3,4,5].map(v=><option key={v} value={v}>{v===0?(ar?"غير مفعلة":"Off"):"Lv. "+v+" · "+v*3+"%"}</option>)}</select></Field>
     <label className="flex items-center gap-2 rounded-xl bg-panel2 p-3 text-sm"><input type="checkbox" checked={groundWorks} onChange={e=>setGroundWorks(e.target.checked)}/>{ar?"مهارة الملك/المملكة +10%":"King / Kingdom skill +10%"}</label>
     <label className="flex items-center gap-2 rounded-xl bg-panel2 p-3 text-sm"><input type="checkbox" checked={chiefMinister} onChange={e=>setChiefMinister(e.target.checked)}/>{ar?"منصب Chief Minister +10%":"Chief Minister position +10%"}</label>
