@@ -36,12 +36,27 @@ test("Pwned Passwords returns zero when the full hash suffix is absent", async (
 });
 
 test("compromised passwords are rejected and safe passwords pass", async () => {
+  const password = "SafePassword9!";
+  const digest = await globalThis.crypto.subtle.digest("SHA-1", new TextEncoder().encode(password));
+  const suffix = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("").slice(5).toUpperCase();
   await assert.rejects(
-    assertPasswordSafe("password", async () => ({
+    assertPasswordSafe(password, async () => ({
       ok: true,
-      text: async () => "1E4C9B93F3F0682250B6CF8331B7EE68FD8:42\r\n",
+      text: async () => `${suffix}:42\r\n`,
     })),
     /password_compromised/,
   );
+  const safe = await assertPasswordSafe(password, async () => ({
+    ok: true,
+    text: async () => "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF:0\r\n",
+  }));
+  assert.equal(safe, true);
   await assert.rejects(assertPasswordSafe("weak"), /password_weak/);
+});
+
+test("exposure check fails closed when the service is unavailable", async () => {
+  await assert.rejects(
+    getPwnedPasswordCount("password", async () => ({ ok: false, text: async () => "" })),
+    /password_exposure_check_unavailable/,
+  );
 });
