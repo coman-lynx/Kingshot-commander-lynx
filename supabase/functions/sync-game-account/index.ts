@@ -65,11 +65,19 @@ Deno.serve(async (req: Request) => {
     return json({ error: "mightpulse_secret_missing", message: "MIGHTPULSE_API_KEY or command-Lynx is missing from Supabase Edge Function secrets. Add the key in Supabase > Edge Functions > Secrets, then retry." }, 503);
   }
 
+  // API keys must be ASCII for HTTP header values. Trim accidental surrounding whitespace,
+  // but never log or return the key itself.
+  const normalizedMightPulseKey = mightPulseKey?.trim();
+  if (normalizedMightPulseKey && !/^[\\x21-\\x7E]+$/.test(normalizedMightPulseKey)) {
+    await finish("failed", "mightpulse_key_invalid_encoding", "The MightPulse API key contains unsupported characters. Copy a fresh API key from MightPulse and save it as the Supabase Edge Function secret Command-Lynx (or MIGHTPULSE_API_KEY).", { provider: "MightPulse", key_present: true, key_ascii: false });
+    return json({ error: "mightpulse_key_invalid_encoding", message: "The saved MightPulse API key contains unsupported characters. Generate/copy a fresh key and replace the Supabase secret. The key value was not exposed." }, 422);
+  }
+
   try {
     const url = new URL("https://api.mightpulse.com/v1/players/" + encodeURIComponent(account.external_player_id));
     url.searchParams.set("include", "base,heroes,ranks,gov_gear");
     const response = await fetch(url, {
-      headers: { "Authorization": "Bearer " + mightPulseKey, "Accept": "application/json" },
+      headers: { "Authorization": "Bearer " + normalizedMightPulseKey, "Accept": "application/json" },
       signal: AbortSignal.timeout(25000),
     });
     const payload = await response.json().catch(() => ({}));
