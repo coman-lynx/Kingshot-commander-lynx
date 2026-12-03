@@ -35,10 +35,6 @@ export default function AuthPage() {
     } catch (error) { toast.error(error instanceof Error ? error.message : t("error")); }
     finally { setBusy(false); }
   };
-  const google = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + import.meta.env.BASE_URL } });
-    if (error) toast.error(error.message);
-  };
   return <div className="grid min-h-[78vh] place-items-center">
     <Card className="w-full max-w-[430px] p-6 sm:p-8">
       <div className="mb-7 flex items-center gap-3"><div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-[#f0d38a] to-[#8b672a] text-xl font-black text-[#15110a]">♧</div><div><p className="text-xs font-black tracking-[.14em]">KINGSHOT LYNX</p><p className="text-[10px] tracking-[.18em] text-gold">COMMAND CENTER</p></div></div>
@@ -51,7 +47,6 @@ export default function AuthPage() {
         {mode==="signup"&&<p className="text-xs leading-5 text-muted">{ar?"12 حرفًا على الأقل، حرف كبير وصغير، رقم ورمز خاص.":"At least 12 characters, uppercase and lowercase letters, a number and a symbol."}</p>}
         <Button type="submit" variant="primary" className="w-full" disabled={busy}>{busy?t("loading"):mode==="signin"?t("signIn"):mode==="signup"?t("signUp"):(ar?"إرسال رابط الاستعادة":"Send reset link")}</Button>
       </form>
-      {mode!=="forgot"&&<Button variant="secondary" className="mt-3 w-full" onClick={google}>{t("google")}</Button>}
       <div className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-sm text-muted">
        {mode==="signin"?<><span>{t("noAccount")}</span><button className="font-semibold text-gold hover:underline" onClick={()=>setMode("signup")}>{t("signUp")}</button><button className="font-semibold text-gold hover:underline" onClick={()=>setMode("forgot")}>{ar?"نسيت كلمة المرور؟":"Forgot password?"}</button></>:<><span>{mode==="signup"?t("haveAccount"):(ar?"رجوع لتسجيل الدخول؟":"Remembered your password?")}</span><button className="font-semibold text-gold hover:underline" onClick={()=>setMode("signin")}>{t("signIn")}</button></>}
       </div>
