@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.command-center-api]
 verify_jwt = true
+
+[functions.html-test]
+verify_jwt = false
