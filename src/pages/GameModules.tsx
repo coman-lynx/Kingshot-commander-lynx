@@ -686,7 +686,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
    setNormalLevels(normal);setTruegoldLevels(tg);setNormalTargets(Object.fromEntries(BUILDING_ORDER.map(name=>[name,"30"])));setTruegoldTargets(Object.fromEntries(TRUEGOLD_BUILDINGS.map(name=>[name,String(truegoldStageCount(name))])));
    const settings=(savedBuildings.data??[]).find(r=>r.record_name==="Building Upgrade Settings");
    const sd=(settings?.data??{}) as any;
-   setConstructionSpeed(String(sd.construction_speed??0));setSpeedupUsagePercent("100");setSaulLevel(String(sd.saul_level??0));
+   setConstructionSpeed(String(sd.construction_speed??0));setSpeedupUsagePercent(String(sd.speedup_usage_percent??100));setSaulLevel(String(sd.saul_level??0));
    setGroundWorks(!!sd.ground_works);setChiefMinister(!!sd.chief_minister);
   }
   setLoadedBuildingAccount(activeAccount.id);
