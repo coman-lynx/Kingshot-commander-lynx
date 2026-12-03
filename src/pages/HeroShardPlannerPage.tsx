@@ -37,7 +37,6 @@ export function HeroShardPlannerPage(){
  const costs=HERO_STAR_STAGE_COSTS;const current=Math.max(0,Math.min(30,currentStage));const target=Math.max(current,Math.min(30,targetStage));
  const starUpShards=getHeroStarUpCost(current,target);
  const recruitCost=includeRecruit&&current===0?Number(data?.recruit_costs?.[heroName]??data?.recruit_costs?.default??10):0;
- const referenceCostsValid=!!data&&Array.isArray(data.star_stage_costs)&&data.star_stage_costs.length===30&&data.star_stage_costs.every((n,i)=>n===HERO_STAR_STAGE_COSTS[i]);
  const specific=Math.max(0,Number(specificShards)||0);const universal=Math.max(0,Number(universalShards)||0);
  const universalAllowed=!!hero&&!data?.universal_shard_exceptions?.includes(hero.name);
  const usable=specific+(universalAllowed?universal:0);const required=starUpShards+recruitCost;const missing=Math.max(0,required-usable);
