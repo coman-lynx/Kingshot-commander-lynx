@@ -142,7 +142,7 @@ export function HeroGearPlannerPage(){
   if(!heroName)return;
   const d=(records.find(r=>r.record_name.toLowerCase()===heroName.toLowerCase())?.data??{}) as any;
   const g=(d.gear??[]).find((x:any)=>x.slot===slot)??{};
-  E(g.enhancement==null?"0":String(g.enhancement));M(g.mastery==null?"0":String(g.mastery));GQ(inferHeroGearQuality(g.rarity,Number(g.enhancement??0),Number(g.mastery??0)));TE(g.target_enhancement==null?(g.enhancement==null?"0":String(g.enhancement)):String(g.target_enhancement));TM(g.target_mastery==null?(g.mastery==null?"0":String(g.mastery)):String(g.target_mastery));
+  E(g.enhancement==null?"0":String(g.enhancement));M(g.mastery==null?"0":String(g.mastery));GQ(inferHeroGearQuality(g.rarity,Number(g.enhancement??0),Number(g.mastery??0)));TE(String(Math.max(0,Math.min(200,Number(g.target_enhancement??g.enhancement??0)||0))));TM(String(Math.max(0,Math.min(20,Number(g.target_mastery??g.mastery??0)||0))));
   W(d.weapon_level==null?"0":String(d.weapon_level));
   ST({attack:d.stats?.attack==null?"":String(d.stats.attack),defense:d.stats?.defense==null?"":String(d.stats.defense),health:d.stats?.health==null?"":String(d.stats.health),lethality:d.stats?.lethality==null?"":String(d.stats.lethality)});
  },[heroName,slot,records,gearReference.data]);
@@ -154,16 +154,16 @@ export function HeroGearPlannerPage(){
   const res=record?await supabase.from("account_records").update(payload).eq("id",record.id).eq("account_id",activeAccount.id):await supabase.from("account_records").insert({account_id:activeAccount.id,category:"heroes",...payload});
   if(res.error)throw res.error;
  },onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"heroes"]});toast.success(ar?"تم حفظ بيانات البطل":"Hero details saved");},onError:e=>toast.error(e.message)});
- const rarityCaps:any={Grey:20,Green:40,Blue:60,Purple:80,Gold:100,Red:200};const requiredMastery=Number(targetEnhancement)>=200?15:Number(targetEnhancement)>=180?14:Number(targetEnhancement)>=160?13:Number(targetEnhancement)>=140?12:Number(targetEnhancement)>=120?11:Number(targetEnhancement)>=101?10:0;const masteryReady=Number(targetMastery)>=requiredMastery;const currentEffectiveQuality=Number(enhancement)>100?"Red":gearQuality;const currentGearValid=Number.isFinite(Number(enhancement))&&enhancement.trim()!==""&&Number(enhancement)>=0&&Number(enhancement)<=200&&Number.isFinite(Number(mastery))&&mastery.trim()!==""&&Number(mastery)>=0&&Number(mastery)<=20&&(Number(enhancement)>100||gearQuality==="Unknown"||Number(enhancement)<=Number(rarityCaps[gearQuality]??0));
- const currentStat=gearStats(Number(enhancement),Number(mastery),currentEffectiveQuality);const projected=gearStats(Number(targetEnhancement),Number(targetMastery),Number(targetEnhancement)>100?"Red":gearQuality);
+ const rarityCaps:any={Grey:20,Green:40,Blue:60,Purple:80,Gold:100,Red:200};const safeTargetEnhancement=Math.max(0,Math.min(200,Number(targetEnhancement)||0));const safeTargetMastery=Math.max(0,Math.min(20,Number(targetMastery)||0));const safeCurrentMastery=Math.max(0,Math.min(20,Number(mastery)||0));const requiredMastery=safeTargetEnhancement>=200?15:safeTargetEnhancement>=180?14:safeTargetEnhancement>=160?13:safeTargetEnhancement>=140?12:safeTargetEnhancement>=120?11:safeTargetEnhancement>=101?10:0;const masteryReady=safeTargetMastery>=requiredMastery;const currentEffectiveQuality=Number(enhancement)>100?"Red":gearQuality;const currentGearValid=Number.isFinite(Number(enhancement))&&enhancement.trim()!==""&&Number(enhancement)>=0&&Number(enhancement)<=200&&Number.isFinite(Number(mastery))&&mastery.trim()!==""&&Number(mastery)>=0&&Number(mastery)<=20&&(Number(enhancement)>100||gearQuality==="Unknown"||Number(enhancement)<=Number(rarityCaps[gearQuality]??0));
+ const currentStat=gearStats(Number(enhancement),Number(mastery),currentEffectiveQuality);const projected=gearStats(safeTargetEnhancement,safeTargetMastery,safeTargetEnhancement>100?"Red":gearQuality);
  const widgetRows=masteryReference?.widget_costs as any[]|undefined;const widgets=widgetRows?widgetRows.filter(row=>row.level>Number(weapon)&&row.level<=Number(targetWeapon)).reduce((sum,row)=>sum+Number(row.widgets||0),0):widgetCost(Number(weapon),Number(targetWeapon));
- const xpRows=(gearXPReference?.enhancement_xp_by_target_level as number[]|undefined)??HERO_GEAR_XP_COSTS;const enhancementXPRequired=xpRows.slice(Number(enhancement)+1,Number(targetEnhancement)+1).reduce((sum,x)=>sum+x,0);
- const masteryLevels=Array.from({length:Math.max(0,Number(targetMastery)-Number(mastery))},(_,i)=>Number(mastery)+i+1);
+ const xpRows=(gearXPReference?.enhancement_xp_by_target_level as number[]|undefined)??HERO_GEAR_XP_COSTS;const enhancementXPRequired=xpRows.slice(Number(enhancement)+1,safeTargetEnhancement+1).reduce((sum,x)=>sum+x,0);
+ const masteryLevels=Array.from({length:Math.max(0,safeTargetMastery-safeCurrentMastery)},(_,i)=>safeCurrentMastery+i+1);
  const masteryRows=masteryReference?.mastery_levels as any[]|undefined;const forgehammersRequired=masteryLevels.reduce((sum,level)=>sum+Number(masteryRows?.[level-1]?.forgehammers??level*10),0);
  const mythicGearForMastery=masteryLevels.reduce((sum,level)=>sum+Number(masteryRows?.[level-1]?.mythic_gear??Math.max(0,level-10)),0);
- const ascensionNeeded=Number(enhancement)<101&&Number(targetEnhancement)>=101?Number(masteryReference?.ascension?.mythic_gear??2):0;
+ const ascensionNeeded=Number(enhancement)<101&&safeTargetEnhancement>=101?Number(masteryReference?.ascension?.mythic_gear??2):0;
  const imbuementRows=(masteryReference?.imbuement_steps as any[]|undefined)??[{level:120,mithril:10,mythic_gear:3},{level:140,mithril:20,mythic_gear:5},{level:160,mithril:30,mythic_gear:5},{level:180,mithril:40,mythic_gear:10},{level:200,mithril:50,mythic_gear:10}];
- const imbuementIndices=imbuementRows.filter(row=>Number(enhancement)<row.level&&Number(targetEnhancement)>=row.level);
+ const imbuementIndices=imbuementRows.filter(row=>Number(enhancement)<row.level&&safeTargetEnhancement>=row.level);
  const mithrilRequired=imbuementIndices.reduce((sum,row)=>sum+Number(row.mithril||0),0);
  const mythicGearForImbuement=imbuementIndices.reduce((sum,row)=>sum+Number(row.mythic_gear||0),0);
  const HERO_GEAR_EVENT_POINTS={hog:{hammer:150000,widget:300000,mithril:1500000,xp:300},kvk:{hammer:4000,widget:8000,mithril:40000,xp:0},sg:{hammer:4000,widget:8000,mithril:40000,xp:0},brawl:{hammer:1875,widget:3750,mithril:18750,xp:0}};const eventRates=HERO_GEAR_EVENT_POINTS[event];const eventPoints=forgehammersRequired*eventRates.hammer+widgets*eventRates.widget+mithrilRequired*eventRates.mithril+enhancementXPRequired*eventRates.xp;
@@ -175,7 +175,7 @@ export function HeroGearPlannerPage(){
  const imbuementTroopKey=hero?.troop==="archers"?"archers":hero?.troop==="cavalry"?"cavalry":"infantry";
  const imbuementSlotPair=(slot==="Helmet"||slot==="Chest")?"helmet_chest":"gloves_boots";
  const imbuementBuffRows=(imbuementReference?.imbuement_buffs?.[imbuementTroopKey]?.[imbuementSlotPair] as any[]|undefined)??[];
- const upcomingImbuementBuffs=imbuementBuffRows.filter(row=>Number(enhancement)<Number(row.level)&&Number(targetEnhancement)>=Number(row.level));
+ const upcomingImbuementBuffs=imbuementBuffRows.filter(row=>Number(enhancement)<Number(row.level)&&safeTargetEnhancement>=Number(row.level));
  const gearSummary=orderedHeroSlots(hero?.troop??"").reduce((sum:any,piece:string)=>{const savedPiece=(data.gear??[]).find((x:any)=>x.slot===piece)??{};const level=piece===slot?Number(enhancement):Number(savedPiece.enhancement??0);const masteryLevel=piece===slot?Number(mastery):Number(savedPiece.mastery??0);const value=gearStats(level,masteryLevel,piece===slot?currentEffectiveQuality:(savedPiece.rarity??"Unknown"));if(value===null){sum.unknown+=1;return sum;}if(piece==="Helmet"||piece==="Boots")sum.lethality+=value;else sum.health+=value;return sum;},{health:0,lethality:0,unknown:0});
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
  return <div className="space-y-4">
@@ -194,11 +194,11 @@ export function HeroGearPlannerPage(){
     </button>})}
    </div>
    <div className="grid gap-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-    <div className={`flex min-h-44 flex-col items-center justify-center rounded-2xl border-2 p-4 text-center ${heroGearRarity(Number(targetEnhancement)>100?"Red":gearQuality,Number(targetEnhancement),Number(targetMastery),ar).border} ${heroGearRarity(Number(targetEnhancement)>100?"Red":gearQuality,Number(targetEnhancement),Number(targetMastery),ar).bg}`}>
+    <div className={`flex min-h-44 flex-col items-center justify-center rounded-2xl border-2 p-4 text-center ${heroGearRarity(safeTargetEnhancement>100?"Red":gearQuality,safeTargetEnhancement,safeTargetMastery,ar).border} ${heroGearRarity(Number(targetEnhancement)>100?"Red":gearQuality,Number(targetEnhancement),Number(targetMastery),ar).bg}`}>
      <img src={heroGearImage(hero?.troop,slot)} alt={heroGearPieceName(hero?.troop,slot,ar)} loading="lazy" className="h-24 w-24 rounded-xl object-contain"/>
      <b className="mt-2">{heroGearPieceName(hero?.troop,slot,ar)}</b>
-     <p className="mt-1 text-sm font-semibold">{ar?"معاينة بعد الترقية":"Upgrade preview"} · +{targetEnhancement}</p>
-     <p className={`text-xs font-semibold ${heroGearRarity(Number(targetEnhancement)>100?"Red":gearQuality,Number(targetEnhancement),Number(targetMastery),ar).text}`}>{heroGearRarity(Number(targetEnhancement)>100?"Red":gearQuality,Number(targetEnhancement),Number(targetMastery),ar).full} · {ar?"المستوى":"Level"} {targetEnhancement} · Mastery {targetMastery}</p>
+     <p className="mt-1 text-sm font-semibold">{ar?"معاينة بعد الترقية":"Upgrade preview"} · +{safeTargetEnhancement}</p>
+     <p className={`text-xs font-semibold ${heroGearRarity(Number(targetEnhancement)>100?"Red":gearQuality,Number(targetEnhancement),Number(targetMastery),ar).text}`}>{heroGearRarity(Number(targetEnhancement)>100?"Red":gearQuality,Number(targetEnhancement),Number(targetMastery),ar).full} · {ar?"المستوى":"Level"} {safeTargetEnhancement} · Mastery {safeTargetMastery}</p>
     </div>
     <div className="space-y-3">
      <div className="flex items-center justify-between"><b className="text-sm">{ar?"تعديل القطعة المحددة":"Selected piece settings"}</b><Badge>{slot}</Badge></div>
@@ -206,8 +206,8 @@ export function HeroGearPlannerPage(){
       <Field label={ar?"ندرة العتاد":"Gear rarity"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={gearQuality} onChange={e=>GQ(e.target.value)} disabled={Number(enhancement)>100}><option value="Unknown" disabled>{ar?"حدد الندرة":"Set rarity"}</option><option value="Grey">{ar?"عادي":"Common"} ({ar?"رمادي":"Grey"})</option><option value="Green">{ar?"غير شائع":"Uncommon"} ({ar?"أخضر":"Green"})</option><option value="Blue">{ar?"نادر":"Rare"} ({ar?"أزرق":"Blue"})</option><option value="Purple">{ar?"ملحمي":"Epic"} ({ar?"بنفسجي":"Purple"})</option><option value="Gold">{ar?"أسطوري":"Mythic"} ({ar?"ذهبي":"Gold"})</option><option value="Red" disabled={Number(enhancement)<=100}>{ar?"أسطوري أحمر":"Legendary"} ({ar?"أحمر":"Red"})</option></select></Field>
       <Field label={ar?"التطوير الحالي":"Current enhancement"}><Input type="number" min="0" max="200" value={enhancement} onChange={e=>E(e.target.value)}/></Field>
       <Field label="Mastery"><Input type="number" min="0" max="20" value={mastery} onChange={e=>M(e.target.value)}/></Field>
-      <Field label={ar?"التطوير المستهدف":"Target enhancement"}><Input type="number" min="0" max="200" value={targetEnhancement} onChange={e=>TE(e.target.value)}/></Field>
-      <Field label={ar?"Mastery المستهدف":"Target mastery"}><Input type="number" min="0" max="20" value={targetMastery} onChange={e=>TM(e.target.value)}/></Field>
+      <Field label={ar?"التطوير المستهدف":"Target enhancement"}><Input type="number" min="0" max="200" value={targetEnhancement} onChange={e=>TE(String(Math.max(0,Math.min(200,Number(e.target.value)||0))))}/></Field>
+      <Field label={ar?"Mastery المستهدف":"Target mastery"}><Input type="number" min="0" max="20" value={targetMastery} onChange={e=>TM(String(Math.max(0,Math.min(20,Number(e.target.value)||0))))}/></Field>
      </div>
     </div>
    </div>
