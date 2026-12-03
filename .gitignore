@@ -11,4 +11,3 @@ node_modules/
 dist/
 coverage/
 .supabase/
-supabase/functions/command-center-web/public/
