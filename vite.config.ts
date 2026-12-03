@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: { host: "0.0.0.0" },
   build: {
-    outDir: "supabase/functions/command-center-web/public",
+    outDir: "dist",
     emptyOutDir: true,
   },
 });
