@@ -1,6 +1,6 @@
 # Kingshot Lynx Command Center
 
-A public, multi-user planning workspace for Kingshot players. Each player signs in, creates their own account profiles, and keeps their saved progression private to their authenticated user. The canonical React frontend is hosted on GitHub Pages; the Supabase `command-center-web` endpoint redirects to that frontend, while Supabase provides authentication and private data storage.
+A public, multi-user planning workspace for Kingshot players. Each player signs in, creates their own account profiles, and keeps their saved progression private to their authenticated user. The canonical React frontend is hosted on GitHub Pages; the Supabase `command-center-web` and legacy `command-center-next` endpoints redirect to that frontend, while Supabase provides authentication and private data storage. The temporary public `html-test` endpoint now returns HTTP 410 and no longer serves a test page.
 
 ## What the app includes
 
