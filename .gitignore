@@ -11,3 +11,8 @@ node_modules/
 dist/
 coverage/
 .supabase/
+
+# Local database exports and backups (never commit production data)
+backups/
+*.dump
+*.backup
