@@ -46,6 +46,7 @@ jobs:
           supabase functions deploy command-center-next --project-ref eqsfjshkljvmlcvnwgco --yes
           supabase functions deploy command-center-api --project-ref eqsfjshkljvmlcvnwgco --yes
           supabase functions deploy delete-account --project-ref eqsfjshkljvmlcvnwgco --yes
+          supabase functions deploy html-test --project-ref eqsfjshkljvmlcvnwgco --yes
 
       - name: Explain skipped deployment
         if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/Main' && env.SUPABASE_ACCESS_TOKEN == ''
