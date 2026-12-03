@@ -24,8 +24,11 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install dependencies (exact direct versions in package.json)
-        run: npm install --no-audit --no-fund
+      - name: Generate deterministic npm lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
 
       - name: Audit installed dependencies
         run: npm audit --audit-level=high
@@ -58,3 +61,34 @@ jobs:
       - name: Explain skipped deployment
         if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/Main' && env.SUPABASE_ACCESS_TOKEN == ''
         run: echo "Build passed. Deployment skipped because the repository secret SUPABASE_ACCESS_TOKEN is not configured."
+
+
+  commit-lockfile:
+    needs: verify-and-deploy
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Generate lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Commit lockfile when changed
+        run: |
+          if [[ -n "$(git status --porcelain package-lock.json)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "chore: add or refresh npm lockfile"
+            git push
+          else
+            echo "package-lock.json is already current."
+          fi
