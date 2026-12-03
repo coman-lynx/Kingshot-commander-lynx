@@ -18,9 +18,10 @@ Deno.serve((request: Request) => {
   }
 
   const incoming = new URL(request.url);
-  let relativePath = incoming.pathname.startsWith(FUNCTION_PREFIX)
-    ? incoming.pathname.slice(FUNCTION_PREFIX.length)
-    : "";
+  let relativePath: string;
+  if (incoming.pathname === FUNCTION_PREFIX) relativePath = "";
+  else if (incoming.pathname.startsWith(FUNCTION_PREFIX + "/")) relativePath = incoming.pathname.slice(FUNCTION_PREFIX.length);
+  else return new Response("Not Found", { status: 404, headers: HEADERS });
 
   try {
     relativePath = decodeURIComponent(relativePath);
