@@ -14,3 +14,6 @@ verify_jwt = true
 
 [functions.html-test]
 verify_jwt = false
+
+[functions.sync-game-account]
+verify_jwt = true
