@@ -63,3 +63,23 @@ export async function assertPasswordSafe(password, fetcher = globalThis.fetch) {
   if (count > 0) throw new Error("password_compromised");
   return true;
 }
+
+export function passwordSafetyMessage(error, language = "en") {
+  const code = error instanceof Error ? error.message : "";
+  if (code === "password_weak") {
+    return language === "ar"
+      ? "كلمة المرور لازم تكون 12 حرفًا على الأقل، وبها حرف كبير وصغير ورقم ورمز خاص."
+      : "Use at least 12 characters with uppercase, lowercase, a number and a symbol.";
+  }
+  if (code === "password_compromised") {
+    return language === "ar"
+      ? "كلمة المرور ظهرت في تسريبات معروفة. اختَر كلمة مرور مختلفة تمامًا."
+      : "This password appears in known data breaches. Choose a different password.";
+  }
+  if (code === "password_exposure_check_unavailable") {
+    return language === "ar"
+      ? "تعذر التحقق من تسريبات كلمات المرور الآن. لم يتم تغيير كلمة المرور؛ حاول مرة أخرى."
+      : "Password exposure checking is temporarily unavailable. Your password was not changed; try again.";
+  }
+  return error instanceof Error ? error.message : (language === "ar" ? "حدث خطأ غير متوقع." : "An unexpected error occurred.");
+}
