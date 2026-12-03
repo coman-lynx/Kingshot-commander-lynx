@@ -67,6 +67,9 @@ jobs:
     needs: verify-and-deploy
     if: github.event_name == 'push' && github.ref == 'refs/heads/Main'
     runs-on: ubuntu-latest
+    concurrency:
+      group: kingshot-main-lockfile
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
@@ -78,17 +81,32 @@ jobs:
         with:
           node-version: 22
 
-      - name: Generate lockfile
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-
-      - name: Commit lockfile when changed
+      - name: Generate and commit lockfile safely
+        shell: bash
         run: |
-          if [[ -n "$(git status --porcelain package-lock.json)" ]]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          for attempt in 1 2 3 4 5; do
+            git fetch origin Main
+            git reset --hard origin/Main
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+            if git diff --quiet -- package-lock.json; then
+              echo "package-lock.json is already current."
+              exit 0
+            fi
+
             git add package-lock.json
             git commit -m "chore: add or refresh npm lockfile"
-            git push
-          else
-            echo "package-lock.json is already current."
-          fi
+            if git push origin HEAD:Main; then
+              exit 0
+            fi
+
+            echo "Main moved during push; retrying against its latest commit."
+            git reset --hard origin/Main
+          done
+
+          echo "Could not update package-lock.json after five attempts."
+          exit 1
