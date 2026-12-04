@@ -594,6 +594,11 @@ Deno.serve(async (req: Request) => {
     const petSync = canApplyArenaData && providerPets !== null
       ? await applyProviderPets(admin, account.id, providerPets, profileData.synced_at)
       : { status: "not_provided_by_provider", updated: 0, unmatched: 0 };
+    const { error: petSyncRecordError } = await admin.from("account_records").upsert({
+      account_id: account.id, category: "game_sync", record_name: "MightPulse Pet Details",
+      data: { provider: "MightPulse", ...petSync, synced_at: profileData.synced_at },
+    }, { onConflict: "account_id,category,record_name" });
+    if (petSyncRecordError) throw new Error("Could not save automatic pet sync status.");
     const { data: savedHeroes, error: savedHeroesError } = await admin
       .from("account_records")
       .select("id,record_name,data")
