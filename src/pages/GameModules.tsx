@@ -920,7 +920,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
  const [groundWorks,setGroundWorks]=useState(false);
  const [chiefMinister,setChiefMinister]=useState(false);
  const [panArchitectLevel,setPanArchitectLevel]=useState("0");
- const [extraTimeSkill,setExtraTimeSkill]=useState(false);const [doubleTime,setDoubleTime]=useState(false);const [buildingKingdomDay,setBuildingKingdomDay]=useState("");
+ const [doubleTime,setDoubleTime]=useState(false);const [buildingKingdomDay,setBuildingKingdomDay]=useState("");
  const [loadedBuildingAccount,setLoadedBuildingAccount]=useState<string|null>(null);const hasLoaded=loadedBuildingAccount===activeAccount?.id;
  const savedRecord=(savedBuildings.data??[]).find(r=>r.record_name==="Building Upgrade Plans");
  useEffect(()=>{
@@ -933,7 +933,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
    setTruegoldLevels(migratedLevels);
    setTruegoldTargets(Object.fromEntries(TRUEGOLD_BUILDINGS.map(name=>{const current=Number(migratedLevels[name]??0);const savedTarget=Number(normalizeSavedTruegoldStage(d.truegold_targets?.[name]??migratedLevels[name]??"0",name));const max=truegoldStageCount(name);const target=!Number.isFinite(savedTarget)||savedTarget===max&&current<max?current:Math.max(current,savedTarget);return [name,String(target)];})));
    setConstructionSpeed(String(Math.max(0,Number(d.construction_speed??0)||0)));setSpeedupUsagePercent(String(d.speedup_usage_percent??100));setSaulLevel(String(d.saul_level??0));
-   setGroundWorks(!!d.ground_works);setChiefMinister(!!d.chief_minister);if((panMasterRecord?.data as any)?.skills?.masterArchitect==null)setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(d.pan_architect_level??0)||0))));setExtraTimeSkill(!!d.extra_time_skill);setDoubleTime(!!d.double_time);
+   setGroundWorks(!!d.ground_works);setChiefMinister(!!d.chief_minister);if((panMasterRecord?.data as any)?.skills?.masterArchitect==null)setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(d.pan_architect_level??0)||0))));setDoubleTime(!!d.double_time);
   }else{
    const normal:any={},tg:any={};
    for(const name of BUILDING_ORDER){
@@ -950,7 +950,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
    const settings=(savedBuildings.data??[]).find(r=>r.record_name==="Building Upgrade Settings");
    const sd=(settings?.data??{}) as any;
    setConstructionSpeed(String(Math.max(0,Number(sd.construction_speed??0)||0)));setSpeedupUsagePercent(String(sd.speedup_usage_percent??100));setSaulLevel(String(sd.saul_level??0));
-   setGroundWorks(!!sd.ground_works);setChiefMinister(!!sd.chief_minister);if((panMasterRecord?.data as any)?.skills?.masterArchitect==null)setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(sd.pan_architect_level??0)||0))));setExtraTimeSkill(!!sd.extra_time_skill);setDoubleTime(!!sd.double_time);
+   setGroundWorks(!!sd.ground_works);setChiefMinister(!!sd.chief_minister);if((panMasterRecord?.data as any)?.skills?.masterArchitect==null)setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(sd.pan_architect_level??0)||0))));setDoubleTime(!!sd.double_time);
   }
   setLoadedBuildingAccount(activeAccount.id);
  },[activeAccount?.id,savedBuildings.data,savedBuildings.isSuccess,savedMasters.data]);
@@ -960,7 +960,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
  const nf=(v:number)=>Math.round(v).toLocaleString();
  const saulReduction=Math.max(0,Math.min(5,Number(saulLevel)||0))*3;
  const panArchitectHours=[0,2,3,4,6,8][Math.max(0,Math.min(5,Number(panArchitectLevel)||0))];
- const extraSpeed=(groundWorks?10:0)+(chiefMinister?10:0)+(extraTimeSkill?20:0);
+ const extraSpeed=(groundWorks?10:0)+(chiefMinister?10:0);
  const totalSpeed=Math.max(0,Number(constructionSpeed)||0)+extraSpeed;const doubleTimeMultiplier=doubleTime?0.8:1;
  const resourceKeys=["bread","wood","stone","iron","gold","tempered","time","power"];
  const resourceNames:any={bread:ar?"الطعام":"Bread",wood:ar?"الخشب":"Wood",stone:ar?"الحجر":"Stone",iron:ar?"الحديد":"Iron",gold:ar?"الذهب الحقيقي":"Truegold",tempered:ar?"الذهب المعالج":"Tempered TG",time:ar?"وقت البناء":"Build time",power:ar?"القوة":"Power"};
@@ -1025,7 +1025,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
  const temperedEligible=buildingKingdomDay.trim()!==""&&Number(buildingKingdomDay)>=323;const eventPointRows=Object.entries(eventRates).map(([key,rates]:any)=>{const temperedPoints=temperedEligible?plannedTempered*rates.tempered:0;return {key,points:Math.round(plannedTruegold*rates.gold+temperedPoints+plannedSpeedupMinutes*rates.minute+plannedConstructionPower*rates.power),goldPoints:plannedTruegold*rates.gold,temperedPoints,speedupPoints:plannedSpeedupMinutes*rates.minute,powerPoints:plannedConstructionPower*rates.power,powerIncomplete:constructionPowerIncomplete};});
  const save=useMutation({mutationFn:async(completed?:{normalLevels?:Record<string,string>;normalTargets?:Record<string,string>;truegoldLevels?:Record<string,string>;truegoldTargets?:Record<string,string>})=>{
   if(!activeAccount)throw Error("No active account");
-  const payload={record_name:"Building Upgrade Plans",data:{normal_levels:completed?.normalLevels??normalLevels,normal_targets:completed?.normalTargets??normalTargets,truegold_levels:completed?.truegoldLevels??truegoldLevels,truegold_targets:completed?.truegoldTargets??truegoldTargets,construction_speed:Math.max(0,Number(constructionSpeed)||0),speedup_usage_percent:Math.max(0,Math.min(100,Number(speedupUsagePercent)||0)),saul_level:Number(saulLevel)||0,ground_works:groundWorks,chief_minister:chiefMinister,pan_architect_level:Number(panArchitectLevel)||0,extra_time_skill:extraTimeSkill,double_time:doubleTime,updated_at:new Date().toISOString()}};
+  const payload={record_name:"Building Upgrade Plans",data:{normal_levels:completed?.normalLevels??normalLevels,normal_targets:completed?.normalTargets??normalTargets,truegold_levels:completed?.truegoldLevels??truegoldLevels,truegold_targets:completed?.truegoldTargets??truegoldTargets,construction_speed:Math.max(0,Number(constructionSpeed)||0),speedup_usage_percent:Math.max(0,Math.min(100,Number(speedupUsagePercent)||0)),saul_level:Number(saulLevel)||0,ground_works:groundWorks,chief_minister:chiefMinister,pan_architect_level:Number(panArchitectLevel)||0,double_time:doubleTime,updated_at:new Date().toISOString()}};
   const existing=(savedBuildings.data??[]).find(r=>r.record_name===payload.record_name);
   if(existing){
    const {data,error}=await supabase.from("account_records").update({data:payload.data,updated_at:new Date().toISOString()}).eq("id",existing.id).eq("account_id",activeAccount.id).eq("category","buildings").select("id").maybeSingle();
@@ -1052,7 +1052,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
     <Field label={ar?"مستوى مهارة شاول":"Saul skill level"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={saulLevel} onChange={e=>setSaulLevel(e.target.value)}>{[0,1,2,3,4,5].map(v=><option key={v} value={v}>{v===0?(ar?"غير مفعلة":"Off"):"Lv. "+v+" · "+v*3+"%"}</option>)}</select></Field>
     <label className="flex items-center gap-2 rounded-xl bg-panel2 p-3 text-sm"><input type="checkbox" checked={groundWorks} onChange={e=>setGroundWorks(e.target.checked)}/>{ar?"مهارة الملك/المملكة +10%":"King / Kingdom skill +10%"}</label>
     <label className="flex items-center gap-2 rounded-xl bg-panel2 p-3 text-sm"><input type="checkbox" checked={chiefMinister} onChange={e=>setChiefMinister(e.target.checked)}/>{ar?"منصب Chief Minister +10%":"Chief Minister position +10%"}</label>
-    <label className="flex items-center gap-2 rounded-xl bg-panel2 p-3 text-sm"><input type="checkbox" checked={extraTimeSkill} onChange={e=>setExtraTimeSkill(e.target.checked)}/>{ar?"زيادة سرعة إضافية +20% (فعّلها فقط لو موجودة وغير محسوبة)":"Additional +20% speed (only if active and not already included)"}</label><label className="flex items-center gap-2 rounded-xl bg-panel2 p-3 text-sm"><input type="checkbox" checked={doubleTime} onChange={e=>setDoubleTime(e.target.checked)}/>{ar?"مرسوم Double Time: خصم 20% من الوقت بعد السرعة":"Double Time decree: 20% time reduction after speed bonuses"}</label>
+    <label className="flex items-center gap-2 rounded-xl bg-panel2 p-3 text-sm"><input type="checkbox" checked={doubleTime} onChange={e=>setDoubleTime(e.target.checked)}/>{ar?"مرسوم Double Time: خصم 20% من الوقت بعد السرعة":"Double Time decree: 20% time reduction after speed bonuses"}</label>
    </div>
     <p className="mt-2 text-xs text-muted">{ar?"شاول: تخفيض الموارد "+saulReduction+"% · السرعة الإضافية "+extraSpeed+"% · إجمالي السرعة "+totalSpeed+"% · Double Time: "+(doubleTime?"خصم 20% من الوقت":"غير مفعّل")+".":"Saul resource discount: "+saulReduction+"% · extra speed: "+extraSpeed+"% · total speed: "+totalSpeed+"% · Double Time: "+(doubleTime?"−20% time":"off")+"."}</p>
   </details>
