@@ -95,6 +95,8 @@ async function callAccountTool(accessToken: string, name: string) {
   return parseToolResult(parsed);
 }
 async function syncProfile(supabase: any, accountId: string, accessToken: string) {
+  // The account endpoint is stateless, but MCP still requires initialization before tool calls.
+  await initializeAccountMcp(accessToken);
   const names = ["get_my_profile", "get_my_goals", "get_my_inventory"] as const;
   const records: Array<{ account_id: string; category: string; record_name: string; data: Record<string, unknown> }> = [];
   for (const name of names) {
@@ -138,7 +140,12 @@ Deno.serve(async (req: Request) => {
       const metadata = await fetchJson(API + "/.well-known/oauth-authorization-server");
       const registrationEndpoint = metadata.registration_endpoint;
       const authorizationEndpoint = metadata.authorization_endpoint;
-      if (!registrationEndpoint || !authorizationEndpoint) throw new Error("oauth_discovery_incomplete");
+      const tokenEndpoint = metadata.token_endpoint;
+      if (!registrationEndpoint || !authorizationEndpoint || !tokenEndpoint) throw new Error("oauth_discovery_incomplete");
+      if (!Array.isArray(metadata.code_challenge_methods_supported) ||
+          !metadata.code_challenge_methods_supported.includes("S256")) {
+        throw new Error("oauth_pkce_s256_not_supported");
+      }
       const client = await fetchJson(registrationEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
