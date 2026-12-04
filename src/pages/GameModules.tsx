@@ -216,7 +216,7 @@ const HERO_GEAR_IMAGES:any={
 function heroGearImage(troop:string|undefined,slot:string){
  return HERO_GEAR_IMAGES[troop??"infantry"]?.[slot]??HERO_GEAR_IMAGES.infantry[slot];
 }
-const GAME_EVENT_NAMES:any={hog:{en:"Hall of Governors",ar:"قاعة الحكام"},kvk:{en:"Kingdom of Power",ar:"مملكة القوة"},sg:{en:"Strongest Governor",ar:"أقوى حاكم"},brawl:{en:"Alliance Brawl",ar:"شجار التحالف"},steel_edge:{en:"Steel Edge",ar:"حدّ الفولاذ"},officer:{en:"Officer Project",ar:"مشروع الضباط"},hog30:{en:"Hall of Governors · 30 pts / power",ar:"قاعة الحكام · 30 نقطة لكل قوة"},hog45:{en:"Early Hall of Governors · 45 pts / power",ar:"قاعة الحكام المبكرة · 45 نقطة لكل قوة"},powerup:{en:"Power Up",ar:"زيادة القوة"},plancity:{en:"Plan Your City",ar:"خطّط لمدينتك"}};
+const GAME_EVENT_NAMES:any={hog:{en:"Hall of Governors",ar:"قاعة الحكام"},kvk:{en:"Kingdom of Power",ar:"مملكة القوة"},sg:{en:"Strongest Governor",ar:"أقوى حاكم"},brawl:{en:"Alliance Brawl",ar:"شجار التحالف"},steel_edge:{en:"Steel Edge",ar:"حدّ الفولاذ"},officer:{en:"Officer Project",ar:"مشروع الضباط"},armament:{en:"Armament Competition",ar:"مسابقة التسليح"},hog30:{en:"Hall of Governors · 30 pts / power",ar:"قاعة الحكام · 30 نقطة لكل قوة"},hog45:{en:"Early Hall of Governors · 45 pts / power",ar:"قاعة الحكام المبكرة · 45 نقطة لكل قوة"},powerup:{en:"Power Up",ar:"زيادة القوة"},plancity:{en:"Plan Your City",ar:"خطّط لمدينتك"}};
 function gameEventName(key:string,ar:boolean){return GAME_EVENT_NAMES[key]?.[ar?"ar":"en"]??key;}
 function governorGearName(name:string,ar:boolean){if(!ar)return name;return name.replace(/Green/g,"أخضر").replace(/Blue/g,"أزرق").replace(/Purple/g,"بنفسجي").replace(/Gold/g,"ذهبي").replace(/Red/g,"أحمر").replace(/T(\d)/g,"فئة $1");}
 
@@ -247,7 +247,7 @@ export function HeroGearPlannerPage(){
  const heroReferenceRecord=heroRoster.find((h:any)=>h.name.toLowerCase()===heroName.toLowerCase());const heroProgressionRecord=heroProgression.find((h:any)=>h.name.toLowerCase()===heroName.toLowerCase());
  const [enhancement,E]=useState("0");const [mastery,M]=useState("0");const [gearQuality,GQ]=useState("Unknown");
  const [targetEnhancement,TE]=useState("0");const [targetMastery,TM]=useState("0");
- const [weapon,W]=useState("0");const [targetWeapon,TW]=useState("0");const [event,setEvent]=useState<"hog"|"kvk"|"sg"|"brawl"|"steel_edge">("hog");
+ const [weapon,W]=useState("0");const [targetWeapon,TW]=useState("0");const [event,setEvent]=useState<"hog"|"kvk"|"sg"|"brawl"|"steel_edge"|"armament"|"officer">("hog");
  const [stats,ST]=useState({attack:"",defense:"",health:"",lethality:""});
  const ownedHeroes=records.map(r=>({record:r,hero:HEROES.find(x=>x.name.toLowerCase()===r.record_name.toLowerCase())})).filter(x=>x.hero);const hero=ownedHeroes.find(x=>x.hero?.name===heroName)?.hero;
  const record=records.find(r=>r.record_name.toLowerCase()===heroName.toLowerCase());
@@ -282,7 +282,7 @@ export function HeroGearPlannerPage(){
  const imbuementIndices=imbuementRows.filter(row=>Number(enhancement)<row.level&&safeTargetEnhancement>=row.level);
  const mithrilRequired=imbuementIndices.reduce((sum,row)=>sum+Number(row.mithril||0),0);
  const mythicGearForImbuement=imbuementIndices.reduce((sum,row)=>sum+Number(row.mythic_gear||0),0);
- const HERO_GEAR_EVENT_POINTS={hog:{hammer:150000,widget:300000,mithril:1500000,xp:0},kvk:{hammer:4000,widget:8000,mithril:40000,xp:0},sg:{hammer:4000,widget:8000,mithril:40000,xp:0},brawl:{hammer:1875,widget:3750,mithril:18750,xp:0},steel_edge:{hammer:800,widget:1600,mithril:0,xp:5}};const eventRates=HERO_GEAR_EVENT_POINTS[event];const eventPoints=forgehammersRequired*eventRates.hammer+widgets*eventRates.widget+mithrilRequired*eventRates.mithril+enhancementXPRequired*eventRates.xp;
+ const HERO_GEAR_EVENT_POINTS={hog:{hammer:150000,widget:300000,mithril:1500000,xp:0},kvk:{hammer:4000,widget:8000,mithril:40000,xp:0},sg:{hammer:4000,widget:8000,mithril:40000,xp:0},brawl:{hammer:1875,widget:3750,mithril:18750,xp:0},steel_edge:{hammer:800,widget:1600,mithril:0,xp:5},armament:{hammer:800,widget:1600,mithril:8000,xp:0},officer:{hammer:6000,widget:12000,mithril:60000,xp:0}};const eventRates=HERO_GEAR_EVENT_POINTS[event];const eventPoints=forgehammersRequired*eventRates.hammer+widgets*eventRates.widget+mithrilRequired*eventRates.mithril+enhancementXPRequired*eventRates.xp;
  const eventPointsByEvent=Object.entries(HERO_GEAR_EVENT_POINTS).map(([key,rates]:any)=>({key,points:forgehammersRequired*rates.hammer+widgets*rates.widget+mithrilRequired*rates.mithril+enhancementXPRequired*rates.xp}));
  
  const statGain=currentStat===null||projected===null?null:projected-currentStat;
@@ -341,7 +341,7 @@ export function HeroGearPlannerPage(){
   </Card>}
   <Card className="space-y-3">
    <h3 className="font-semibold">{ar?"الموارد ونقاط الحدث":"Upgrade materials & event points"}</h3>
-   <Field label={ar?"الحدث":"Event"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}>{(["hog","kvk","sg","brawl","steel_edge"] as const).map(k=><option key={k} value={k}>{gameEventName(k,ar)}</option>)}</select></Field>
+   <Field label={ar?"الحدث":"Event"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}>{(["hog","kvk","sg","brawl","steel_edge","armament","officer"] as const).map(k=><option key={k} value={k}>{gameEventName(k,ar)}</option>)}</select></Field>
    <div className="grid grid-cols-2 gap-2">
     {[[ar?"Enhancement XP المطلوبة":"Enhancement XP required",enhancementXPRequired],[ar?"Forgehammers":"Forgehammers",forgehammersRequired],[ar?"Mythic Gear للـMastery":"Mythic Gear for Mastery",mythicGearForMastery],[ar?"Mithril للـImbuement":"Mithril for Imbuement",mithrilRequired],[ar?"Mythic Gear للترقية الحمراء":"Mythic Gear for Ascension / Imbuement",ascensionNeeded+mythicGearForImbuement],[ar?"القوة الخام المكتسبة":"Raw power gained",ar?"غير متاحة":"Unavailable"]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{typeof value==="number"?Number(value).toLocaleString():String(value)}</b></div>)}
    </div>
