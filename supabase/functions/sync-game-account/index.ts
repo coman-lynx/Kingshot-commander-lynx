@@ -327,6 +327,59 @@ async function applyGovernorGearAndCharms(
 }
 
 
+const MYSTIC_TRIAL_RANKS = [
+  { key: "colosseum", rankType: 21, names: ["coliseum", "colosseum"] },
+  { key: "forest", rankType: 22, names: ["forestoflife", "forest"] },
+  { key: "crystal", rankType: 23, names: ["crystalcave", "crystal"] },
+  { key: "knowledge", rankType: 24, names: ["knowledgenexus", "knowledgecenter", "knowledge"] },
+  { key: "molten", rankType: 25, names: ["moltenfort", "moltenfortress", "molten"] },
+  { key: "radiation", rankType: 26, names: ["radiantspire", "radiationtower", "radiation"] },
+];
+
+async function applyMysticTrialsProgress(
+  admin: ReturnType<typeof createClient>,
+  accountId: string,
+  ranks: any,
+  syncedAt: string,
+) {
+  const leaderboards = Array.isArray(ranks?.leaderboards) ? ranks.leaderboards
+    : Array.isArray(ranks?.boards) ? ranks.boards
+    : Array.isArray(ranks?.data?.leaderboards) ? ranks.data.leaderboards : [];
+  if (!leaderboards.length) return { applied: false, floors_updated: 0, status: "no_leaderboards" };
+
+  const { data: existing, error: readError } = await admin.from("account_records")
+    .select("id,data").eq("account_id", accountId).eq("category", "mystery_trials")
+    .eq("record_name", "Mystic Trials Progress").maybeSingle();
+  if (readError) throw new Error("Could not load Mystic Trials progress.");
+  const previous = existing?.data && typeof existing.data === "object" ? existing.data as Record<string, any> : {};
+  const floors = { ...(previous.floors ?? {}) };
+  let updated = 0;
+  const appliedStages: Record<string, string> = {};
+
+  for (const spec of MYSTIC_TRIAL_RANKS) {
+    const row = leaderboards.find((item: any) => {
+      const rankType = finiteNumber(item?.rank_type ?? item?.type_id);
+      const name = String(item?.name ?? item?.label ?? item?.title ?? "").toLowerCase().replace(/[^a-z]/g, "");
+      return rankType === spec.rankType || spec.names.includes(name);
+    });
+    const stage = String(row?.value_label ?? row?.stage_label ?? row?.best_stage ?? "").trim();
+    if (!/^\d{1,3}-\d{1,2}$/.test(stage)) continue;
+    const oldFloor = floors[spec.key] && typeof floors[spec.key] === "object" ? floors[spec.key] : {};
+    if (oldFloor.best_stage !== stage || oldFloor.best_stage_source !== "MightPulse") updated++;
+    floors[spec.key] = { ...oldFloor, best_stage: stage, best_stage_source: "MightPulse", best_stage_synced_at: syncedAt };
+    appliedStages[spec.key] = stage;
+  }
+
+  if (updated > 0) {
+    const nextData = { ...previous, floors, updated_at: syncedAt, synced_from: "MightPulse" };
+    const { error } = await admin.from("account_records").upsert({
+      account_id: accountId, category: "mystery_trials", record_name: "Mystic Trials Progress", data: nextData,
+    }, { onConflict: "account_id,category,record_name" });
+    if (error) throw new Error("Could not apply synced Mystic Trials stages.");
+  }
+  return { applied: updated > 0, floors_updated: updated, stages: appliedStages, status: Object.keys(appliedStages).length ? "synced" : "no_stage_labels" };
+}
+
 async function applyProviderPets(
   admin: ReturnType<typeof createClient>,
   accountId: string,
@@ -613,6 +666,9 @@ Deno.serve(async (req: Request) => {
     const governorGearSync = canApplyArenaData && governorGear?.hidden !== true && Array.isArray(governorGear?.items)
       ? await applyGovernorGearAndCharms(admin, account.id, governorGear, profileData.synced_at)
       : { applied: false, gear_pieces_updated: 0, charms_updated: 0, charms_unmapped: 0, skipped_stale: !canApplyArenaData, hidden: governorGear?.hidden === true };
+    const mysticTrialsSync = canApplyArenaData && ranks
+      ? await applyMysticTrialsProgress(admin, account.id, ranks, profileData.synced_at)
+      : { applied: false, floors_updated: 0, status: "skipped_stale_or_missing_ranks" };
     const petSync = canApplyArenaData && providerPets !== null
       ? await applyProviderPets(admin, account.id, providerPets, profileData.synced_at)
       : { status: "not_provided_by_provider", updated: 0, unmatched: 0 };
@@ -741,11 +797,12 @@ Deno.serve(async (req: Request) => {
       cached_at: payload?.cached_at ?? null, age_seconds: payload?.age_seconds ?? null,
       refresh: payload?.refresh ?? null, heroes_received: heroes.length,
       arena_sync: arenaSync, governor_gear_sync: governorGearSync, governor_gear_hidden: governorGear?.hidden === true,
+      mystic_trials_sync: mysticTrialsSync,
       pet_power_sync: petPowerSync, pet_sync: petSync, progression_boards: progressionBoardSync, capabilities,
     }, received);
     return json({
       ok: true, status: complete ? "success" : "partial", sections,
-      heroes_received: heroes.length, arena_sync: arenaSync, governor_gear_sync: governorGearSync, pet_power_sync: petPowerSync, pet_sync: petSync,
+      heroes_received: heroes.length, arena_sync: arenaSync, governor_gear_sync: governorGearSync, mystic_trials_sync: mysticTrialsSync, pet_power_sync: petPowerSync, pet_sync: petSync,
       progression_boards: progressionBoardSync, capabilities,
       fresh: payload?.fresh ?? null, cached_at: payload?.cached_at ?? null,
       age_seconds: payload?.age_seconds ?? null, refresh: payload?.refresh ?? null,
