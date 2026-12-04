@@ -102,7 +102,7 @@ export function SyncPage() {
     throw new Error(message);
    }
    if(!data?.ok)throw new Error(data?.message??data?.error??"Game sync failed.");
-   return data as {status:"success"|"partial";heroes_received:number;records_received:number};
+   return data as {status:"success"|"partial";heroes_received:number;records_received:number;arena_sync?:{applied:boolean;skipped_stale:boolean;heroes_updated:number;heroes_unmatched:number;gear_pieces_updated:number}};
   },
   onSuccess:async(data)=>{
    await Promise.all([
@@ -110,9 +110,17 @@ export function SyncPage() {
     qc.invalidateQueries({predicate:query=>!!activeAccount&&query.queryKey.includes(activeAccount.id)}),
     q.refetch({throwOnError:true}),
    ]);
+   const arena=data.arena_sync;
+   const arenaMessage=arena?.skipped_stale
+    ?(language==="ar"?" بيانات الأبطال قديمة مؤقتًا؛ لم يتم استبدال بيانات أبطالك. أعد المزامنة بعد تحديث المصدر.":" Arena data is cached and stale; saved heroes were left untouched. Sync again when the source refreshes.")
+    :arena?.applied
+     ?(language==="ar"?` تم تحديث ${arena.heroes_updated} بطل و${arena.gear_pieces_updated} قطعة عتاد في أبطالي.`:` Updated ${arena.heroes_updated} heroes and ${arena.gear_pieces_updated} gear pieces in My Heroes.`)
+     :arena&&arena.heroes_unmatched>0
+      ?(language==="ar"?` لم يتم العثور على سجل في أبطالي لـ ${arena.heroes_unmatched} من أبطال الساحة؛ لم تتم إضافتهم تلقائيًا.`:` ${arena.heroes_unmatched} Arena heroes have no matching My Heroes record, so they were not added automatically.`)
+      :"";
    toast.success(language==="ar"
-    ? `تم تحديث بيانات الحساب. الأبطال المستوردون: ${data.heroes_received}.`
-    : `Account data updated. Imported heroes: ${data.heroes_received}.`);
+    ? `تم تحديث بيانات الحساب. الأبطال المستوردون: ${data.heroes_received}.${arenaMessage}`
+    : `Account data updated. Imported heroes: ${data.heroes_received}.${arenaMessage}`);
   },
   onError:async error=>{
    await q.refetch();
@@ -150,7 +158,7 @@ export function SyncPage() {
     <span className="text-muted">{language==="ar"?"آخر تحديث":"Last update"}</span>
     <span className="text-right">{latest?.finished_at?new Date(latest.finished_at).toLocaleString(language==="ar"?"ar-EG":"en-US"):(language==="ar"?"لا يوجد":"—")}</span>
    </div>
-   <p className="text-xs leading-5 text-muted">{language==="ar"?"يتم استيراد البيانات المتاحة فقط، وتظل بياناتك اليدوية كما هي.":"Only available game data is imported. Your manually entered data stays unchanged."}</p>
+   <p className="text-xs leading-5 text-muted">{language==="ar"?"تُزامَن بيانات أبطال فريق دفاع الساحة تلقائيًا مع سجلات أبطالك وعتادهم المطابق. القيم غير المتاحة لا تُستبدل، وأهداف التطوير اليدوية تظل محفوظة.":"Arena defense-team heroes are synced into matching My Heroes and Hero Gear records. Missing source values are not overwritten, and manual upgrade targets are preserved."}</p>
   </Card>
   {importedProfile.data?.data&&(()=>{
    const profile=importedProfile.data.data;

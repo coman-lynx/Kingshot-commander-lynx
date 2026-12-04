@@ -71,7 +71,7 @@ export default function HeroesPage() {
  return <div className="space-y-4">
   <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">{t("heroes")}</h2><p className="mt-1 text-sm text-muted">{activeAccount.account_name}</p></div><Button variant="primary" onClick={()=>start()}><Plus size={16}/>{t("addHero")}</Button></div>
   {importedHeroes.length>0&&<section className="space-y-3">
-   <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-lg font-bold">{language==="ar"?"بيانات الأبطال المستوردة":"Imported hero data"}</h3><p className="mt-1 text-xs text-muted">{language==="ar"?"قراءة فقط من المزامنة؛ لا تغيّر سجلات الأبطال اليدوية.":"Read-only game data; your manual hero records remain separate."}</p></div><Badge>{importedHeroes.length} {language==="ar"?"أبطال":"heroes"}</Badge></div>
+   <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-lg font-bold">{language==="ar"?"بيانات الأبطال المستوردة":"Imported hero data"}</h3><p className="mt-1 text-xs text-muted">{language==="ar"?"بيانات فريق دفاع الساحة المستوردة؛ تُطبّق القيم المتاحة تلقائيًا على سجل البطل المطابق.":"Imported Arena defense-team data; available values are also applied to the matching hero record."}</p></div><Badge>{importedHeroes.length} {language==="ar"?"أبطال":"heroes"}</Badge></div>
    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{importedHeroes.map(record=>{
     const d=record.data as Record<string,any>;
     const gear=Array.isArray(d.gear)?d.gear:[];

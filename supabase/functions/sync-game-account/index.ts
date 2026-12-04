@@ -9,6 +9,106 @@ const cors = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
+
+function finiteNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+function heroKey(value: unknown): string {
+  return String(value ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function normalizedGearSlot(value: unknown): string | null {
+  const slot = String(value ?? "").toLowerCase();
+  if (slot.includes("helmet") || slot.includes("helm")) return "Helmet";
+  if (slot.includes("glove")) return "Gloves";
+  if (slot.includes("chest") || slot.includes("armor") || slot.includes("armour")) return "Chest";
+  if (slot.includes("boot")) return "Boots";
+  return null;
+}
+
+function normalizedGearQuality(value: unknown, red: unknown): string | null {
+  if (red === true) return "Red";
+  const quality = String(value ?? "").toLowerCase();
+  const known: Record<string, string> = {
+    grey: "Grey", gray: "Grey", green: "Green", blue: "Blue",
+    purple: "Purple", gold: "Gold", mythic: "Gold", legendary: "Gold", mythic_red: "Red", red: "Red",
+  };
+  return known[quality] ?? null;
+}
+
+function mergeArenaHeroData(existingValue: unknown, providerHero: Record<string, any>, syncedAt: string) {
+  const existing = existingValue && typeof existingValue === "object" ? existingValue as Record<string, any> : {};
+  const next: Record<string, any> = { ...existing };
+  const level = finiteNumber(providerHero.level);
+  const stars = finiteNumber(providerHero.stars ?? providerHero.star);
+  const weaponLevel = finiteNumber(providerHero.exclusive_gear_level ?? providerHero.exclusive_gear?.level);
+
+  if (level !== null && Number.isInteger(level) && level >= 0 && level <= 80) next.hero_level = level;
+  if (stars !== null && Number.isInteger(stars) && stars >= 0 && stars <= 5) {
+    const existingStage = finiteNumber(existing.star_stage);
+    if (existingStage === null || existingStage % 6 === 0) {
+      next.stars = stars;
+      next.star_stage = stars * 6;
+    } else {
+      // MightPulse reports whole stars, not the six in-star ascension tiers.
+      // Keep a manually recorded partial tier rather than silently erasing it.
+      next.provider_stars = stars;
+    }
+  }
+  if (weaponLevel !== null && Number.isInteger(weaponLevel) && weaponLevel >= 0 && weaponLevel <= 10) next.weapon_level = weaponLevel;
+
+  if (Array.isArray(providerHero.skill_levels) && providerHero.skill_levels.length > 0) {
+    const oldSkills = Array.isArray(existing.skills)
+      ? existing.skills
+      : [existing.skills?.skill_1, existing.skills?.skill_2, existing.skills?.skill_3, existing.skills?.skill_4];
+    const skillValues = [0, 1, 2, 3].map((index) => {
+      const providerLevel = finiteNumber(providerHero.skill_levels[index]?.level);
+      return providerLevel !== null && Number.isInteger(providerLevel) && providerLevel >= 1 && providerLevel <= 5
+        ? providerLevel : (oldSkills[index] ?? null);
+    });
+    next.skills = {
+      skill_1: skillValues[0], skill_2: skillValues[1],
+      skill_3: skillValues[2], skill_4: skillValues[3],
+    };
+  }
+
+  if (Array.isArray(providerHero.gear) && providerHero.gear.length > 0) {
+    const currentGear = Array.isArray(existing.gear) ? [...existing.gear] : [];
+    for (const providerPiece of providerHero.gear) {
+      const slot = normalizedGearSlot(providerPiece?.slot || providerPiece?.name);
+      if (!slot) continue;
+      const index = currentGear.findIndex((piece: any) => normalizedGearSlot(piece?.slot) === slot);
+      const oldPiece = index >= 0 ? currentGear[index] : {};
+      const rawEnhancement = finiteNumber(providerPiece?.enhancement_level ?? providerPiece?.gear_level);
+      const rawMastery = finiteNumber(providerPiece?.refine_level);
+      const enhancement = rawEnhancement !== null && Number.isInteger(rawEnhancement) && rawEnhancement >= 0 && rawEnhancement <= 200 ? rawEnhancement : null;
+      const mastery = rawMastery !== null && Number.isInteger(rawMastery) && rawMastery >= 0 && rawMastery <= 20 ? rawMastery : null;
+      const quality = normalizedGearQuality(providerPiece?.quality_key ?? providerPiece?.quality_label, providerPiece?.red);
+      if (enhancement === null && mastery === null && quality === null) continue;
+      const mergedPiece = {
+        ...oldPiece,
+        slot,
+        ...(enhancement !== null ? { enhancement } : {}),
+        ...(mastery !== null ? { mastery } : {}),
+        ...(quality !== null ? { rarity: quality } : {}),
+        provider_gear_name: providerPiece?.name ?? oldPiece.provider_gear_name ?? null,
+      };
+      if (index >= 0) currentGear[index] = mergedPiece;
+      else currentGear.push(mergedPiece);
+    }
+    next.gear = currentGear;
+  }
+
+  next.synced_from_arena = {
+    provider: "MightPulse",
+    synced_at: syncedAt,
+  };
+  return next;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
@@ -151,25 +251,90 @@ Deno.serve(async (req: Request) => {
     if (recordError) throw new Error("Could not save the provider profile.");
 
     let received = 1;
+    const canApplyArenaData = payload?.fresh !== false;
+    const { data: savedHeroes, error: savedHeroesError } = await admin
+      .from("account_records")
+      .select("id,record_name,data")
+      .eq("account_id", account.id)
+      .eq("category", "heroes");
+    if (savedHeroesError) throw new Error("Could not load saved hero records.");
+
+    const savedHeroesByName = new Map<string, any>();
+    for (const record of savedHeroes ?? []) savedHeroesByName.set(heroKey(record.record_name), record);
+    let arenaHeroesUpdated = 0;
+    let arenaHeroesUnmatched = 0;
+    let arenaGearPiecesUpdated = 0;
+
     for (const hero of heroes) {
       const heroName = typeof hero?.name === "string" ? hero.name : "";
       if (!heroName) continue;
+      const providerData = {
+        ...hero, provider: "MightPulse", synced_at: profileData.synced_at,
+        provider_fresh: payload?.fresh ?? null, provider_cached_at: payload?.cached_at ?? null,
+      };
       const { error } = await admin.from("account_records").upsert({
         account_id: account.id, category: "provider_heroes", record_name: heroName,
-        data: { ...hero, provider: "MightPulse", synced_at: profileData.synced_at },
+        data: providerData,
       }, { onConflict: "account_id,category,record_name" });
       if (error) throw new Error("Could not save provider hero data.");
       received++;
+
+      if (!canApplyArenaData) continue;
+      const savedHero = savedHeroesByName.get(heroKey(heroName)) as any;
+      if (!savedHero) {
+        arenaHeroesUnmatched++;
+        continue;
+      }
+
+      const previousGear = Array.isArray(savedHero.data?.gear) ? savedHero.data.gear : [];
+      const nextData = mergeArenaHeroData(savedHero.data, hero, profileData.synced_at);
+      const nextGear = Array.isArray(nextData.gear) ? nextData.gear : [];
+      const changedGearSlots = new Set(nextGear
+        .filter((piece: any) => {
+          const slot = normalizedGearSlot(piece?.slot);
+          const before = previousGear.find((oldPiece: any) => normalizedGearSlot(oldPiece?.slot) === slot);
+          return !!slot && !!piece?.provider_gear_name &&
+            (before?.enhancement !== piece?.enhancement || before?.mastery !== piece?.mastery || before?.rarity !== piece?.rarity);
+        })
+        .map((piece: any) => normalizedGearSlot(piece.slot)));
+      const previousComparable = { ...(savedHero.data ?? {}) };
+      const nextComparable = { ...nextData };
+      delete previousComparable.synced_from_arena;
+      delete nextComparable.synced_from_arena;
+      if (JSON.stringify(previousComparable) === JSON.stringify(nextComparable)) continue;
+
+      const { error: heroUpdateError } = await admin.from("account_records")
+        .update({ data: nextData })
+        .eq("id", savedHero.id)
+        .eq("account_id", account.id)
+        .eq("category", "heroes");
+      if (heroUpdateError) throw new Error("Could not apply synced Arena hero data.");
+      arenaHeroesUpdated++;
+      arenaGearPiecesUpdated += changedGearSlots.size;
     }
+
+    const arenaSync = {
+      applied: canApplyArenaData && arenaHeroesUpdated > 0,
+      skipped_stale: !canApplyArenaData,
+      heroes_updated: arenaHeroesUpdated,
+      heroes_unmatched: arenaHeroesUnmatched,
+      gear_pieces_updated: arenaGearPiecesUpdated,
+    };
     const sections = { base: hasBase, heroes: heroes.length > 0, ranks: !!ranks, governor_gear: !!governorGear };
     const complete = Object.values(sections).every(Boolean);
     await finish(complete ? "success" : "partial", null, null, {
       provider: "MightPulse", sections, fresh: payload?.fresh ?? null,
       cached_at: payload?.cached_at ?? null, age_seconds: payload?.age_seconds ?? null,
       refresh: payload?.refresh ?? null, heroes_received: heroes.length,
-      governor_gear_hidden: governorGear?.hidden === true,
+      arena_sync: arenaSync, governor_gear_hidden: governorGear?.hidden === true,
     }, received);
-    return json({ ok: true, status: complete ? "success" : "partial", sections, heroes_received: heroes.length, fresh: payload?.fresh ?? null, cached_at: payload?.cached_at ?? null, age_seconds: payload?.age_seconds ?? null, refresh: payload?.refresh ?? null, records_received: received });
+    return json({
+      ok: true, status: complete ? "success" : "partial", sections,
+      heroes_received: heroes.length, arena_sync,
+      fresh: payload?.fresh ?? null, cached_at: payload?.cached_at ?? null,
+      age_seconds: payload?.age_seconds ?? null, refresh: payload?.refresh ?? null,
+      records_received: received,
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unexpected sync error.";
     await finish("failed", "sync_failed", message, { provider: "MightPulse" });
