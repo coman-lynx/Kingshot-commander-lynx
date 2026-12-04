@@ -58,7 +58,7 @@ export function UpgradeEventPlannerPage(){
  const {activeAccount,language,t}=useAppContext();
  const ar=language==="ar";
  const [values,setValues]=useState<Record<UpgradeKey,string>>(EMPTY);const [kingdomDay,setKingdomDay]=useState("");
- useEffect(()=>{setValues({...EMPTY});},[activeAccount?.id]);
+ useEffect(()=>{setValues({...EMPTY});setKingdomDay("");},[activeAccount?.id]);
  const scoringQuery=useQuery({queryKey:["game-reference","events-scoring"],queryFn:async()=>{const {data,error}=await supabase.from("game_reference_datasets").select("data,status,confidence").eq("dataset_key","events_scoring").maybeSingle();if(error)throw error;return data??null;},staleTime:300000});
  const totals=useMemo(()=>EVENTS.map(event=>{
   const eventKey=event.key.startsWith("hog")?"hall_of_governors":event.key==="sg"?"strongest_governor":event.key==="kvk"?"kingdom_of_power":"alliance_brawl";
