@@ -928,10 +928,10 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
   const d=(savedRecord?.data??{}) as any;
   if(d.normal_levels||d.truegold_levels){
    setNormalLevels(Object.fromEntries(Object.entries(d.normal_levels??{}).map(([k,v])=>[k,String(v)])));
-   setNormalTargets(Object.fromEntries(BUILDING_ORDER.map(name=>[name,String(d.normal_targets?.[name]??d.normal_levels?.[name]??1)])));
+   setNormalTargets(Object.fromEntries(BUILDING_ORDER.map(name=>{const current=Number(d.normal_levels?.[name]||1);const savedTarget=Number(d.normal_targets?.[name]);const target=!Number.isFinite(savedTarget)||savedTarget===30&&current<30?current:Math.max(current,savedTarget);return [name,String(target)];})));
    const migratedLevels:any={};for(const name of TRUEGOLD_BUILDINGS){const value=d.truegold_levels?.[name];const migrated=normalizeSavedTruegoldStage(value,name);if(migrated!=="")migratedLevels[name]=migrated;}
    setTruegoldLevels(migratedLevels);
-   setTruegoldTargets(Object.fromEntries(TRUEGOLD_BUILDINGS.map(name=>[name,normalizeSavedTruegoldStage(d.truegold_targets?.[name]??migratedLevels[name]??"0",name)])));
+   setTruegoldTargets(Object.fromEntries(TRUEGOLD_BUILDINGS.map(name=>{const current=Number(migratedLevels[name]??0);const savedTarget=Number(normalizeSavedTruegoldStage(d.truegold_targets?.[name]??migratedLevels[name]??"0",name));const max=truegoldStageCount(name);const target=!Number.isFinite(savedTarget)||savedTarget===max&&current<max?current:Math.max(current,savedTarget);return [name,String(target)];})));
    setConstructionSpeed(String(Math.max(0,Number(d.construction_speed??0)||0)));setSpeedupUsagePercent(String(d.speedup_usage_percent??100));setSaulLevel(String(d.saul_level??0));
    setGroundWorks(!!d.ground_works);setChiefMinister(!!d.chief_minister);if((panMasterRecord?.data as any)?.skills?.masterArchitect==null)setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(d.pan_architect_level??0)||0))));setExtraTimeSkill(!!d.extra_time_skill);
   }else{
@@ -984,7 +984,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
   return out;
  };
  const calculateNormal=(name:string)=>{
-  const current=Number(normalLevels[name]??"");const target=Number(normalTargets[name]??(normalLevels[name]||"1"));
+  const current=Number(normalLevels[name]??"");const target=Number(normalTargets[name]||normalLevels[name]||"1");
   if(!Number.isInteger(current)||current<1||current>30||!Number.isInteger(target)||target<current||target>30)return null;
   const rows=normalRows(name).filter((r:any)=>r.level>current&&r.level<=target);
   const out:any={};for(const key of ["bread","wood","stone","iron","time","power"]){
@@ -1002,7 +1002,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
  };
  const calculateTruegold=(name:string)=>{
   const current=String(truegoldLevels[name]??"");const stageRows=getStageRows(name);
-  const target=String(truegoldTargets[name]??current);
+  const target=String(truegoldTargets[name]||current||"0");
   if(current==="")return null;
   const currentIndex=Number(current);const targetIndex=Number(target);
   if(!Number.isInteger(currentIndex)||!Number.isInteger(targetIndex)||currentIndex<0||targetIndex<currentIndex||targetIndex>stageRows.length)return null;
