@@ -81,6 +81,18 @@ export function SyncPage() {
   },
   refetchInterval:30_000,
  });
+ const progressionStatus=useQuery({
+  queryKey:["progression-sync-status",activeAccount?.id],
+  enabled:!!activeAccount,
+  queryFn:async()=>{
+   const {data,error}=await supabase.from("account_records").select("record_name,data,updated_at")
+    .eq("account_id",activeAccount!.id).eq("category","game_sync")
+    .in("record_name",["MightPulse Progression Boards","MightPulse Pet Details"]);
+   if(error)throw error;
+   return Object.fromEntries((data??[]).map((row:any)=>[row.record_name,row.data??{}]));
+  },
+  refetchInterval:30_000,
+ });
  const gameSync=useMutation({
   mutationFn:async()=>{
    if(!activeAccount)throw new Error("No active account selected.");
@@ -188,6 +200,46 @@ export function SyncPage() {
    </div>
    <p className="text-xs leading-5 text-muted">{language==="ar"?"تُضاف أبطال فريق دفاع الساحة تلقائيًا إلى أبطالي إذا لم يكونوا موجودين، وتُحدّث سجلاتهم وعتادهم عند كل مزامنة حديثة. القيم غير المتاحة لا تُستبدل، وأهداف التطوير اليدوية تظل محفوظة.":"Arena defense-team heroes are automatically added to My Heroes when missing, then their hero and gear records are refreshed on each fresh sync. Missing source values are not overwritten, and manual upgrade targets are preserved."}</p>
   </Card>
+  {progressionStatus.data&&(()=>{
+   const boardData=progressionStatus.data["MightPulse Progression Boards"]??{};
+   const boardMap=boardData.boards??{};
+   const petDetails=progressionStatus.data["MightPulse Pet Details"]??{};
+   const items=[
+    {key:"master_power",title:language==="ar"?"قوة الـMasters":"Master Power",detail:language==="ar"?"ترتيب القوة فقط؛ مستويات كل Master وأبحاثه غير متاحة من المصدر.":"Power ranking only; individual Master levels and research are not exposed by the provider."},
+    {key:"pet_power",title:language==="ar"?"قوة الحيوانات":"Pet Power",detail:language==="ar"?"ترتيب القوة فقط؛ مستويات كل Pet ومهاراته غير متاحة من المصدر.":"Power ranking only; individual pet levels and skills are not exposed by the provider."},
+    {key:"building_power",title:language==="ar"?"قوة المباني":"Building Power",detail:language==="ar"?"ترتيب إجمالي فقط؛ مستويات المباني منفردة غير متاحة.":"Aggregate ranking only; individual building levels are not exposed."},
+    {key:"research_power",title:language==="ar"?"قوة الأبحاث":"Research Power",detail:language==="ar"?"ترتيب إجمالي فقط؛ مستويات التقنيات وقائمة الأبحاث غير متاحة.":"Aggregate ranking only; individual technology levels and research queue are not exposed."},
+    {key:"troop_power",title:language==="ar"?"قوة القوات":"Troop Power",detail:language==="ar"?"ترتيب إجمالي فقط؛ أعداد القوات حسب الفئة والمستوى غير متاحة.":"Aggregate ranking only; troop counts by type and tier are not exposed."},
+   ];
+   const statusLabel=(status:string)=>{
+    if(status==="ranked")return language==="ar"?"ضمن أول 100":"Top 100";
+    if(status==="not_in_top_100")return language==="ar"?"خارج أول 100":"Outside top 100";
+    if(status==="board_unavailable"||status==="unavailable")return language==="ar"?"غير متاح":"Unavailable";
+    if(status==="provider_error")return language==="ar"?"خطأ من المصدر":"Provider error";
+    if(status==="provider_payload_received")return language==="ar"?"وصلت بيانات":"Payload received";
+    return language==="ar"?"تفاصيل غير مدعومة":"Details unsupported";
+   };
+   const petDetailSupported=petDetails.status==="synced"||petDetails.status==="provider_payload_received"||petDetails.status==="updated";
+   return <Card className="space-y-4 p-4 sm:p-5">
+    <div><h3 className="font-bold">{language==="ar"?"مزامنة التقدم التفصيلي":"Progression Sync Coverage"}</h3><p className="mt-1 text-xs leading-5 text-muted">{language==="ar"?"المصدر يوفّر لوحات ترتيب إجمالي لبعض الأنظمة، لكنه لا يوفّر حاليًا بيانات كل عنصر ومستواه.":"The provider exposes aggregate kingdom power boards for some systems, but not each item's individual level."}</p></div>
+    <div className="space-y-2">
+     {items.map(item=>{
+      const value=boardMap[item.key]??{};
+      const status=String(value.status??"unavailable");
+      return <div key={item.key} className="rounded-xl bg-panel2 p-3">
+       <div className="flex flex-wrap items-center justify-between gap-2"><b className="text-sm">{item.title}</b><Badge>{statusLabel(status)}</Badge></div>
+       {status==="ranked"&&<p className="mt-1 text-xs font-semibold tabular-nums">{language==="ar"?"الترتيب: ":"Rank: "}#{value.rank??"—"} · {language==="ar"?"القوة: ":"Power: "}{value.score==null?"—":Number(value.score).toLocaleString()}</p>}
+       <p className="mt-1 text-xs leading-5 text-muted">{item.detail}</p>
+      </div>;
+     })}
+    </div>
+    <div className="rounded-xl border border-line p-3">
+     <div className="flex flex-wrap items-center justify-between gap-2"><b className="text-sm">{language==="ar"?"بيانات كل Pet":"Individual Pet Details"}</b><Badge>{petDetailSupported?statusLabel("provider_payload_received"):statusLabel("unsupported_by_provider")}</Badge></div>
+     <p className="mt-1 text-xs leading-5 text-muted">{language==="ar"?"حالة المزامنة: ":"Sync status: "}{statusLabel(String(petDetails.status??"unsupported_by_provider"))} · {language==="ar"?"المصدر لم يرسل مستويات الحيوانات الفردية حتى الآن.":"The provider has not supplied individual pet levels so far."}</p>
+    </div>
+    <p className="text-[10px] text-muted">{language==="ar"?"آخر تحديث للوحات: ":"Boards updated: "}{boardData.synced_at?new Date(boardData.synced_at).toLocaleString(language):"—"}</p>
+   </Card>;
+  })()}
   {importedProfile.data?.data&&(()=>{
    const profile=importedProfile.data.data;
    const player=profile.player??{};
