@@ -153,7 +153,7 @@ const CLASS_NAMES=["Stranger","Acquaintance 1","Acquaintance 2","Acquaintance 3"
 const AFFINITY_LEVELS=Array.from({length:11},(_,i)=>i*10);
 const RESEARCH_LEVELS=Array.from({length:101},(_,i)=>i*10);
 const nf=(v:number)=>Math.round(v).toLocaleString();
-const sumPath=(costs:number[],from:number,to:number)=>costs.slice(Math.max(0,from)+1,Math.max(0,to)+1).reduce((a,b)=>a+(Number(b)||0),0);
+const sumPath=(costs:number[],from:number,to:number)=>costs.slice(Math.max(0,from),Math.max(0,to)).reduce((a,b)=>a+(Number(b)||0),0);
 const defaultData=(master:MasterRef)=>({master_name:master.name,affinity_level:0,relationship_stage:0,expertise_level:1,skills:Object.fromEntries(master.skills.map(s=>[s.id,0])),research_level:0});
 export function MastersPage(){
  const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
