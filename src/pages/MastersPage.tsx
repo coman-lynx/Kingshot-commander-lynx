@@ -19,7 +19,7 @@ const MASTERS: MasterRef[] = [
   {id:"falconer",name:"Falconer",max:5,unlock:"Acquaintance 1",effect:"Daily Watchtower Intel Missions",costs:[0,500,1000,2000,4000]},
   {id:"steward",name:"Good Steward",max:5,unlock:"Acquaintance 2",effect:"Storehouse Governor Stamina replenishment",costs:[0,400,800,1600,3200]},
   {id:"masterArchitect",name:"Master Architect · المتخصص",max:5,unlock:"Acquaintance 3",effect:"خصم ثابت من وقت كل بناء جديد: 2 / 3 / 4 / 6 / 8 ساعات",costs:[0,200,400,800,1600]},
-  {id:"ways",name:"Ways and Means",max:10,unlock:"Acquaintance 4",effect:"Mystery Badges and free Mystery Shop refreshes",costs:[0,100,200,300,400,500,600,700,800,900]}
+  {id:"ways",name:"Ways and Means",max:10,unlock:"Casual 1",effect:"Mystery Badges and free Mystery Shop refreshes",costs:[0,100,200,300,400,500,600,700,800,900]}
  ]},
  {id:"roman",name:"Roman",title:"Arena Champion",role:"Arena",expertise:"Star Belligerent",arrival:"Kingdom day 113+",source:"https://ks-toolkit.com/data/masters/roman/",skills:[
   {id:"teacher",name:"Teacher of Champions",max:10,unlock:"Acquaintance 1",effect:"Arena Escort battle stats",costs:[0,600,1200,1800,2400,3000,3600,4200,4800,5400]},
