@@ -21,12 +21,14 @@ import { HeroShardPlannerPage } from "./pages/HeroShardPlannerPage";
 import { FormationBuilderPage, MysticTrialsPlannerPage } from "./pages/CombatToolsPage";
 import { UpgradeEventPlannerPage } from "./pages/UpgradeEventPlannerPage";
 import { MastersPage } from "./pages/MastersPage";
+import { HeroLibraryPage } from "./pages/HeroLibraryPage";
 
 const rootRoute = createRootRoute({ component: AppShell });
 const routeTree = rootRoute.addChildren([
  createRoute({getParentRoute:()=>rootRoute,path:"/",component:HomeRoute}),
  createRoute({getParentRoute:()=>rootRoute,path:"/accounts",component:AccountsPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/heroes",component:HeroesManagerPage}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/hero-library",component:HeroLibraryPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/masters",component:MastersPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/hero-gear",component:HeroGearPlannerPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/hero-shards",component:HeroShardPlannerPage}),
