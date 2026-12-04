@@ -9,7 +9,7 @@
       "https://ks-toolkit.com/data/gear/hero-gear-chest/",
       "https://ks-toolkit.com/data/gear/hero-gear-feet/"
     ],
-    "scope": "Gold base Conquest hero Attack/Defense/Health at enhancement 0; Red ascension adds the documented post-100 stat track. Mastery multipliers and Conquest imbuements are read from game_reference_datasets.",
+    "scope": "Gold base Conquest hero Attack/Defense/Health at enhancement 0; Red ascension adds the documented post-100 stat track. Archer base Health retains the 562.5 source precision so displayed integer checkpoints match the reference tables. Mastery multipliers and Conquest imbuements are read from game_reference_datasets.",
     "rules": {
       "gold": "Base stat × (1 + 2 × enhancement/100), enhancement 0–100.",
       "red": "Gold enhancement 100 contribution (3 × base) + Red track contribution; Red track is base × (0.2 + 2.8 × (enhancement−100)/100), enhancement 101–200.",
@@ -42,11 +42,11 @@
     "archers": {
       "attack": {
         "attack": 182,
-        "health": 562
+        "health": 562.5
       },
       "defense": {
         "defense": 150,
-        "health": 562
+        "health": 562.5
       }
     }
   }
