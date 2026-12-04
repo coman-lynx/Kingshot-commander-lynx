@@ -330,7 +330,7 @@ Deno.serve(async (req: Request) => {
     }, received);
     return json({
       ok: true, status: complete ? "success" : "partial", sections,
-      heroes_received: heroes.length, arena_sync,
+      heroes_received: heroes.length, arena_sync: arenaSync,
       fresh: payload?.fresh ?? null, cached_at: payload?.cached_at ?? null,
       age_seconds: payload?.age_seconds ?? null, refresh: payload?.refresh ?? null,
       records_received: received,
