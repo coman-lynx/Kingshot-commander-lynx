@@ -90,8 +90,8 @@ const localizedEffect = (masterId:string, skill:SkillRef, ar:boolean) =>
 const MASTERS: MasterRef[] = [
  {id:"valora",name:"Valora",title:"Bear Hunter",role:"Bear Hunt",expertise:"Hunter Instinct",arrival:"Kingdom day 197",image:"https://cdn.kingshotmastery.com/images/masters/kingshot-master-valora.webp",source:"https://ks-toolkit.com/data/masters/valora/",skills:[
   {id:"dance",name:"Dance of the Hunt",max:10,unlock:"Stranger",effect:"Raging Bear Rally Squad Capacity",costs:[0,70,140,210,280,350,420,490,560,630]},
-  {id:"leader",name:"Leader By Example",max:10,unlock:"Acquaintance 1",effect:"Extra Bear Hunt enhancement XP"},
-  {id:"weapon",name:"Weapon Obsession",max:10,unlock:"Acquaintance 2",effect:"Bear Hunt rewards"},
+  {id:"leader",name:"Leader By Example",max:5,unlock:"Acquaintance 1",effect:"Extra Bear Hunt enhancement XP"},
+  {id:"weapon",name:"Weapon Obsession",max:5,unlock:"Acquaintance 2",effect:"Bear Hunt rewards"},
   {id:"savage",name:"Savage Advantage",max:10,unlock:"Acquaintance 3",effect:"Bear Hunt damage and rewards"}
  ]},
  {id:"pan",name:"Pan",title:"Palace Administrator",role:"Town Development",expertise:"Efficient Reserves",arrival:"Kingdom day 113+",image:"https://cdn.kingshotmastery.com/images/masters/kingshot-master-pan.webp",source:"https://ks-toolkit.com/data/masters/pan/",skills:[
@@ -115,7 +115,7 @@ const MASTERS: MasterRef[] = [
  {id:"guinevere",name:"Guinevere",title:"Queen of Holy Sword",role:"Swordland Showdown / Summit",expertise:"Holy Sword Domain",arrival:"Kingdom day 197+",image:"https://cdn.kingshotmastery.com/images/masters/kingshot-master-guinevere.webp",source:"https://ks-toolkit.com/data/masters/guinevere/",skills:[
   {id:"efficiency",name:"Max Efficiency",max:10,unlock:"Acquaintance 1",effect:"Swordland rewards and efficiency"},
   {id:"heart",name:"Merciful Heart",max:10,unlock:"Acquaintance 2",effect:"Swordland healing / recovery"},
-  {id:"guidance",name:"Royal Guidance",max:10,unlock:"Acquaintance 3",effect:"Swordland combat bonuses"},
+  {id:"guidance",name:"Royal Guidance",max:20,unlock:"Acquaintance 3",effect:"Swordland combat bonuses"},
   {id:"roundtable",name:"Call of Round Table",max:20,unlock:"Casual 1",effect:"Rally Capacity during Swordland"}
  ]},
  {id:"wilson",name:"Wilson",title:"Royal Herald",role:"Alliance Events / Shop",expertise:"Trade Decree",arrival:"Kingdom day 197+",image:"https://cdn.kingshotmastery.com/images/masters/kingshot-master-wilson.webp",source:"https://ks-toolkit.com/data/masters/wilson/",skills:[
