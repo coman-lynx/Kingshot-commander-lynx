@@ -500,7 +500,7 @@ const TROOP_TRAINING_DATA:any={
 };
 const fmtTroopDuration=(seconds:number)=>{const n=Math.max(0,Math.floor(seconds));const d=Math.floor(n/86400),h=Math.floor(n%86400/3600),m=Math.floor(n%3600/60),s=n%60;return [d?d+"d":"",h?h+"h":"",m?m+"m":"",!d&&!h&&!m?s+"s":""].filter(Boolean).join(" ")||"0s";};
 const fmtTroopNumber=(n:number)=>Math.floor(Math.max(0,n)).toLocaleString();
-const TROOP_EVENT_POINTS={hog:[90,120,180,265,385,595,830,1130,1485,1960,2440],kvk:[3,4,5,8,12,18,25,35,45,60,75],sg:[1,2,3,5,7,11,16,23,30,39,49],brawl:[1,1,2,3,4,7,10,14,18,24,30]};
+const TROOP_EVENT_POINTS={hog:[90,120,180,265,385,595,830,1130,1485,1960,2440],kvk:[3,4,5,8,12,18,25,35,45,60,75],sg:[1,2,3,5,7,11,16,23,30,39,49],brawl:[1,1,2,3,4,7,10,14,18,24,30],officer:[1,2,3,4,6,9,12,17,22,30,37]};
 const TROOP_POWER=[3,4,6,9,13,20,28,38,50,66,null];
 export function TroopTrainingCalculatorPage(){
  const {activeAccount,language}=useAppContext();const ar=language==="ar";const troopReference=useQuery({queryKey:["game-reference","troops"],queryFn:async()=>{const {data,error}=await supabase.from("game_reference_datasets").select("data,status,confidence").eq("dataset_key","troops").maybeSingle();if(error)throw error;return data as any;}});const researchProgress=useQuery({queryKey:["records",activeAccount?.id,"research"],enabled:!!activeAccount,queryFn:async()=>{const {data,error}=await supabase.from("account_records").select("record_name,data,updated_at").eq("account_id",activeAccount!.id).eq("category","research");if(error)throw error;return data??[];}});
@@ -525,15 +525,15 @@ export function TroopTrainingCalculatorPage(){
  const totalCosts=costPerTroop.map((v:number)=>v*resultCount);
  const totalAdjusted=adjustedPerTroop*resultCount;
  const remainingSpeed=Math.max(0,rawSpeedupSeconds-totalAdjusted);
- const sourcedEventPoints=troopReference.data?.event_points;const eventValues=(sourcedEventPoints?{hog:sourcedEventPoints.hall_of_governors,kvk:sourcedEventPoints.kingdom_of_power,sg:sourcedEventPoints.strongest_governor,brawl:sourcedEventPoints.alliance_brawl}:TROOP_EVENT_POINTS as any)[event] as number[];
- const hogT11Status=event==="hog"&&toTier===11?(kingdomDay.trim()===""?"unknown":Number(kingdomDay)>=225?"eligible":"locked"):"eligible";
+ const sourcedEventPoints=troopReference.data?.event_points;const eventValues=(sourcedEventPoints?{hog:sourcedEventPoints.hall_of_governors,kvk:sourcedEventPoints.kingdom_of_power,sg:sourcedEventPoints.strongest_governor,brawl:sourcedEventPoints.alliance_brawl,officer:sourcedEventPoints.officer_project}:TROOP_EVENT_POINTS as any)[event] as number[];
+ const hogT11Status=(event==="hog"||event==="officer")&&toTier===11?(kingdomDay.trim()===""?"unknown":Number(kingdomDay)>=225?"eligible":"locked"):"eligible";
  const eventPerTroop=hogT11Status!=="eligible"?null:operation==="promote"?eventValues[toTier-1]-eventValues[fromTier-1]:eventValues[toTier-1];
  const eventPoints=eventPerTroop===null?null:Math.max(0,eventPerTroop)*resultCount;
  const validT11Power=t11Power.trim()!==""&&Number.isInteger(Number(t11Power))&&Number(t11Power)>0;const targetPower=toTier===11?(validT11Power?Number(t11Power):null):Number(sourcedTroops?.[toTier-1]?.power??TROOP_POWER[toTier-1]);
  const sourcePower=operation==="promote"?(fromTier===11?(validT11Power?Number(t11Power):null):Number(sourcedTroops?.[fromTier-1]?.power??TROOP_POWER[fromTier-1])):0;
  const powerPerTroop=targetPower===null||sourcePower===null?null:Math.max(0,(targetPower as number)-(sourcePower as number));
  const powerGain=powerPerTroop===null?null:powerPerTroop*resultCount;
- const eventLabels={hog:gameEventName("hog",ar),kvk:gameEventName("kvk",ar),sg:gameEventName("sg",ar),brawl:gameEventName("brawl",ar)};
+ const eventLabels={hog:gameEventName("hog",ar),kvk:gameEventName("kvk",ar),sg:gameEventName("sg",ar),brawl:gameEventName("brawl",ar),officer:gameEventName("officer",ar)};
  const resources=ar?["طعام","خشب","حجر","حديد"]:["Food","Wood","Stone","Iron"];
  const troopNames=ar?{infantry:"مشاة",cavalry:"فرسان",archers:"رماة"}:{infantry:"Infantry",cavalry:"Cavalry",archers:"Archers"};
  const resourceLabels=resources;
@@ -551,8 +551,8 @@ export function TroopTrainingCalculatorPage(){
     {operation==="promote"&&<Field label={ar?"من مستوى الجنود":"Current troop tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={fromTier} onChange={e=>setFromTier(Number(e.target.value))}>{Array.from({length:10},(_,i)=><option key={i} value={i+1}>T{i+1}</option>)}</select></Field>}
     <Field label={ar?"المستوى المستهدف":"Target tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={toTier} onChange={e=>setToTier(Number(e.target.value))}>{Array.from({length:11},(_,i)=><option key={i} value={i+1}>T{i+1}</option>)}</select></Field>
     <Field label={ar?"سرعة التدريب من اللعبة (%)":"In-game training speed (%)"}><Input type="number" min="0" step="0.1" value={speed} onChange={e=>setSpeed(e.target.value)}/></Field><Field label={ar?"تخفيض تكلفة التدريب (%) — فارغ = الأبحاث المحفوظة":"Training cost reduction (%) — blank uses saved research"}><Input type="number" min="0" max="50" step="1" value={costReductionOverride} placeholder={String(savedTrainingCostReduction)} onChange={e=>setCostReductionOverride(e.target.value)}/><p className="mt-1 text-[10px] text-muted">{ar?"من الأبحاث المحفوظة: "+savedTrainingCostReduction+"% (المستوى "+savedTrainingLevel+"/10)":"Saved research: "+savedTrainingCostReduction+"% (level "+savedTrainingLevel+"/10)"}</p></Field>
-    <Field label={ar?"الحدث لحساب النقاط":"Event points table"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}>{(["hog","kvk","sg","brawl"] as const).map(k=><option key={k} value={k}>{gameEventName(k,ar)}</option>)}</select></Field>
-    {event==="hog"&&toTier===11&&<Field label={ar?"عمر المملكة بالأيام":"Kingdom age (days)"}><Input type="number" min="1" value={kingdomDay} onChange={e=>setKingdomDay(e.target.value)} placeholder={ar?"مثال: 300":"e.g. 300"}/></Field>}
+    <Field label={ar?"الحدث لحساب النقاط":"Event points table"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}>{(["hog","kvk","sg","brawl","officer"] as const).map(k=><option key={k} value={k}>{gameEventName(k,ar)}</option>)}</select></Field>
+    {(event==="hog"||event==="officer")&&toTier===11&&<Field label={ar?"عمر المملكة بالأيام":"Kingdom age (days)"}><Input type="number" min="1" value={kingdomDay} onChange={e=>setKingdomDay(e.target.value)} placeholder={ar?"مثال: 300":"e.g. 300"}/></Field>}
     {toTier===11&&<Field label={ar?"قوة جندي T11 حسب مستوى الذهب الحقيقي":"T11 power from your Truegold camp"}><Input type="number" min="0" value={t11Power} onChange={e=>setT11Power(e.target.value)} placeholder={ar?"أدخل القيمة من معاينة اللعبة":"Read from in-game preview"}/></Field>}
    </div>
    {operation==="promote"&&!validTier&&<p className="text-sm text-red-400">{ar?"مستوى الترقية لازم يكون أعلى من المستوى الحالي.":"Target tier must be higher than current tier."}</p>}
