@@ -692,7 +692,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
    const settings=(savedBuildings.data??[]).find(r=>r.record_name==="Building Upgrade Settings");
    const sd=(settings?.data??{}) as any;
    setConstructionSpeed(String(Math.max(0,Number(sd.construction_speed??0)||0)));setSpeedupUsagePercent(String(sd.speedup_usage_percent??100));setSaulLevel(String(sd.saul_level??0));
-   setGroundWorks(!!sd.ground_works);setChiefMinister(!!sd.chief_minister);if(panMasterRecord?.data?.skills?.masterArchitect==null)setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(sd.pan_architect_level??0)||0))));setExtraTimeSkill(!!sd.extra_time_skill);
+   setGroundWorks(!!sd.ground_works);setChiefMinister(!!sd.chief_minister);if((panMasterRecord?.data as any)?.skills?.masterArchitect==null)setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(sd.pan_architect_level??0)||0))));setExtraTimeSkill(!!sd.extra_time_skill);
   }
   setLoadedBuildingAccount(activeAccount.id);
  },[activeAccount?.id,savedBuildings.data,savedBuildings.isSuccess,savedMasters.data]);
