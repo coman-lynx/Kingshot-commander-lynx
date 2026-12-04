@@ -380,8 +380,6 @@ export function GovernorCharmCalculatorPage(){
  const [pieceTargets,setPieceTargets]=useState<any>({});
  const savedCharms=useRecords(activeAccount?.id,"charms");const [loadedCharmAccount,setLoadedCharmAccount]=useState<string|null>(null);
  useEffect(()=>{if(!activeAccount||!savedCharms.isSuccess)return;const record=(savedCharms.data??[]).find(r=>r.record_name==="Governor Charms Plan");const saved=(record?.data as any)??{};const pieces=saved.pieces;setPlans(Object.fromEntries(GOVERNOR_CHARM_SLOTS.flatMap(x=>[1,2,3].map(n=>{const key=x.key+"_"+n;const p=pieces?.[key]??{current:0,target:0};const current=Math.max(0,Math.min(GOVERNOR_CHARM_STEPS.length,Number(p.current)||0));return [key,{current,target:Math.max(current,Math.min(GOVERNOR_CHARM_STEPS.length,Number(p.target)||0))}]}))));setEvent(["hog","kvk","sg","brawl","officer"].includes(saved.event)?saved.event:"hog");setGuides(String(saved.inventory?.guides??0));setDesigns(String(saved.inventory?.designs??0));setLoadedCharmAccount(activeAccount.id);},[activeAccount?.id,savedCharms.data,savedCharms.isSuccess]);
- useEffect(()=>{if(!savedMasters.isSuccess)return;const d=(panMasterRecord?.data??{}) as any;const level=d.skills?.masterArchitect;if(level!==undefined&&level!==null)setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(level)||0))));},[activeAccount?.id,savedMasters.data,savedMasters.isSuccess]);
- const panSkillSave=useMutation({mutationFn:async(level:number)=>{if(!activeAccount)throw Error("No active account");const old=panMasterRecord;const oldData=(old?.data??{}) as any;const payload={record_name:"Pan",data:{...oldData,master_name:"Pan",skills:{...(oldData.skills??{}),masterArchitect:level},updated_at:new Date().toISOString()}};const res=old?await supabase.from("account_records").update({data:payload.data}).eq("id",old.id).eq("account_id",activeAccount.id).eq("category","masters").select("id").maybeSingle():await supabase.from("account_records").insert({account_id:activeAccount.id,category:"masters",...payload}).select("id").single();if(res.error)throw res.error;if(!res.data)throw new Error("Pan skill was not saved");},onSuccess:()=>qc.invalidateQueries({queryKey:["records",activeAccount?.id,"masters"]}),onError:e=>toast.error(e.message)});
  const nf=(v:number)=>Math.round(v).toLocaleString();
  const updatePlan=(key:string,field:"current"|"target",value:string)=>setPlans((p:any)=>({...p,[key]:{...p[key],[field]:Math.max(0,Math.min(GOVERNOR_CHARM_STEPS.length,Number(value)||0))}}));
  const applyKeys=(keys:string[],target:number)=>setPlans((p:any)=>{const next={...p};keys.forEach(k=>{next[k]={...next[k],target:Math.max(next[k].current,Math.min(GOVERNOR_CHARM_STEPS.length,target))}});return next;});
@@ -677,7 +675,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
    setTruegoldLevels(migratedLevels);
    setTruegoldTargets(Object.fromEntries(TRUEGOLD_BUILDINGS.map(name=>[name,normalizeSavedTruegoldStage(d.truegold_targets?.[name]??truegoldStageCount(name),name)])));
    setConstructionSpeed(String(Math.max(0,Number(d.construction_speed??0)||0)));setSpeedupUsagePercent(String(d.speedup_usage_percent??100));setSaulLevel(String(d.saul_level??0));
-   setGroundWorks(!!d.ground_works);setChiefMinister(!!d.chief_minister);setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(d.pan_architect_level??0)||0))));setExtraTimeSkill(!!d.extra_time_skill);
+   setGroundWorks(!!d.ground_works);setChiefMinister(!!d.chief_minister);if(panMasterRecord?.data?.skills?.masterArchitect==null)setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(d.pan_architect_level??0)||0))));setExtraTimeSkill(!!d.extra_time_skill);
   }else{
    const normal:any={},tg:any={};
    for(const name of BUILDING_ORDER){
@@ -694,10 +692,12 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
    const settings=(savedBuildings.data??[]).find(r=>r.record_name==="Building Upgrade Settings");
    const sd=(settings?.data??{}) as any;
    setConstructionSpeed(String(Math.max(0,Number(sd.construction_speed??0)||0)));setSpeedupUsagePercent(String(sd.speedup_usage_percent??100));setSaulLevel(String(sd.saul_level??0));
-   setGroundWorks(!!sd.ground_works);setChiefMinister(!!sd.chief_minister);setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(sd.pan_architect_level??0)||0))));setExtraTimeSkill(!!sd.extra_time_skill);
+   setGroundWorks(!!sd.ground_works);setChiefMinister(!!sd.chief_minister);if(panMasterRecord?.data?.skills?.masterArchitect==null)setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(sd.pan_architect_level??0)||0))));setExtraTimeSkill(!!sd.extra_time_skill);
   }
   setLoadedBuildingAccount(activeAccount.id);
- },[activeAccount?.id,savedBuildings.data,savedBuildings.isSuccess]);
+ },[activeAccount?.id,savedBuildings.data,savedBuildings.isSuccess,savedMasters.data]);
+ useEffect(()=>{if(!savedMasters.isSuccess)return;const d=(panMasterRecord?.data??{}) as any;const level=d.skills?.masterArchitect;if(level!==undefined&&level!==null)setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(level)||0))));},[activeAccount?.id,savedMasters.data,savedMasters.isSuccess]);
+ const panSkillSave=useMutation({mutationFn:async(level:number)=>{if(!activeAccount)throw Error("No active account");const old=panMasterRecord;const oldData=(old?.data??{}) as any;const payload={record_name:"Pan",data:{...oldData,master_name:"Pan",skills:{...(oldData.skills??{}),masterArchitect:level},updated_at:new Date().toISOString()}};const res=old?await supabase.from("account_records").update({data:payload.data}).eq("id",old.id).eq("account_id",activeAccount.id).eq("category","masters").select("id").maybeSingle():await supabase.from("account_records").insert({account_id:activeAccount.id,category:"masters",...payload}).select("id").single();if(res.error)throw res.error;if(!res.data)throw new Error("Pan skill was not saved");},onSuccess:()=>qc.invalidateQueries({queryKey:["records",activeAccount?.id,"masters"]}),onError:e=>toast.error(e.message)});
  const nf=(v:number)=>Math.round(v).toLocaleString();
  const saulReduction=Math.max(0,Math.min(5,Number(saulLevel)||0))*3;
  const panArchitectHours=[0,2,3,4,6,8][Math.max(0,Math.min(5,Number(panArchitectLevel)||0))];
