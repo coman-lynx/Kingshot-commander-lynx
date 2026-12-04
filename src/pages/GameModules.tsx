@@ -675,7 +675,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
    setTruegoldLevels(migratedLevels);
    setTruegoldTargets(Object.fromEntries(TRUEGOLD_BUILDINGS.map(name=>[name,normalizeSavedTruegoldStage(d.truegold_targets?.[name]??truegoldStageCount(name),name)])));
    setConstructionSpeed(String(Math.max(0,Number(d.construction_speed??0)||0)));setSpeedupUsagePercent(String(d.speedup_usage_percent??100));setSaulLevel(String(d.saul_level??0));
-   setGroundWorks(!!d.ground_works);setChiefMinister(!!d.chief_minister);if(panMasterRecord?.data?.skills?.masterArchitect==null)setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(d.pan_architect_level??0)||0))));setExtraTimeSkill(!!d.extra_time_skill);
+   setGroundWorks(!!d.ground_works);setChiefMinister(!!d.chief_minister);if((panMasterRecord?.data as any)?.skills?.masterArchitect==null)setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(d.pan_architect_level??0)||0))));setExtraTimeSkill(!!d.extra_time_skill);
   }else{
    const normal:any={},tg:any={};
    for(const name of BUILDING_ORDER){
