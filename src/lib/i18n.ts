@@ -3,7 +3,7 @@ export const translations = {
   en: {
     brand: "Kingshot Lynx Command Center", workspace: "Workspace", dashboard: "Dashboard",
     accounts: "Game Accounts", heroes: "Heroes", heroLibrary: "Hero Library", masters: "Masters", heroGear: "Hero Gear", heroShards: "Hero Shards", governorGear: "Governor Gear",
-    charms: "Charms", pets: "Pets", petPlanner: "Pet Advancement", buildings: "Buildings", truegold: "Truegold Calculator", research: "War Academy", troops: "Troops",
+    charms: "Charms", pets: "Pets", buildings: "Buildings", truegold: "Truegold Calculator", research: "War Academy", troops: "Troops",
     resources: "Resources", formations: "Formations Builder", trials: "Mystic Trials Planner", planner: "Upgrade Planner", troopCalculator: "Training Calculator", timeline: "Kingdom Timeline",
     snapshots: "Snapshots", changeLog: "Change Log", sync: "Sync", kingshotCommand: "External Data & Sources", settings: "Settings",
     signIn: "Sign in", signUp: "Create account", email: "Email", password: "Password",
@@ -34,7 +34,7 @@ export const translations = {
   ar: {
     brand: "Kingshot Lynx Command Center", workspace: "مساحة العمل", dashboard: "لوحة التحكم",
     accounts: "حسابات اللعبة", heroes: "أبطالي", heroLibrary: "مكتبة الأبطال", masters: "الماسترز", heroGear: "معدات الأبطال", heroShards: "شظايا الأبطال", governorGear: "معدات الحاكم",
-    charms: "التمائم", pets: "الحيوانات", petPlanner: "حاسبة تطوير الحيوانات", buildings: "المباني", truegold: "حاسبة الذهب الحقيقي", research: "أكاديمية الحرب", troops: "القوات",
+    charms: "التمائم", pets: "الحيوانات", buildings: "المباني", truegold: "حاسبة الذهب الحقيقي", research: "أكاديمية الحرب", troops: "القوات",
     resources: "الموارد", formations: "منشئ التشكيلات", trials: "مخطط الاختبارات الغامضة", planner: "مخطط التطوير", troopCalculator: "حاسبة تدريب وترقية", timeline: "الجدول الزمني للمملكة",
     snapshots: "النسخ المحفوظة", changeLog: "سجل التغييرات", sync: "المزامنة", kingshotCommand: "الربط والمصادر الخارجية", settings: "الإعدادات",
     signIn: "تسجيل الدخول", signUp: "إنشاء حساب", email: "البريد الإلكتروني", password: "كلمة المرور",

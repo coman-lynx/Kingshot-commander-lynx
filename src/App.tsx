@@ -17,7 +17,6 @@ import { ChangeLogPage, SettingsPage, SnapshotsPage, SyncPage } from "./pages/Sy
 import { KingshotCommandPage, KingshotCommandCallbackPage } from "./pages/KingshotCommandPage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { ResearchPlannerPage } from "./pages/ResearchPlannerPage";
-import { PetAdvancementPlannerPage } from "./pages/PetAdvancementPlannerPage";
 import { HeroShardPlannerPage } from "./pages/HeroShardPlannerPage";
 import { FormationBuilderPage, MysticTrialsPlannerPage } from "./pages/CombatToolsPage";
 import { UpgradeEventPlannerPage } from "./pages/UpgradeEventPlannerPage";
@@ -36,7 +35,6 @@ const routeTree = rootRoute.addChildren([
  createRoute({getParentRoute:()=>rootRoute,path:"/governor-gear",component:GovernorGearCalculatorPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/charms",component:GovernorCharmCalculatorPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/pets",component:PetsManagerPage}),
- createRoute({getParentRoute:()=>rootRoute,path:"/pet-planner",component:PetAdvancementPlannerPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/buildings",component:()=> <BuildingsUpgradeCalculatorPage modeOnly="normal"/>}),
  createRoute({getParentRoute:()=>rootRoute,path:"/truegold",component:()=> <BuildingsUpgradeCalculatorPage modeOnly="truegold"/>}),
  createRoute({getParentRoute:()=>rootRoute,path:"/research",component:ResearchPlannerPage}),
