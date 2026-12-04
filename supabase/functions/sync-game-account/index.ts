@@ -383,6 +383,8 @@ Deno.serve(async (req: Request) => {
         savedHero = insertedHero;
         savedHeroesByName.set(heroKey(heroName), savedHero);
         arenaHeroesAdded++;
+        arenaGearPiecesUpdated += (Array.isArray(newData.gear) ? newData.gear : [])
+          .filter((piece: any) => !!normalizedGearSlot(piece?.slot) && !!piece?.provider_gear_name).length;
       }
 
       const previousGear = Array.isArray(savedHero.data?.gear) ? savedHero.data.gear : [];
