@@ -341,7 +341,7 @@ export function HeroGearPlannerPage(){
   </Card>}
   <Card className="space-y-3">
    <h3 className="font-semibold">{ar?"الموارد ونقاط الحدث":"Upgrade materials & event points"}</h3>
-   <Field label={ar?"الحدث":"Event"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}>{(["hog","kvk","sg","brawl","steel_edge","armament","officer_type1","officer_type2"] as const).map(k=><option key={k} value={k}>{gameEventName(k,ar)}</option>)}</select></Field>
+   <Field label={ar?"الحدث":"Event"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}>{(["hog","kvk","sg","brawl","steel_edge","armament","officer_type1","officer_type2"] as const).map(k=><option key={k} value={k}>{k==="armament"?(ar?"مسابقة العتاد · النسخة الثانية":"Armament Competition · Type 2"):gameEventName(k,ar)}</option>)}</select></Field>
    <div className="grid grid-cols-2 gap-2">
     {[[ar?"Enhancement XP المطلوبة":"Enhancement XP required",enhancementXPRequired],[ar?"Forgehammers":"Forgehammers",forgehammersRequired],[ar?"Mythic Gear للـMastery":"Mythic Gear for Mastery",mythicGearForMastery],[ar?"Mithril للـImbuement":"Mithril for Imbuement",mithrilRequired],[ar?"Mythic Gear للترقية الحمراء":"Mythic Gear for Ascension / Imbuement",ascensionNeeded+mythicGearForImbuement],[ar?"القوة الخام المكتسبة":"Raw power gained",ar?"غير متاحة":"Unavailable"]].map(([label,value]:any)=><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{label}</p><b className="text-lg tabular-nums">{typeof value==="number"?Number(value).toLocaleString():String(value)}</b></div>)}
    </div>
