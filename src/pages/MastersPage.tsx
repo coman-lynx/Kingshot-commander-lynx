@@ -80,7 +80,7 @@ export function MastersPage(){
  const [selected,setSelected]=useState("pan");const [calcSkill,setCalcSkill]=useState("masterArchitect");const [from,setFrom]=useState("0");const [to,setTo]=useState("5");const [manualCost,setManualCost]=useState("");
  const [drafts,setDrafts]=useState<Record<string,any>>({});
  const records=q.data??[];const byName=new Map(records.map(r=>[r.record_name.toLowerCase(),r]));
- useEffect(()=>{if(!q.isSuccess)return;setDrafts(Object.fromEntries(MASTERS.map(m=>{const saved=byName.get(m.name.toLowerCase())?.data as any??{};return [m.id,{...defaultData(m),...saved,skills:{...defaultData(m).skills,...(saved.skills??{})}}]}));},[activeAccount?.id,q.isSuccess,q.data]);
+ useEffect(()=>{if(!q.isSuccess)return;setDrafts(Object.fromEntries(MASTERS.map(m=>{const saved=byName.get(m.name.toLowerCase())?.data as any??{};return [m.id,{...defaultData(m),...saved,skills:{...defaultData(m).skills,...(saved.skills??{})}}]})));},[activeAccount?.id,q.isSuccess,q.data]);
  const active=MASTERS.find(m=>m.id===selected)??MASTERS[0];const draft=drafts[active.id]??defaultData(active);
  const skill=active.skills.find(s=>s.id===calcSkill)??active.skills[0];
  useEffect(()=>{setCalcSkill(active.skills[0]?.id??"");setFrom("0");setTo(String(active.skills[0]?.max??1));setManualCost("");},[selected]);
