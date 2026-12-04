@@ -1,0 +1,131 @@
+{
+  "_meta": {
+    "dataset": "hero-base-conquest-stats-by-star",
+    "source": "Kingshot Cloud hero detail pages",
+    "game_data_version": "1.14.19",
+    "retrieved_at": "2026-12-04",
+    "scope": "Exact base Conquest Attack, Defense and Health at hero level 80 for each full star level; excludes gear, exclusive weapon, skills and account buffs.",
+    "note": "Only explicitly sourced star rows are included. Intermediate ascension tiers are not interpolated. Values are not current-level stats unless the hero is level 80."
+  },
+  "heroes": {
+    "Long Fei": [
+      {
+        "stars": 0,
+        "attack": 970,
+        "defense": 1265,
+        "health": 18981
+      },
+      {
+        "stars": 1,
+        "attack": 1225,
+        "defense": 1598,
+        "health": 23976
+      },
+      {
+        "stars": 2,
+        "attack": 1582,
+        "defense": 2064,
+        "health": 30969
+      },
+      {
+        "stars": 3,
+        "attack": 2084,
+        "defense": 2717,
+        "health": 40759
+      },
+      {
+        "stars": 4,
+        "attack": 2788,
+        "defense": 3636,
+        "health": 54545
+      },
+      {
+        "stars": 5,
+        "attack": 3780,
+        "defense": 4928,
+        "health": 73926
+      }
+    ],
+    "Margot": [
+      {
+        "stars": 0,
+        "attack": 1054,
+        "defense": 1054,
+        "health": 10545
+      },
+      {
+        "stars": 1,
+        "attack": 1331,
+        "defense": 1331,
+        "health": 13320
+      },
+      {
+        "stars": 2,
+        "attack": 1720,
+        "defense": 1720,
+        "health": 17205
+      },
+      {
+        "stars": 3,
+        "attack": 2263,
+        "defense": 2263,
+        "health": 22644
+      },
+      {
+        "stars": 4,
+        "attack": 3029,
+        "defense": 3029,
+        "health": 30303
+      },
+      {
+        "stars": 5,
+        "attack": 4106,
+        "defense": 4106,
+        "health": 41070
+      }
+    ],
+    "Yang": [
+      {
+        "stars": 0,
+        "attack": 1844,
+        "defense": 1521,
+        "health": 11413
+      },
+      {
+        "stars": 1,
+        "attack": 2332,
+        "defense": 1921,
+        "health": 14417
+      },
+      {
+        "stars": 2,
+        "attack": 3013,
+        "defense": 2482,
+        "health": 18622
+      },
+      {
+        "stars": 3,
+        "attack": 3966,
+        "defense": 3267,
+        "health": 24509
+      },
+      {
+        "stars": 4,
+        "attack": 5309,
+        "defense": 4372,
+        "health": 32800
+      },
+      {
+        "stars": 5,
+        "attack": 7200,
+        "defense": 5926,
+        "health": 44454
+      }
+    ]
+  },
+  "sources": {
+    "Long Fei": "https://kingshot.cloud/heroes/long-fei",
+    "Margot": "https://kingshot.cloud/heroes/margot",
+    "Yang": "https://kingshot.cloud/heroes/yang"
+  }
+}
