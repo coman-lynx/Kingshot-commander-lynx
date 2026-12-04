@@ -46,8 +46,8 @@ export function Field({ label, children }: { label: string; children: React.Reac
 export function Dialog({ open, onOpenChange, title, children }: { open: boolean; onOpenChange: (v: boolean) => void; title: string; children: React.ReactNode }) {
   return <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm" />
-      <DialogPrimitive.Content className="fixed left-1/2 top-1/2 z-50 max-h-[88vh] w-[min(94vw,620px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-line bg-panel p-5 shadow-2xl">
+      <DialogPrimitive.Overlay className="fixed inset-0 z-[120] bg-black/70 backdrop-blur-sm" />
+      <DialogPrimitive.Content className="fixed left-1/2 top-1/2 z-[121] max-h-[88vh] w-[min(94vw,620px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-line bg-panel p-5 shadow-2xl">
         <div className="mb-5 flex items-center justify-between gap-3"><DialogPrimitive.Title className="text-lg font-bold">{title}</DialogPrimitive.Title><DialogPrimitive.Close asChild><Button size="icon" variant="ghost" aria-label="Close"><X size={18}/></Button></DialogPrimitive.Close></div>
         {children}
       </DialogPrimitive.Content>
