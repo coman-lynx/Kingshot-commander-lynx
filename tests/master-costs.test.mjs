@@ -12,6 +12,11 @@ test("Master costs include only upgrades after the saved level through the chose
   assert.equal(sumMasterSkillCost(manuscripts, 5, 5, 5), 0);
 });
 
+test("partial source arrays calculate only fully covered targets", () => {
+  assert.equal(sumMasterSkillCost([0, 100, 200, 300, 400], 1, 5, 5), 1000);
+  assert.equal(sumMasterSkillCost([0, 100, 200, 300, 400], 1, 6, 6), null);
+});
+
 test("incomplete source arrays do not return a misleading partial total", () => {
   assert.equal(sumMasterSkillCost([0, 100, 200], 1, 5, 5), null);
   assert.equal(sumMasterSkillCost([0, 100, null, 300], 1, 3, 3), null);
