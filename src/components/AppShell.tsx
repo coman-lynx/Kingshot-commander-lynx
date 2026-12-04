@@ -15,7 +15,7 @@ const nav = [
   { to: "/", key: "dashboard", icon: LayoutDashboard },
   { to: "/accounts", key: "accounts", icon: Users },
   { to: "/heroes", key: "heroes", icon: Swords },
-  { to: "/hero-library", key: "heroes", icon: UsersRound },
+  { to: "/hero-library", key: "heroLibrary", icon: UsersRound },
   { to: "/masters", key: "masters", icon: GraduationCap },
   { to: "/hero-gear", key: "heroGear", icon: Shield },
   { to: "/hero-shards", key: "heroShards", icon: Sparkles },
@@ -107,7 +107,7 @@ export function AppShell() {
       <div className="mx-auto max-w-[1500px] px-4 pb-28 pt-6 sm:px-7 lg:pb-10"><Outlet/></div>
     </main>
     <nav className="mobile-tabs lg:hidden">
-      {nav.filter(n => ["/", "/accounts", "/heroes", "/pets", "/settings"].includes(n.to)).map(({to,key,icon:Icon}) =>
+      {nav.filter(n => ["/", "/accounts", "/heroes", "/hero-library", "/pets", "/settings"].includes(n.to)).map(({to,key,icon:Icon}) =>
         <Link key={to} to={to} activeOptions={{exact:to==="/"}}
           activeProps={{className:"mobile-tab mobile-tab-active"}}
           inactiveProps={{className:"mobile-tab"}}>
