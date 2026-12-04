@@ -7,7 +7,7 @@ import {useAppContext} from "../lib/app-context";
 import {supabase} from "../lib/supabase";
 import {HEROES} from "../lib/game-data";
 import type {AccountRecord} from "../lib/types";
-import {HERO_STAR_STAGE_COSTS, HERO_STAR_TOTALS_BY_STAR, getHeroStarUpCost} from "../lib/hero-shards.js";
+import {HERO_STAR_STAGE_COSTS, HERO_STAR_TOTALS_BY_STAR} from "../lib/hero-shards.js";
 type ShardData={star_stage_costs:number[];totals_by_star:number[];recruit_costs:Record<string,number>;universal_shard_exceptions:string[];rarity_points_per_star_up_shard:Record<string,number>;event_points_by_event?:Record<string,Record<string,number>>;notes:string;source_urls:string[]};
 const nf=(n:number)=>Math.round(n).toLocaleString();
 function SegmentedGameStar({filled=0}:{filled:number}){
