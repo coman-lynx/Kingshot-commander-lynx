@@ -586,7 +586,7 @@ export function TroopTrainingCalculatorPage(){
    </div>
    {calcMode==="speedups"&&<p className="text-xs text-muted">{ar?"المتبقي من التسريعات بعد إتمام العدد المحسوب: ":"Speedups remaining after this plan: "}{fmtTroopDuration(remainingSpeed)}</p>}
    <div><h4 className="mb-2 text-sm font-semibold">{ar?"الموارد المطلوبة — محسوبة تلقائيًا":"Required resources — calculated automatically"}</h4><div className="grid grid-cols-2 gap-2">{totalCosts.map((v:number,i:number)=><div key={i} className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{resourceLabels[i]}</p><b className="tabular-nums">{validTier?fmtTroopNumber(v):"—"}</b><p className="text-[10px] text-muted">{ar?"لكل جندي: ":"Per troop: "}{fmtTroopNumber(costPerTroop[i])}</p></div>)}</div></div>
-   <p className="text-xs text-muted">{ar?"تخفيض التكلفة يُطبق على التدريب الجديد فقط حسب أبحاث TG Training، وليس على ترقية القوات. اترك الحقل فارغًا لاستخدام المستوى المحفوظ؛ والتقريب قد يختلف بوحدات بسيطة عن اللعبة.":"The cost reduction applies to fresh training only, based on TG Training research; it is not applied to troop promotion. Leave the field blank to use saved research. In-game rounding may differ by a few units."}</p>
+   <p className="text-xs text-muted">{ar?"تخفيض أبحاث TG Training يُطبق على تدريب وترقية قوات T11 فقط، حتى 50%. اترك الحقل فارغًا لاستخدام مستوى البحث المحفوظ؛ والتقريب قد يختلف بوحدات بسيطة عن اللعبة.":"TG Training research reduces both T11 training and promotion costs only, up to 50%. Leave the field blank to use saved research. In-game rounding may differ by a few units."}</p>
   </Card>
  </div>;
 }
