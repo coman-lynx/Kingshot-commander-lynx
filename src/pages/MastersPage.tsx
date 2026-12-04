@@ -175,7 +175,7 @@ export function MastersPage(){
  const skillPower=Math.max(0,Math.min(skill.max,Number(draft.skills?.[skill.id])||0));const skillFrom=skillPower;const skillTo=Math.max(skillFrom,Math.min(skill.max,Number(to)||0));
  const exactSkillCost=sumPath(skill.costs,skillFrom,skillTo);const enteredCost=manualCost===""?null:Math.max(0,Number(manualCost)||0);
  const calculatedSkillCost=exactSkillCost??(enteredCost===null?null:enteredCost*(skillTo-skillFrom));
- const skillPower=(Number(draft.skills?.[skill.id])||0);
+
  const classTarget=Math.max(Number(draft.relationship_stage)||0,Math.min(10,Number(draft.target_relationship_stage??10)));
  const emblemPerClass=(masterId:string,index:number)=>masterId==="cassia"?[0,20,40,80,120,160,200,240,280,320,360][index]:masterId==="isnor"?[0,10,20,30,40,50,60,70,80,90,100][index]:masterId==="olander"?[0,20,40,60,80,100,120,140,160,180,200][index]:masterId==="pan"||masterId==="valora"?[0,5,10,15,20,25,30,35,40,45,50][index]:masterId==="wilson"?[0,6,12,18,24,30,36,42,48,54,60][index]:masterId==="guinevere"?[0,12,24,36,48,60,72,84,96,108,120][index]:[0,8,16,24,32,40,48,56,64,72,80][index];
  let classEmblems=0;for(let i=(Number(draft.relationship_stage)||0)+1;i<=classTarget;i++)classEmblems+=emblemPerClass(active.id,i);
