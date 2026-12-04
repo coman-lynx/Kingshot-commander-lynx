@@ -220,7 +220,6 @@ export function HeroGearPlannerPage(){
  const HERO_GEAR_EVENT_POINTS={hog:{hammer:150000,widget:300000,mithril:1500000,xp:300},kvk:{hammer:4000,widget:8000,mithril:40000,xp:0},sg:{hammer:4000,widget:8000,mithril:40000,xp:0},brawl:{hammer:1875,widget:3750,mithril:18750,xp:0}};const eventRates=HERO_GEAR_EVENT_POINTS[event];const eventPoints=forgehammersRequired*eventRates.hammer+widgets*eventRates.widget+mithrilRequired*eventRates.mithril+enhancementXPRequired*eventRates.xp;
  const eventPointsByEvent=Object.entries(HERO_GEAR_EVENT_POINTS).map(([key,rates]:any)=>({key,points:forgehammersRequired*rates.hammer+widgets*rates.widget+mithrilRequired*rates.mithril+enhancementXPRequired*rates.xp}));
  
- const affectedStat=(slot==="Helmet"||slot==="Boots")?"lethality":"health";
  const statGain=currentStat===null||projected===null?null:projected-currentStat;
  
  const imbuementTroopKey=hero?.troop==="archers"?"archers":hero?.troop==="cavalry"?"cavalry":"infantry";
