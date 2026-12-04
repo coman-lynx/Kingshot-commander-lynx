@@ -150,11 +150,11 @@ const MASTERS: MasterRef[] = [
  ]}
 ];
 const CLASS_NAMES=["Stranger","Acquaintance 1","Acquaintance 2","Acquaintance 3","Casual 1","Casual 2","Casual 3","Close 1","Close 2","Close 3","Kindred Soul"];
-const AFFINITY_LEVELS=Array.from({length:11},(_,i)=>i*10);
+const AFFINITY_LEVELS=[0,1,...Array.from({length:10},(_,i)=>(i+1)*10)];
 const RESEARCH_LEVELS=Array.from({length:101},(_,i)=>i*10);
 const nf=(v:number)=>Math.round(v).toLocaleString();
 const sumPath=(costs:number[],from:number,to:number)=>costs.slice(Math.max(0,from),Math.max(0,to)).reduce((a,b)=>a+(Number(b)||0),0);
-const affinityTotalAtMilestone=(masterData:any,level:number):number|null=>{const costs=masterData?.affinity_level_costs;if(!Array.isArray(costs)||costs.length<10||!Number.isInteger(level)||level<0||level>100||level%10!==0)return null;if(level===0)return 0;const bands=costs.slice(0,level/10);if(bands.some((v:any)=>!Number.isFinite(Number(v))))return null;return Number(masterData.affinity_settlement_cost??1000)+bands.reduce((a:number,b:any)=>a+Number(b),0)};
+const affinityTotalAtMilestone=(masterData:any,level:number):number|null=>{const costs=masterData?.affinity_level_costs;if(!Array.isArray(costs)||costs.length<10||!Number.isInteger(level)||level<0||level>100||level%10!==0)return null;if(level===0)return 0;if(level===1)return Number(masterData.affinity_settlement_cost??1000);if(level%10!==0)return null;const bands=costs.slice(0,level/10);if(bands.some((v:any)=>!Number.isFinite(Number(v))))return null;return Number(masterData.affinity_settlement_cost??1000)+bands.reduce((a:number,b:any)=>a+Number(b),0)};
 const defaultData=(master:MasterRef)=>({master_name:master.name,affinity_level:0,relationship_stage:0,expertise_level:1,skills:Object.fromEntries(master.skills.map(s=>[s.id,0])),research_level:0});
 export function MastersPage(){
  const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
