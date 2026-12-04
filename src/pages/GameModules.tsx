@@ -988,9 +988,10 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
   const current=Number(normalLevels[name]??"");const target=Number(normalTargets[name]||normalLevels[name]||"1");
   if(!Number.isInteger(current)||current<1||current>30||!Number.isInteger(target)||target<current||target>30)return null;
   const rows=normalRows(name).filter((r:any)=>r.level>current&&r.level<=target);
-  const out:any={};for(const key of ["bread","wood","stone","iron","time","power"]){
+  const out:any={};for(const key of ["bread","wood","stone","iron","time"]){
    const values=rows.map((r:any)=>r[key]);out[key]={value:values.reduce((s:number,v:any)=>s+(typeof v==="number"?v:0),0),incomplete:values.some((v:any)=>typeof v!=="number")};
   }
+  const allRows=normalRows(name);const currentPower=Number(allRows.find((r:any)=>r.level===current)?.power??0);const targetPower=Number(allRows.find((r:any)=>r.level===target)?.power??currentPower);out.power={value:Math.max(0,targetPower-currentPower),incomplete:rows.some((r:any)=>typeof r.power!=="number")};
   out.from=current;out.to=target;out.steps=rows.length;applyBonuses(out);out.time.value=rows.reduce((sum:number,r:any)=>sum+Math.max(0,(Number(r.time)||0)/(1+totalSpeed/100)*doubleTimeMultiplier-panArchitectHours*3600),0);return out;
  };
  const getStageRows=(name:string)=>{
@@ -1008,7 +1009,8 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
   const currentIndex=Number(current);const targetIndex=Number(target);
   if(!Number.isInteger(currentIndex)||!Number.isInteger(targetIndex)||currentIndex<0||targetIndex<currentIndex||targetIndex>stageRows.length)return null;
   const rows=stageRows.filter((r:any)=>r.stage_index>currentIndex&&r.stage_index<=targetIndex);
-  const out:any={};for(const key of resourceKeys){const values=rows.map((r:any)=>r[key]);out[key]={value:values.reduce((sum:number,v:any)=>sum+(typeof v==="number"?v:0),0),incomplete:values.some((v:any)=>typeof v!=="number")};}
+  const out:any={};for(const key of resourceKeys.filter((key:string)=>key!=="power")){const values=rows.map((r:any)=>r[key]);out[key]={value:values.reduce((sum:number,v:any)=>sum+(typeof v==="number"?v:0),0),incomplete:values.some((v:any)=>typeof v!=="number")};}
+  const powerAt=(index:number)=>{const latest=stageRows.filter((r:any)=>r.stage_index<=index&&typeof r.power==="number").at(-1);return Number(latest?.power??0);};out.power={value:Math.max(0,powerAt(targetIndex)-powerAt(currentIndex)),incomplete:rows.some((r:any)=>typeof r.power!=="number")};
   out.from=current;out.to=target;out.steps=rows.length;out.note=name==="War Academy"?(ar?"تكاليف مراحل الذهب الحقيقي لأكاديمية الحرب مرجعية أولية وليست متحققة بالكامل؛ طابقها داخل اللعبة قبل الصرف.":"War Academy Truegold stage costs are provisional and not fully verified; confirm each step in-game before spending."):name==="Command Center"&&sharedBuildingSteps.validation?.command_center_tempered_conflict?.resolved!==true?(ar?"اختلاف غير محسوم بين مراجع تكلفة الذهب المعالج؛ راجع معاينة اللعبة قبل الصرف.":"Unresolved reference conflict for Tempered Truegold; confirm the in-game preview before spending."): "";
   applyBonuses(out);out.time.value=rows.reduce((sum:number,r:any)=>sum+Math.max(0,(Number(r.time)||0)/(1+totalSpeed/100)*doubleTimeMultiplier-panArchitectHours*3600),0);return out;
  };
