@@ -28,7 +28,6 @@ const nav = [
   { to: "/buildings", key: "buildings", icon: Building2 },
   { to: "/truegold", key: "truegold", icon: Coins },
   { to: "/research", key: "research", icon: FlaskConical },
-  { to: "/resources", key: "resources", icon: Package },
   { to: "/formations", key: "formations", icon: UsersRound },
   { to: "/mystery-trials", key: "trials", icon: Trophy },
   { to: "/upgrade-planner", key: "planner", icon: ListChecks },
