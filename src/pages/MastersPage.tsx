@@ -6,7 +6,7 @@ import { supabase } from "../lib/supabase";
 import { toast } from "sonner";
 import type { AccountRecord } from "../lib/types";
 
-type SkillRef = { id: string; name: string; max: number; unlock: string; effect: string; costs?: number[] };
+type SkillRef = { id: string; name: string; max: number; unlock: string; effect: string; costs: number[] };
 type MasterRef = { id: string; name: string; title: string; role: string; expertise: string; arrival: string; skills: SkillRef[]; source: string; image?: string };
 
 const SKILL_NAMES_AR: Record<string, string> = {
