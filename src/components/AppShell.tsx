@@ -15,7 +15,7 @@ const nav = [
   { to: "/", key: "dashboard", icon: LayoutDashboard },
   { to: "/accounts", key: "accounts", icon: Users },
   { to: "/heroes", key: "heroes", icon: Swords },
-  { to: "/hero-library", key: "heroes", icon: UsersRound },
+  { to: "/hero-library", key: "heroLibrary", icon: UsersRound },
   { to: "/masters", key: "masters", icon: GraduationCap },
   { to: "/hero-gear", key: "heroGear", icon: Shield },
   { to: "/hero-shards", key: "heroShards", icon: Sparkles },
