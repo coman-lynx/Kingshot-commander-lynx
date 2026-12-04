@@ -542,23 +542,40 @@ Deno.serve(async (req: Request) => {
           signal: AbortSignal.timeout(15000),
         });
         const petBoardPayload = await petBoardResponse.json().catch(() => ({}));
-        if (petBoardResponse.ok && petBoardPayload?.ok !== false && Array.isArray(petBoardPayload?.rows)) {
-          const rows = petBoardPayload.rows as Record<string, any>[];
+        const boardList = Array.isArray(petBoardPayload?.boards) ? petBoardPayload.boards
+          : Array.isArray(petBoardPayload?.data?.boards) ? petBoardPayload.data.boards : [];
+        const petBoard = boardList.find((board: Record<string, any>) =>
+          String(board?.key ?? board?.slug ?? board?.name ?? "").toLowerCase().replace(/[^a-z]/g, "") === "petpower"
+        );
+        const rowCandidates = [
+          petBoardPayload?.rows,
+          petBoardPayload?.data?.rows,
+          petBoardPayload?.board?.rows,
+          petBoardPayload?.leaderboard?.rows,
+          petBoardPayload?.data?.leaderboard?.rows,
+          petBoard?.rows,
+          Array.isArray(petBoardPayload?.data) ? petBoardPayload.data : null,
+          Array.isArray(petBoardPayload?.leaderboard) ? petBoardPayload.leaderboard : null,
+          Array.isArray(petBoardPayload) ? petBoardPayload : null,
+        ];
+        const rowsValue = rowCandidates.find((candidate) => Array.isArray(candidate));
+        if (petBoardResponse.ok && petBoardPayload?.ok !== false && rowsValue) {
+          const rows = rowsValue as Record<string, any>[];
           const ownRow = rows.find((row) =>
-            String(row?.governor_id ?? "") === String(account.external_player_id)
+            String(row?.governor_id ?? row?.fid ?? row?.player_id ?? "") === String(account.external_player_id)
           );
           const petPowerData = {
             provider: "MightPulse",
             kingdom: petKingdom,
             governor_id: account.external_player_id,
             status: ownRow ? "ranked" : "not_in_top_100",
-            score: ownRow ? finiteNumber(ownRow.score) : null,
-            rank: ownRow ? finiteNumber(ownRow.rank) : null,
+            score: ownRow ? finiteNumber(ownRow.score ?? ownRow.value) : null,
+            rank: ownRow ? finiteNumber(ownRow.rank ?? ownRow.kingdom_rank) : null,
             listed: !!ownRow,
             board: "pet_power",
-            limit: finiteNumber(petBoardPayload.limit) ?? 100,
-            count: finiteNumber(petBoardPayload.count) ?? rows.length,
-            updated_at: petBoardPayload.updated_at ?? null,
+            limit: finiteNumber(petBoardPayload.limit ?? petBoard?.limit) ?? 100,
+            count: finiteNumber(petBoardPayload.count ?? petBoard?.count) ?? rows.length,
+            updated_at: petBoardPayload.updated_at ?? petBoard?.updated_at ?? null,
             cached_at: petBoardPayload.cached_at ?? null,
             synced_at: new Date().toISOString(),
           };
@@ -575,6 +592,9 @@ Deno.serve(async (req: Request) => {
           petPowerSync = {
             status: petBoardResponse.status === 404 ? "board_unavailable" : "provider_error",
             http_status: petBoardResponse.status,
+            error: petBoardPayload?.error ?? (petBoardResponse.ok ? "unexpected_response_shape" : null),
+            response_keys: petBoardPayload && typeof petBoardPayload === "object" && !Array.isArray(petBoardPayload)
+              ? Object.keys(petBoardPayload).slice(0, 20) : [],
           };
         }
       } catch (petPowerError) {
