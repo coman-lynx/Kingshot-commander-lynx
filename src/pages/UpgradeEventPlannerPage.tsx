@@ -7,7 +7,7 @@ import { supabase } from "../lib/supabase";
 type UpgradeKey =
  | "construction_speedups" | "research_speedups" | "training_speedups"
  | "truegold" | "truegold_dust" | "tempered_truegold"
- | "forgehammers" | "widgets" | "mithril" | "master_emblems" | "master_manuscripts" | "master_learning_speedups"
+ | "forgehammers" | "widgets" | "mithril" | "gear_xp" | "master_emblems" | "master_manuscripts" | "master_learning_speedups"
  | "rare_shards" | "epic_shards" | "mythic_shards" | "roulette"
  | "pet_score" | "advanced_marks" | "common_marks"
  | "charm_score" | "governor_gear_score" | "infusion_score"
@@ -26,6 +26,7 @@ const FIELDS: { key: UpgradeKey; ar: string; en: string; unit?: string }[] = [
  {key:"forgehammers",ar:"مطارق عتاد الأبطال",en:"Hero Gear Forgehammers"},
  {key:"widgets",ar:"Widgets السلاح الحصري",en:"Exclusive Gear Widgets"},
  {key:"mithril",ar:"الميثريل",en:"Mithril"},
+ {key:"gear_xp",ar:"خبرة تطوير عتاد الأبطال المستهلكة",en:"Hero Gear Enhancement XP consumed",unit:"XP"},
  {key:"master_emblems",ar:"شعارات الماسترز (بدون العامة)",en:"Master Emblems (non-general)"},
  {key:"master_manuscripts",ar:"مخطوطات الماسترز",en:"Master Manuscripts"},
  {key:"master_learning_speedups",ar:"تسريعات تعلم مهارات الماسترز",en:"Master learning speedups",unit:"min"},
@@ -49,6 +50,7 @@ const EVENTS: {key:string; ar:string; en:string; noteAr:string; noteEn:string; r
  {key:"kvk",ar:"مملكة القوة · KvK",en:"Kingdom of Power · KvK",noteAr:"نقاط مرحلة الاستعداد فقط، وفي الأيام المخصصة لكل نوع ترقية.",noteEn:"Preparation-phase points only, on the days assigned to each upgrade type.",rates:{construction_speedups:30,research_speedups:30,training_speedups:30,master_learning_speedups:30,truegold:2000,tempered_truegold:30000,truegold_dust:1000,master_emblems:6000,master_manuscripts:60,forgehammers:4000,widgets:8000,mithril:40000,rare_shards:350,epic_shards:1220,mythic_shards:3040,roulette:8000,pet_score:50,advanced_marks:15000,common_marks:1150,charm_score:70,governor_gear_score:36,infusion_score:36}},
  {key:"brawl",ar:"شجار التحالف",en:"Alliance Brawl",noteAr:"تتغير المهام حسب اليوم؛ تسريعات البناء/البحث/التدريب لا تسجل إلا في أيامها.",noteEn:"Tasks vary by day; construction/research/training speedups score only on their assigned days.",rates:{construction_speedups:18,research_speedups:18,training_speedups:18,master_learning_speedups:18,truegold:1250,tempered_truegold:18750,truegold_dust:625,master_emblems:3600,master_manuscripts:36,forgehammers:1875,widgets:3750,mithril:18750,rare_shards:210,epic_shards:750,mythic_shards:1875,pet_score:30,advanced_marks:9370,common_marks:680,charm_score:45,governor_gear_score:22,infusion_score:22}},
  {key:"armament",ar:"مسابقة العتاد · Armament",en:"Armament Competition",noteAr:"توجد نسختان متبادلتان بمهام مختلفة؛ المعدلات هنا هي معدلات النقاط لكل عنصر، وتُطبّق فقط على المهمة النشطة.",noteEn:"Two alternating task lists exist; these are per-item rates and apply only when the matching task is active.",rates:{construction_speedups:1,research_speedups:1,training_speedups:1,master_learning_speedups:1,truegold:100,tempered_truegold:1500,truegold_dust:50,master_emblems:200,master_manuscripts:2,forgehammers:800,widgets:1600,mithril:8000,rare_shards:15,epic_shards:50,mythic_shards:125,governor_gear_score:3,infusion_score:3}},
+ {key:"steel_edge",ar:"حدّ الفولاذ · Steel Edge",en:"Steel Edge",noteAr:"خبرة العتاد تُحسب 500 نقطة لكل 100 XP؛ لا تخلطها مع نقاط قاعة الحكام.",noteEn:"Gear XP scores 500 points per 100 XP; do not apply this rate to Hall of Governors.",rates:{forgehammers:800,widgets:1600,gear_xp:5}},
 ];
 
 const EMPTY: Record<UpgradeKey,string> = Object.fromEntries(FIELDS.map(f=>[f.key,""])) as Record<UpgradeKey,string>;
@@ -62,13 +64,13 @@ export function UpgradeEventPlannerPage(){
  useEffect(()=>{setValues({...EMPTY});setKingdomDay("");},[activeAccount?.id]);
  const scoringQuery=useQuery({queryKey:["game-reference","events-scoring"],queryFn:async()=>{const {data,error}=await supabase.from("game_reference_datasets").select("data,status,confidence").eq("dataset_key","events_scoring").maybeSingle();if(error)throw error;return data??null;},staleTime:300000});
  const totals=useMemo(()=>EVENTS.map(event=>{
-  const eventKey=event.key.startsWith("hog")?"hall_of_governors":event.key==="sg"?"strongest_governor":event.key==="kvk"?"kingdom_of_power":event.key==="armament"?"armament_competition":"alliance_brawl";
+  const eventKey=event.key.startsWith("hog")?"hall_of_governors":event.key==="sg"?"strongest_governor":event.key==="kvk"?"kingdom_of_power":event.key==="armament"?"armament_competition":event.key==="steel_edge"?"steel_edge":"alliance_brawl";
   const sourceIsValidated=["verified","catalogued"].includes(String(scoringQuery.data?.status))&&scoringQuery.data?.confidence==="cross_checked";
   const sourceRates=sourceIsValidated?scoringQuery.data?.data?.events?.[eventKey]:undefined;
   const dbRatesRaw:Rates=sourceRates?{
    construction_speedups:sourceRates.speedup_per_minute,research_speedups:sourceRates.speedup_per_minute,training_speedups:sourceRates.speedup_per_minute,
    truegold:sourceRates.truegold,truegold_dust:sourceRates.truegold_dust,tempered_truegold:sourceRates.tempered_truegold,
-   forgehammers:sourceRates.forgehammer,widgets:sourceRates.widget,mithril:sourceRates.mithril,master_emblems:sourceRates.master_emblem,master_manuscripts:sourceRates.master_manuscript,master_learning_speedups:sourceRates.master_learning_speedup_per_minute,
+   forgehammers:sourceRates.forgehammer,widgets:sourceRates.widget,mithril:sourceRates.mithril,gear_xp:sourceRates.gear_xp_per_xp,master_emblems:sourceRates.master_emblem,master_manuscripts:sourceRates.master_manuscript,master_learning_speedups:sourceRates.master_learning_speedup_per_minute,
    rare_shards:sourceRates.rare_shard,epic_shards:sourceRates.epic_shard,mythic_shards:sourceRates.mythic_shard,roulette:sourceRates.roulette,
    pet_score:sourceRates.pet_score,advanced_marks:sourceRates.advanced_taming_mark,common_marks:sourceRates.common_taming_mark,
    charm_score:sourceRates.charm_score,governor_gear_score:sourceRates.governor_gear_score,infusion_score:sourceRates.infusion_score,
