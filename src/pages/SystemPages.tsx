@@ -168,6 +168,7 @@ export function SyncPage() {
     <div className="min-w-0">
      <h2 className="text-xl font-bold">{language==="ar"?"مزامنة الحساب":"Account Sync"}</h2>
      <p className="mt-1 truncate text-sm text-muted">{activeAccount.account_name} · {language==="ar"?"المملكة":"Kingdom"} {activeAccount.kingdom??"—"}</p>
+     <p className="mt-1 text-xs text-emerald-300">{language==="ar"?"المزامنة تلقائية عند فتح التطبيق، وتتكرر كل ساعتين أثناء بقائه مفتوحًا.":"Automatic sync runs when the app opens and repeats every two hours while it stays open."}</p>
     </div>
     <Badge className={latest?.status==="success"?"border-emerald-500/30 bg-emerald-500/10 text-emerald-300":latest?.status==="failed"?"border-red-500/30 bg-red-500/10 text-red-300":latest?.status==="partial"?"border-amber-500/30 bg-amber-500/10 text-amber-200":""}>{state}</Badge>
    </div>
