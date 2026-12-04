@@ -24,6 +24,69 @@ const SKILL_NAMES_AR: Record<string, string> = {
 const skillName = (masterId: string, skill: SkillRef, arabic: boolean) =>
  arabic ? (SKILL_NAMES_AR[`${masterId}.${skill.id}`] ?? skill.name) : skill.name;
 
+
+const MASTER_LABELS_AR: Record<string, {title:string; role:string; expertise:string}> = {
+ valora:{title:"صائدة الدببة",role:"صيد الدببة",expertise:"غريزة الصياد"},
+ pan:{title:"مسؤول القصر",role:"تطوير المدينة",expertise:"الاحتياطيات الفعّالة"},
+ roman:{title:"بطل الساحة",role:"الساحة",expertise:"المقاتل النجمي"},
+ cassia:{title:"قائدة المعركة",role:"المعارك والحشود",expertise:"بوق الشجاعة"},
+ guinevere:{title:"ملكة السيف المقدس",role:"مواجهة أرض السيوف / الدوري",expertise:"مجال السيف المقدس"},
+ wilson:{title:"المُنادي الملكي",role:"فعاليات التحالف والمتجر",expertise:"مرسوم التجارة"},
+ aena:{title:"ملكة القوافل",role:"إمبراطورية التجار",expertise:"الثري المحسن"},
+ isnor:{title:"المستكشف الأسطوري",role:"أرض الخلود",expertise:"خبير متمرس"},
+ olander:{title:"الاستراتيجي المحنك",role:"مملكة القوة",expertise:"بصيرة ساحة المعركة"},
+ catherine:{title:"الكونتيسة",role:"الغزو / الاختبار الغامض / الحيوانات / الرعب / الرحلات",expertise:"مزايا الغزو"}
+};
+const SKILL_EFFECTS_AR: Record<string,string> = {
+ "valora.dance":"زيادة سعة حشد دب الصيد الذي تقوده.",
+ "valora.leader":"الحصول على أجزاء خبرة تعزيز إضافية لمعدات الأبطال في كل مرة لصيد الدب.",
+ "valora.weapon":"الحصول على مطارق صياغة إضافية في كل مرة لصيد الدب.",
+ "valora.savage":"زيادة سعة القوات المرسلة لمهاجمة الدب.",
+ "pan.falconer":"زيادة مهام استخبارات برج المراقبة اليومية.",
+ "pan.steward":"زيادة استعادة نقاط التحمل للحاكم في المخزن.",
+ "pan.masterArchitect":"تقليل وقت كل ترقية بناء جديدة بمقدار ثابت بعد احتساب مكافآت السرعة.",
+ "pan.ways":"الحصول على شارات الغموض وتحديثات مجانية إضافية للمتجر الغامض.",
+ "roman.teacher":"تعزيز إحصائيات المعركة لمرافقة الساحة.",
+ "roman.winner":"زيادة مكافآت رموز الساحة اليومية والأسبوعية.",
+ "roman.crowd":"تخفيض أسعار بعض عناصر متجر الساحة.",
+ "roman.desire":"تعزيز إحصائيات الأبطال في معارك الساحة.",
+ "cassia.recruiter":"زيادة فرص الحصول على قوات عالية المستوى وميداليات الجنود.",
+ "cassia.firepower":"زيادة هجوم ودفاع جميع فرقك.",
+ "cassia.commando":"زيادة الفتك والصحة لجميع فرقك.",
+ "cassia.mobilization":"زيادة سعة القوات في الحشود التي تقودها.",
+ "guinevere.efficiency":"تحسين مكافآت وكفاءة فعاليات أرض السيوف.",
+ "guinevere.heart":"تحسين التعافي والعلاج في أرض السيوف.",
+ "guinevere.guidance":"زيادة الفتك والصحة لفرقك في مواجهة أرض السيوف ودوري القمة.",
+ "guinevere.roundtable":"زيادة سعة الحشود التي تقودها في أرض السيوف.",
+ "wilson.mobilization":"زيادة نقاط التعبئة ومراحل المكافآت في تعبئة التحالف.",
+ "wilson.publicity":"تحسين مكافآت بطولة التحالف.",
+ "wilson.bounty":"زيادة نقاط ومكافآت انتقام الفايكنج.",
+ "wilson.sponsorship":"تحسين مكافآت شجار التحالف.",
+ "aena.shortcuts":"تقليل وقت رحلات القوافل وزيادة مرات التحديث المجانية.",
+ "aena.keepers":"زيادة فرصة العثور على بضائع إضافية.",
+ "aena.delivery":"استعادة البضائع بعد التعرض للنهب والحصول على صناديق النخبة.",
+ "aena.trading":"ضمان ظهور قافلة أسطورية بوتيرة أعلى وإضافة محاولة قافلة يومية.",
+ "isnor.frontier":"زيادة خبرة ترقية مهارات الحدود عند هزيمة حراس القيصر في أرض الخلود.",
+ "isnor.survival":"زيادة سعة انتشار الفرق في أرض الخلود وتقليل وقت تعافي الأبطال بعد الهزيمة.",
+ "isnor.unexpected":"الحصول على تصاميم تعويذات إضافية عند جمع خام النحاس في فعالية أرض الخلود.",
+ "isnor.backchannels":"إنتاج خام النحاس باستمرار والحصول على أدلة تعويذات إضافية عند جمع خام النحاس.",
+ "olander.oration":"زيادة نقاط مرحلة الاستعداد ومكافآت النقاط الشخصية اليومية.",
+ "olander.meritocracy":"زيادة عملات المملكة وتحسين عناصر متجر مملكة القوة.",
+ "olander.combat":"زيادة الفتك والصحة لفرقك خلال مرحلة المعركة.",
+ "olander.combined":"زيادة سعة الحشود خلال مرحلة المعركة.",
+ "catherine.mystic":"الحصول على بلورات الاختبار من غارات الاختبار الغامض.",
+ "catherine.pet":"زيادة محاولات مغامرات الحيوانات وفرصة الحصول على مكافآت مضاعفة.",
+ "catherine.bounty":"الحصول على صناديق الكونتيسة من حشود الرعب.",
+ "catherine.traveler":"الحصول على صناديق الكونتيسة من أنشطة رحلة العوالم."
+};
+const CLASS_NAMES_AR=["غريب","معرفة 1","معرفة 2","معرفة 3","صديق 1","صديق 2","صديق 3","مقرّب 1","مقرّب 2","مقرّب 3","روح قرينة"];
+const localizedMasterText = (master:MasterRef, ar:boolean) => {
+ const labels=MASTER_LABELS_AR[master.id];
+ return ar && labels ? labels : {title:master.title,role:master.role,expertise:master.expertise};
+};
+const localizedEffect = (masterId:string, skill:SkillRef, ar:boolean) =>
+ ar ? (SKILL_EFFECTS_AR[`${masterId}.${skill.id}`] ?? skill.effect) : skill.effect;
+
 const MASTERS: MasterRef[] = [
  {id:"valora",name:"Valora",title:"Bear Hunter",role:"Bear Hunt",expertise:"Hunter Instinct",arrival:"Kingdom day 197",image:"https://cdn.kingshotmastery.com/images/masters/kingshot-master-valora.webp",source:"https://ks-toolkit.com/data/masters/valora/",skills:[
   {id:"dance",name:"Dance of the Hunt",max:10,unlock:"Stranger",effect:"Raging Bear Rally Squad Capacity",costs:[0,70,140,210,280,350,420,490,560,630]},
@@ -116,9 +179,9 @@ export function MastersPage(){
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
  return <div className="space-y-4">
   <div><h2 className="text-xl font-bold">{ar?"الماسترز":"Masters"}</h2><p className="text-sm text-muted">{ar?"قسم مستقل لمتابعة كل Master: الخبرة، العلاقة، المهارات، وأبحاث الماستر. بيانات التطوير محفوظة لكل حساب.":"Independent Master tracker: Expertise, Affinity, relationship, skills and Master Research. Progress is saved per game account."}</p></div>
-  <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{MASTERS.map(m=>{const d=drafts[m.id]??defaultData(m);return <button key={m.id} onClick={()=>setSelected(m.id)} className={"rounded-xl border p-3 text-start transition "+(selected===m.id?"border-gold bg-gold/10":"border-line bg-panel hover:border-gold/50")}><div className="flex items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-3"><div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-line bg-panel2">{m.image&&<img src={m.image} alt={m.name} loading="lazy" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.nextElementSibling?.classList.remove("hidden");}} className="h-full w-full object-cover"/>}<div className={"h-full w-full place-items-center text-lg font-bold text-gold "+(m.image?"hidden grid":"grid")}>{m.name.slice(0,1)}</div></div><div className="min-w-0"><b>{m.name}</b><p className="text-xs text-muted">{m.title}</p></div></div><Badge>{m.role}</Badge></div><p className="mt-2 text-xs text-muted">{ar?"العلاقة: ":"Relationship: "}{CLASS_NAMES[Math.max(0,Math.min(10,Number(d.relationship_stage)||0))]} · {ar?"Affinity ":"Affinity "}{d.affinity_level??0}/100</p><div className="mt-2 grid grid-cols-4 gap-1">{m.skills.map(s=><div key={s.id} className="rounded-md bg-panel2 px-1 py-1 text-center text-[10px]">{d.skills?.[s.id]??0}/{s.max}</div>)}</div></button>})}</div>
+  <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{MASTERS.map(m=>{const d=drafts[m.id]??defaultData(m);return <button key={m.id} onClick={()=>setSelected(m.id)} className={"rounded-xl border p-3 text-start transition "+(selected===m.id?"border-gold bg-gold/10":"border-line bg-panel hover:border-gold/50")}><div className="flex items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-3"><div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-line bg-panel2">{m.image&&<img src={m.image} alt={m.name} loading="lazy" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.nextElementSibling?.classList.remove("hidden");}} className="h-full w-full object-cover"/>}<div className={"h-full w-full place-items-center text-lg font-bold text-gold "+(m.image?"hidden grid":"grid")}>{m.name.slice(0,1)}</div></div><div className="min-w-0"><b>{m.name}</b><p className="text-xs text-muted">{ar?localizedMasterText(m,true).title:m.title}</p></div></div><Badge>{ar?localizedMasterText(m,true).role:m.role}</Badge></div><p className="mt-2 text-xs text-muted">{ar?"العلاقة: ":"Relationship: "}{ar?CLASS_NAMES_AR[Math.max(0,Math.min(10,Number(d.relationship_stage)||0))]:CLASS_NAMES[Math.max(0,Math.min(10,Number(d.relationship_stage)||0))]} · {ar?"Affinity ":"Affinity "}{d.affinity_level??0}/100</p><div className="mt-2 grid grid-cols-4 gap-1">{m.skills.map(s=><div key={s.id} className="rounded-md bg-panel2 px-1 py-1 text-center text-[10px]">{d.skills?.[s.id]??0}/{s.max}</div>)}</div></button>})}</div>
   <Card className="space-y-3">
-   <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-line bg-panel2">{active.image&&<img src={active.image} alt={active.name} loading="lazy" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.nextElementSibling?.classList.remove("hidden");}} className="h-full w-full object-cover"/>}<div className={"h-full w-full place-items-center text-xl font-bold text-gold "+(active.image?"hidden grid":"grid")}>{active.name.slice(0,1)}</div></div><div><h3 className="font-semibold">{active.name} · {active.title}</h3><p className="text-xs text-muted">{active.expertise} · {active.role} · {active.arrival}</p></div></div><a className="text-xs text-gold underline" href={active.source} target="_blank" rel="noreferrer">{ar?"مرجع البيانات":"Data reference"}</a></div>
+   <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-line bg-panel2">{active.image&&<img src={active.image} alt={active.name} loading="lazy" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.nextElementSibling?.classList.remove("hidden");}} className="h-full w-full object-cover"/>}<div className={"h-full w-full place-items-center text-xl font-bold text-gold "+(active.image?"hidden grid":"grid")}>{active.name.slice(0,1)}</div></div><div><h3 className="font-semibold">{active.name} · {ar?localizedMasterText(active,true).title:active.title}</h3><p className="text-xs text-muted">{ar?localizedMasterText(active,true).expertise:active.expertise} · {ar?localizedMasterText(active,true).role:active.role} · {ar?active.arrival.replace("Kingdom day ","يوم المملكة ").replace("+"," فأكثر"):active.arrival}</p></div></div><a className="text-xs text-gold underline" href={active.source} target="_blank" rel="noreferrer">{ar?"مرجع البيانات":"Data reference"}</a></div>
    <div className="grid gap-3 sm:grid-cols-3">
     <Field label={ar?"مستوى Affinity الحالي (1–100)":"Current Affinity level (1–100)"}><Input type="number" min="0" max="100" value={draft.affinity_level??0} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,affinity_level:Math.max(0,Math.min(100,Number(e.target.value)||0))}}))}/></Field>
     <Field label={ar?"مستوى العلاقة الحالي":"Current relationship class"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={draft.relationship_stage??0} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,relationship_stage:Number(e.target.value)}}))}>{CLASS_NAMES.map((n,i)=><option key={i} value={i}>{n}</option>)}</select></Field>
@@ -126,7 +189,7 @@ export function MastersPage(){
    </div>
    <div className="grid gap-3 sm:grid-cols-2"><Field label={ar?"هدف Affinity":"Target Affinity level"}><Input type="number" min="0" max="100" value={draft.target_affinity_level??100} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,target_affinity_level:Math.max(0,Math.min(100,Number(e.target.value)||0))}}))}/></Field><Field label={ar?"هدف العلاقة":"Target relationship class"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={draft.target_relationship_stage??10} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,target_relationship_stage:Number(e.target.value)}}))}>{CLASS_NAMES.map((n,i)=><option key={i} value={i}>{n}</option>)}</select></Field></div>
    <div className="grid gap-2 sm:grid-cols-2"><Field label={ar?"Affinity التراكمي الحالي من اللعبة":"Current cumulative Affinity (in-game)"}><Input type="number" min="0" value={draft.affinity_points_current??0} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,affinity_points_current:Math.max(0,Number(e.target.value)||0)}}))}/></Field><Field label={ar?"Affinity التراكمي المستهدف":"Target cumulative Affinity"}><Input type="number" min="0" value={draft.affinity_points_target??0} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,affinity_points_target:Math.max(0,Number(e.target.value)||0)}}))}/></Field><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"Affinity المتبقي":"Affinity still needed"}</p><b>{nf(Math.max(0,affinityPointsTarget-affinityPointsNow))}</b><p className="text-[10px] text-muted">{ar?"أدخل القيم التراكمية الظاهرة في اللعبة لحساب عدد الهدايا بدقة.":"Enter the cumulative values shown in-game to calculate exact gift requirements."}</p></div><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"Emblems المطلوبة للعلاقة":"Relationship Emblems required"}</p><b>{nf(classEmblems)}</b><p className="text-[10px] text-muted">{ar?"حسب جدول مراحل كل ماستر؛ راجع متطلبات اللعبة قبل الصرف.":"Based on each Master's class milestones; verify in-game before spending."}</p></div></div>
-   <div className="border-t border-line pt-3"><h4 className="mb-2 font-semibold">{ar?"المهارات الأربع":"Four skills"}</h4><div className="grid gap-2 sm:grid-cols-2">{active.skills.map(s=><div key={s.id} className="rounded-xl bg-panel2 p-3"><div className="flex items-start justify-between gap-2"><b className="text-sm">{skillName(active.id,s,ar)}</b><Badge>{s.max} Lv.</Badge></div><p className="mt-1 text-xs text-muted">{s.effect}</p><p className="mt-1 text-[10px] text-muted">{ar?"تفتح عند: ":"Unlock: "}{s.unlock}</p><Field label={ar?"مستوى المهارة الحالي":"Current skill level"}><select className="h-10 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={draft.skills?.[s.id]??0} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,skills:{...draft.skills,[s.id]:Math.max(0,Math.min(s.max,Number(e.target.value)))}}}))}>{Array.from({length:s.max+1},(_,i)=><option key={i} value={i}>{i===0?(ar?"غير مفعلة":"Not learned"):"Lv. "+i}</option>)}</select></Field></div>)}</div></div>
+   <div className="border-t border-line pt-3"><h4 className="mb-2 font-semibold">{ar?"المهارات الأربع":"Four skills"}</h4><div className="grid gap-2 sm:grid-cols-2">{active.skills.map(s=><div key={s.id} className="rounded-xl bg-panel2 p-3"><div className="flex items-start justify-between gap-2"><b className="text-sm">{skillName(active.id,s,ar)}</b><Badge>{s.max} Lv.</Badge></div><p className="mt-1 text-xs text-muted">{localizedEffect(active.id,s,ar)}</p><p className="mt-1 text-[10px] text-muted">{ar?"تفتح عند: ": "Unlock: "}{ar?CLASS_NAMES_AR[CLASS_NAMES.indexOf(s.unlock)===-1?0:CLASS_NAMES.indexOf(s.unlock)]:s.unlock}</p><Field label={ar?"مستوى المهارة الحالي":"Current skill level"}><select className="h-10 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={draft.skills?.[s.id]??0} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,skills:{...draft.skills,[s.id]:Math.max(0,Math.min(s.max,Number(e.target.value)))}}}))}>{Array.from({length:s.max+1},(_,i)=><option key={i} value={i}>{i===0?(ar?"غير مفعلة":"Not learned"):"Lv. "+i}</option>)}</select></Field></div>)}</div></div>
    <div className="border-t border-line pt-3"><h4 className="mb-2 font-semibold">{ar?"أبحاث الماستر":"Master Research"}</h4><p className="mb-2 text-xs text-muted">{ar?"تُفتح عند الوصول إلى Kindred Soul. الحد الأقصى 1,000 مستوى و25,000 Master Emblems.":"Unlocks at Kindred Soul. Maximum 1,000 levels and 25,000 Master Emblems."}</p><div className="grid gap-2 sm:grid-cols-2"><Field label={ar?"مستوى البحث الحالي":"Current research level"}><Input type="number" min="0" max="1000" value={researchNow} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,research_level:Math.max(0,Math.min(1000,Number(e.target.value)||0))}}))}/></Field><Field label={ar?"هدف البحث":"Target research level"}><Input type="number" min="0" max="1000" value={draft.target_research_level??1000} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,target_research_level:Math.max(0,Math.min(1000,Number(e.target.value)||0))}}))}/></Field></div><div className="mt-2 rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"Emblems المطلوبة للبحث":"Research Emblems required"}</p><b>{nf(researchEmblems)}</b></div></div>
    <div className="flex justify-end"><Button variant="primary" disabled={mutation.isPending||!q.isSuccess||!buildingPlans.isSuccess} onClick={()=>mutation.mutate(active)}>{mutation.isPending?(ar?"جارٍ الحفظ":"Saving…"):(ar?"حفظ بيانات "+active.name:"Save "+active.name)}</Button></div>
   </Card>
