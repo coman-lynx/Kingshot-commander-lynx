@@ -40,9 +40,9 @@ function normalizedGearQuality(value: unknown, red: unknown): string | null {
 }
 
 const HERO_CATALOG: Record<string, { generation: number; troop_type: "infantry" | "cavalry" | "archers"; rarity: string }> = Object.fromEntries([
-  ["Amadeus",1,"infantry"],["Helga",1,"infantry"],["Jabel",1,"cavalry"],["Saul",1,"archers"],
-  ["Howard",1,"infantry"],["Gordon",1,"cavalry"],["Chenko",1,"cavalry"],["Fahd",1,"cavalry"],["Quinn",1,"archers"],["Diana",1,"archers"],["Amane",1,"archers"],["Yeonwoo",1,"archers"],
-  ["Forrest",1,"infantry"],["Seth",1,"infantry"],["Edwin",1,"cavalry"],["Olive",1,"archers"],
+  ["Amadeus",1,"infantry","Mythic"],["Helga",1,"infantry","Mythic"],["Jabel",1,"cavalry","Mythic"],["Saul",1,"archers","Mythic"],
+  ["Howard",1,"infantry","Epic"],["Gordon",1,"cavalry","Epic"],["Chenko",1,"cavalry","Epic"],["Fahd",1,"cavalry","Epic"],["Quinn",1,"archers","Epic"],["Diana",1,"archers","Epic"],["Amane",1,"archers","Epic"],["Yeonwoo",1,"archers","Epic"],
+  ["Forrest",1,"infantry","Rare"],["Seth",1,"infantry","Rare"],["Edwin",1,"cavalry","Rare"],["Olive",1,"archers","Rare"],
   ["Zoe",2,"infantry"],["Hilde",2,"cavalry"],["Marlin",2,"archers"],
   ["Eric",3,"infantry"],["Petra",3,"cavalry"],["Jaeger",3,"archers"],
   ["Alcar",4,"infantry"],["Margot",4,"cavalry"],["Rosa",4,"archers"],
@@ -51,10 +51,10 @@ const HERO_CATALOG: Record<string, { generation: number; troop_type: "infantry" 
   ["Charles",7,"infantry"],["Ava",7,"cavalry"],["Wee & Woo",7,"archers"],
   ["Diego",8,"infantry"],["Liz",8,"cavalry"],["Luna",8,"archers"],
   ["Lotte",9,"infantry"],["Bayar",9,"cavalry"],["Theia",9,"archers"],
-].map(([name, generation, troop]) => [heroKey(name), {
+].map(([name, generation, troop, rarity = "Mythic"]) => [heroKey(name), {
   generation: Number(generation),
   troop_type: troop as "infantry" | "cavalry" | "archers",
-  rarity: "Mythic",
+  rarity: String(rarity),
 }]));
 
 function normalizedTroopType(value: unknown): "infantry" | "cavalry" | "archers" | null {
