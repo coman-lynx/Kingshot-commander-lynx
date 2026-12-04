@@ -103,7 +103,7 @@ export function SyncPage() {
     throw new Error(message);
    }
    if(!data?.ok)throw new Error(data?.message??data?.error??"Game sync failed.");
-   return data as {status:"success"|"partial";heroes_received:number;records_received:number;arena_sync?:{applied:boolean;skipped_stale:boolean;heroes_added:number;heroes_updated:number;heroes_unmatched:number;gear_pieces_updated:number}};
+   return data as {status:"success"|"partial";heroes_received:number;records_received:number;sections?:{base:boolean;heroes:boolean;ranks:boolean;governor_gear:boolean};arena_sync?:{applied:boolean;skipped_stale:boolean;heroes_added:number;heroes_updated:number;heroes_unmatched:number;gear_pieces_updated:number};governor_gear_sync?:{applied:boolean;gear_pieces_updated:number;charms_updated:number;charms_legacy_keys_removed?:number;charms_unmapped:number;skipped_stale?:boolean;hidden?:boolean}};
   },
   onSuccess:async(data)=>{
    await Promise.all([
@@ -119,13 +119,21 @@ export function SyncPage() {
      :arena&&arena.heroes_unmatched>0
       ?(language==="ar"?` لم يتم العثور على سجل في أبطالي لـ ${arena.heroes_unmatched} من أبطال الساحة؛ لم تتم إضافتهم تلقائيًا.`:` ${arena.heroes_unmatched} Arena heroes have no matching My Heroes record, so they were not added automatically.`)
       :"";
+   const governor=data.governor_gear_sync;
+   const governorMessage=governor?.skipped_stale
+    ?(language==="ar"?" بيانات عتاد الحاكم والتمائم مؤجلة لأن نسخة المصدر قديمة.":" Governor Gear and Charms were skipped because the provider snapshot is stale.")
+    :governor?.hidden
+     ?(language==="ar"?" تفاصيل عتاد الحاكم مخفية من إعدادات اللعبة.":" Governor Gear is hidden by the game's privacy settings.")
+     :governor?.applied
+      ?(language==="ar"?` تم تحديث ${governor.gear_pieces_updated} قطعة عتاد حاكم و${governor.charms_updated} جوهرة تميمة.`:` Updated ${governor.gear_pieces_updated} Governor Gear pieces and ${governor.charms_updated} charms.`)
+      :"";
    const syncMessage=language==="ar"
     ? (arena?.skipped_stale
-      ? `تم استلام نسخة قديمة من المصدر (الأبطال: ${data.heroes_received})، لكن لم يتم تحديث أبطالك أو عتادهم. أعد المحاولة بعد تحديث بيانات MightPulse.`
-      : `تم تحديث بيانات الحساب. الأبطال المستوردون: ${data.heroes_received}.${arenaMessage}`)
+      ? `تم استلام نسخة قديمة من المصدر (الأبطال: ${data.heroes_received})، لكن لم يتم تحديث أبطالك أو عتادهم. أعد المحاولة بعد تحديث بيانات MightPulse.${governorMessage}`
+      : `تم تحديث بيانات الحساب. الأبطال المستوردون: ${data.heroes_received}.${arenaMessage}${governorMessage}`)
     : (arena?.skipped_stale
-      ? `Received a cached snapshot (${data.heroes_received} heroes), but My Heroes and gear were NOT updated. Retry after MightPulse refreshes the data.`
-      : `Account data updated. Imported heroes: ${data.heroes_received}.${arenaMessage}`);
+      ? `Received a cached snapshot (${data.heroes_received} heroes), but My Heroes and gear were NOT updated. Retry after MightPulse refreshes the data.${governorMessage}`
+      : `Account data updated. Imported heroes: ${data.heroes_received}.${arenaMessage}${governorMessage}`);
    if(arena?.skipped_stale) toast.warning(syncMessage);
    else toast.success(syncMessage);
   },

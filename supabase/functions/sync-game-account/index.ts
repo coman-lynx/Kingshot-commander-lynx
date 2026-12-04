@@ -206,6 +206,12 @@ const GOVERNOR_GEAR_PLAN_SLOTS: Record<string, string> = {
 const GOVERNOR_CHARM_TROOP_CODES: Record<string, number> = {
   cap: 2, watch: 2, coat: 1, pants: 1, belt: 3, weapon: 3,
 };
+// The planner uses charm-family keys, not Governor Gear slot keys.
+const GOVERNOR_CHARM_PLAN_KEYS: Record<string, string> = {
+  cap: "hood", watch: "charmstone",
+  coat: "cloak", pants: "breeches",
+  belt: "ring", weapon: "staff",
+};
 
 function governorCharmStepFromProviderId(value: unknown, expectedTroopCode: number): number | null {
   const match = String(value ?? "").trim().match(/^([123])(\d{2})([1-4])?$/);
@@ -245,6 +251,17 @@ async function applyGovernorGearAndCharms(
 
   const charmData = charmRecord?.data && typeof charmRecord.data === "object" ? charmRecord.data as Record<string, any> : {};
   const charmPieces = { ...(charmData.pieces ?? {}) };
+  // Remove legacy keys written by the previous incorrect slot mapping.
+  let legacyCharmKeysRemoved = 0;
+  for (const prefix of ["cap", "watch", "coat", "pants", "belt", "weapon"]) {
+    for (let slot = 1; slot <= 3; slot++) {
+      const legacyKey = prefix + "_" + slot;
+      if (Object.prototype.hasOwnProperty.call(charmPieces, legacyKey)) {
+        delete charmPieces[legacyKey];
+        legacyCharmKeysRemoved++;
+      }
+    }
+  }
 
   for (const item of items) {
     const rawSlot = String(item?.slot ?? "").trim().toLowerCase();
@@ -272,7 +289,12 @@ async function applyGovernorGearAndCharms(
         charmsUnmapped++;
         continue;
       }
-      const key = slotKey + "_" + gemSlot;
+      const charmFamily = GOVERNOR_CHARM_PLAN_KEYS[slotKey];
+      if (!charmFamily) {
+        charmsUnmapped++;
+        continue;
+      }
+      const key = charmFamily + "_" + gemSlot;
       const previous = charmPieces[key] && typeof charmPieces[key] === "object" ? charmPieces[key] : {};
       const target = Math.max(current, Math.min(90, finiteNumber(previous.target) ?? current));
       if (previous.current !== current || previous.target !== target) charmsUpdated++;
@@ -287,7 +309,7 @@ async function applyGovernorGearAndCharms(
     }, { onConflict: "account_id,category,record_name" });
     if (error) throw new Error("Could not apply MightPulse Governor Gear to its planner.");
   }
-  if (charmsUpdated > 0) {
+  if (charmsUpdated > 0 || legacyCharmKeysRemoved > 0) {
     const nextData = { ...charmData, pieces: charmPieces, updated_at: syncedAt };
     const { error } = await admin.from("account_records").upsert({
       account_id: accountId, category: "charms", record_name: "Governor Charms Plan", data: nextData,
@@ -296,9 +318,10 @@ async function applyGovernorGearAndCharms(
   }
 
   return {
-    applied: gearUpdated > 0 || charmsUpdated > 0,
+    applied: gearUpdated > 0 || charmsUpdated > 0 || legacyCharmKeysRemoved > 0,
     gear_pieces_updated: gearUpdated,
     charms_updated: charmsUpdated,
+    charms_legacy_keys_removed: legacyCharmKeysRemoved,
     charms_unmapped: charmsUnmapped,
   };
 }
