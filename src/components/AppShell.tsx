@@ -53,6 +53,7 @@ export function AppShell() {
   useEffect(() => {
     if (!user?.id || accounts.length === 0) return;
     let disposed = false;
+    const syncedAccountIds = new Set<string>();
 
     const syncAccountIfDue = async (account: typeof accounts[number]) => {
       const accountId = account.id;
@@ -77,10 +78,7 @@ export function AppShell() {
         });
         if (error) throw error;
         if (!data?.ok) throw new Error(data?.message ?? data?.error ?? "Automatic game sync failed.");
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: ["accounts", user.id] }),
-          queryClient.invalidateQueries({ predicate: query => query.queryKey.includes(accountId) }),
-        ]);
+        syncedAccountIds.add(accountId);
       } catch (error) {
         console.warn("Automatic game sync failed for account:", accountId, error instanceof Error ? error.message : error);
       } finally {
@@ -92,6 +90,14 @@ export function AppShell() {
       for (const account of accounts) {
         if (disposed || document.visibilityState !== "visible") break;
         await syncAccountIfDue(account);
+      }
+      if (!disposed && syncedAccountIds.size > 0) {
+        const syncedIds = [...syncedAccountIds];
+        syncedAccountIds.clear();
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ["accounts", user.id] }),
+          ...syncedIds.map(accountId => queryClient.invalidateQueries({ predicate: query => query.queryKey.includes(accountId) })),
+        ]);
       }
     };
     const onVisible = () => {
