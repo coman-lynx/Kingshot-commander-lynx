@@ -12,7 +12,7 @@ import AuthPage from "./pages/AuthPage";
 import OnboardingPage from "./pages/OnboardingPage";
 import DashboardPage from "./pages/DashboardPage";
 import AccountsPage from "./pages/AccountsPage";
-import { HeroesManagerPage, HeroGearPlannerPage, PetsManagerPage, TroopTrainingCalculatorPage, GovernorCharmCalculatorPage, GovernorGearCalculatorPage, BuildingsUpgradeCalculatorPage, KingdomTimelinePage, SimpleTrackerPage } from "./pages/GameModules";
+import { HeroesManagerPage, HeroGearPlannerPage, PetsManagerPage, TroopTrainingCalculatorPage, GovernorCharmCalculatorPage, GovernorGearCalculatorPage, BuildingsUpgradeCalculatorPage, KingdomTimelinePage } from "./pages/GameModules";
 import { ChangeLogPage, SettingsPage, SnapshotsPage, SyncPage } from "./pages/SystemPages";
 import { KingshotCommandPage, KingshotCommandCallbackPage } from "./pages/KingshotCommandPage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
