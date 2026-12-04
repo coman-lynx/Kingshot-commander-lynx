@@ -10,6 +10,7 @@ export const HEROES:HeroCatalogItem[] = [
 {name:"Triton",generation:6,troop:"infantry",rarity:"Mythic"},{name:"Sophia",generation:6,troop:"cavalry",rarity:"Mythic"},{name:"Yang",generation:6,troop:"archers",rarity:"Mythic"},
 {name:"Charles",generation:7,troop:"infantry",rarity:"Mythic"},{name:"Ava",generation:7,troop:"cavalry",rarity:"Mythic"},{name:"Wee & Woo",generation:7,troop:"archers",rarity:"Mythic"},
 {name:"Diego",generation:8,troop:"infantry",rarity:"Mythic"},{name:"Liz",generation:8,troop:"cavalry",rarity:"Mythic"},{name:"Luna",generation:8,troop:"archers",rarity:"Mythic"},
+{name:"Lotte",generation:9,troop:"infantry",rarity:"Mythic"},{name:"Bayar",generation:9,troop:"cavalry",rarity:"Mythic"},{name:"Theia",generation:9,troop:"archers",rarity:"Mythic"},
 ];
 export type PetCatalogItem={name:string;generation:number;maxLevel:number;skill:string};
 export const PETS:PetCatalogItem[]=[
