@@ -525,7 +525,7 @@ export function TroopTrainingCalculatorPage(){
  const totalCosts=costPerTroop.map((v:number)=>v*resultCount);
  const totalAdjusted=adjustedPerTroop*resultCount;
  const remainingSpeed=Math.max(0,rawSpeedupSeconds-totalAdjusted);
- const sourcedEventPoints=troopDataset?.event_points;const eventValues=(sourcedEventPoints?{hog:sourcedEventPoints.hall_of_governors,kvk:sourcedEventPoints.kingdom_of_power,sg:sourcedEventPoints.strongest_governor,brawl:sourcedEventPoints.alliance_brawl,officer:sourcedEventPoints.officer_project_type1??sourcedEventPoints.officer_project}:TROOP_EVENT_POINTS as any)[event] as number[];
+ const sourcedEventPoints=troopDataset?.event_points;const eventValues=(({hog:sourcedEventPoints?.hall_of_governors,kvk:sourcedEventPoints?.kingdom_of_power,sg:sourcedEventPoints?.strongest_governor,brawl:sourcedEventPoints?.alliance_brawl,officer:sourcedEventPoints?.officer_project_type1??sourcedEventPoints?.officer_project}) as any)[event] as number[]|undefined ?? (TROOP_EVENT_POINTS as any)[event] as number[];
  const hogT11Status=(event==="hog"||event==="officer")&&toTier===11?(kingdomDay.trim()===""?"unknown":Number(kingdomDay)>=225?"eligible":"locked"):"eligible";
  const eventPerTroop=hogT11Status!=="eligible"?null:operation==="promote"?eventValues[toTier-1]-eventValues[fromTier-1]:eventValues[toTier-1];
  const eventPoints=eventPerTroop===null?null:Math.max(0,eventPerTroop)*resultCount;
