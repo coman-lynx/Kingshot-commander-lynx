@@ -240,7 +240,7 @@ const HERO_GEAR_XP_COSTS=[
 ];
 export function HeroGearPlannerPage(){
  const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
- const q=useRecords(activeAccount?.id,"heroes");const records=q.data??[];
+ const q=useRecords(activeAccount?.id,"heroes");const records=q.data??[];const syncRecords=useRecords(activeAccount?.id,"game_sync");const syncedProfile=(syncRecords.data??[]).find(r=>r.record_name==="MightPulse Profile");const syncedProfileData=(syncedProfile?.data??{}) as any;const arenaLineup=Array.isArray(syncedProfileData.heroes)?syncedProfileData.heroes:[];
  const gearReference=useQuery({queryKey:["game-reference","hero-gear-calculator"],queryFn:async()=>{const {data,error}=await supabase.from("game_reference_datasets").select("dataset_key,data").in("dataset_key",["hero_gear_xp","hero_gear_mastery","hero_gear_imbuement","heroes_roster","heroes_progression"]);if(error)throw error;return Object.fromEntries((data??[]).map((row:any)=>[row.dataset_key,row.data]));}});
  const gearXPReference=gearReference.data?.hero_gear_xp;const masteryReference=gearReference.data?.hero_gear_mastery;const imbuementReference=gearReference.data?.hero_gear_imbuement;const heroRoster=(gearReference.data?.heroes_roster?.heroes??[]) as any[];const heroProgression=(gearReference.data?.heroes_progression?.heroes??[]) as any[];
  const [heroName,H]=useState("");const [slot,S]=useState("Helmet");
@@ -294,7 +294,7 @@ export function HeroGearPlannerPage(){
  const gearSummary=orderedHeroSlots(hero?.troop??"").reduce((sum:any,piece:string)=>{const savedPiece=(data.gear??[]).find((x:any)=>x.slot===piece)??{};const level=piece===slot?Number(enhancement):Number(savedPiece.enhancement??0);const masteryLevel=piece===slot?Number(mastery):Number(savedPiece.mastery??0);const value=gearStats(level,masteryLevel,piece===slot?currentEffectiveQuality:(savedPiece.rarity??"Unknown"));if(value===null){sum.unknown+=1;return sum;}if(piece==="Helmet"||piece==="Boots")sum.lethality+=value;else sum.health+=value;return sum;},{health:0,lethality:0,unknown:0});
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
  return <div className="space-y-4">
-  <div><h2 className="text-xl font-bold">{ar?"عتاد البطل":"Hero Gear"}</h2></div>
+  <div><h2 className="text-xl font-bold">{ar?"عتاد البطل":"Hero Gear"}</h2><p className="mt-1 text-xs text-muted">{ar?"الماستري لكل قطعة يُقرأ من refine_level ويُحفظ منفصلًا. المزامنة التلقائية تغطي عتاد أبطال دفاع الساحة الذي يرجعه MightPulse فقط.":"Mastery is read from refine_level and saved per gear piece. Automatic sync covers only the equipped gear on heroes returned in the MightPulse Arena defense lineup."}</p><p className="mt-1 text-[10px] text-muted">{ar?"أبطال في آخر ملف مزامنة: ":"Heroes in latest sync: "}{arenaLineup.length}{syncedProfileData.synced_at?" · "+new Date(syncedProfileData.synced_at).toLocaleString(ar?"ar-EG":"en-US"):""}</p></div>
   <Card className="space-y-3">
    <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold">{ar?"اختر البطل":"Choose hero"}</p><Badge>{ownedHeroes.length}</Badge></div>
    <div className="flex flex-wrap gap-2">{ownedHeroes.map(({hero:h})=>{const portrait=heroPortrait(h!.name);const selected=heroName===h!.name;return <button key={h!.name} type="button" title={h!.name} aria-label={h!.name} aria-pressed={selected} onClick={()=>H(h!.name)} className={`h-14 w-14 overflow-hidden rounded-xl border-2 transition-all ${selected?"border-primary ring-2 ring-primary/30":"border-line hover:border-primary/60"}`}>{portrait?<img src={portrait} alt="" loading="lazy" className="h-full w-full object-cover"/>:<span className="grid h-full w-full place-items-center bg-panel2 text-lg font-bold">{h!.name.slice(0,1)}</span>}</button>})}</div>
@@ -306,7 +306,7 @@ export function HeroGearPlannerPage(){
     {orderedHeroSlots(hero?.troop??"").map((piece)=>{const savedPiece=(data.gear??[]).find((x:any)=>x.slot===piece)??{};const level=piece===slot?Number(enhancement):Number(savedPiece.enhancement??0);const masteryLevel=piece===slot?Number(mastery):Number(savedPiece.mastery??0);const rarity=heroGearRarity(piece===slot?gearQuality:savedPiece.rarity,level,masteryLevel,ar);return <button type="button" key={piece} onClick={()=>S(piece)} className={`rounded-xl border-2 p-3 text-left transition-all ${piece===slot?"ring-2 ring-primary ring-offset-2 ring-offset-background ":""}${rarity.border} ${rarity.bg}`}>
      <div className="flex items-center justify-between"><img src={heroGearImage(hero?.troop,piece)} alt={heroGearPieceName(hero?.troop,piece,ar)} loading="lazy" className="h-12 w-12 rounded-lg object-contain"/><span className={`text-[10px] font-semibold uppercase tracking-wide ${rarity.text}`}>{rarity.label}</span></div>
      <b className="mt-2 block text-sm">{heroGearPieceName(hero?.troop,piece,ar)}</b>
-     <p className="mt-1 text-xs text-muted">+{level} · M{masteryLevel}</p>
+     <p className="mt-1 text-xs text-muted">+{level} · M{masteryLevel}{savedPiece.provider_gear_name?<span className="ms-1 text-[9px] font-semibold text-emerald-400" title={ar?"تمت مزامنة القطعة من MightPulse":"Piece synced from MightPulse"}>MP</span>:null}</p>
     </button>})}
    </div>
    <div className="grid gap-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
