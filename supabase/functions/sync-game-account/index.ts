@@ -34,7 +34,7 @@ function normalizedGearQuality(value: unknown, red: unknown): string | null {
   const quality = String(value ?? "").toLowerCase();
   const known: Record<string, string> = {
     grey: "Grey", gray: "Grey", green: "Green", blue: "Blue",
-    purple: "Purple", gold: "Gold", legendary: "Gold", red: "Red",
+    purple: "Purple", gold: "Gold", mythic: "Gold", legendary: "Gold", mythic_red: "Red", red: "Red",
   };
   return known[quality] ?? null;
 }
@@ -78,7 +78,7 @@ function mergeArenaHeroData(existingValue: unknown, providerHero: Record<string,
   if (Array.isArray(providerHero.gear) && providerHero.gear.length > 0) {
     const currentGear = Array.isArray(existing.gear) ? [...existing.gear] : [];
     for (const providerPiece of providerHero.gear) {
-      const slot = normalizedGearSlot(providerPiece?.slot ?? providerPiece?.name);
+      const slot = normalizedGearSlot(providerPiece?.slot || providerPiece?.name);
       if (!slot) continue;
       const index = currentGear.findIndex((piece: any) => normalizedGearSlot(piece?.slot) === slot);
       const oldPiece = index >= 0 ? currentGear[index] : {};
