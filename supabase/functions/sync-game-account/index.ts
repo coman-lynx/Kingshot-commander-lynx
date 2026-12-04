@@ -326,6 +326,65 @@ async function applyGovernorGearAndCharms(
   };
 }
 
+
+async function applyProviderPets(
+  admin: ReturnType<typeof createClient>,
+  accountId: string,
+  providerPets: unknown,
+  syncedAt: string,
+) {
+  const rows = Array.isArray(providerPets) ? providerPets
+    : providerPets && typeof providerPets === "object" ? [providerPets as Record<string, any>] : [];
+  if (!rows.length) return { status: "not_provided", updated: 0, unmatched: 0 };
+
+  const { data: savedPets, error } = await admin.from("account_records")
+    .select("id,record_name,data").eq("account_id", accountId).eq("category", "pets");
+  if (error) throw new Error("Could not load saved pet records.");
+  const catalog: Record<string, { generation: number; maxLevel: number }> = {
+    graywolf:{generation:1,maxLevel:50}, lynx:{generation:1,maxLevel:60},
+    bison:{generation:1,maxLevel:60}, cheetah:{generation:2,maxLevel:70},
+    moose:{generation:2,maxLevel:70}, lion:{generation:3,maxLevel:80},
+    grizzlybear:{generation:3,maxLevel:80}, giantrhino:{generation:4,maxLevel:100},
+    mightybison:{generation:4,maxLevel:100}, alphablackpanther:{generation:5,maxLevel:100},
+    greatmoose:{generation:5,maxLevel:100}, regalwhitelion:{generation:6,maxLevel:100},
+    ironcladwarelephant:{generation:6,maxLevel:100}, ironcladwarbear:{generation:7,maxLevel:100},
+  };
+  const keyOf = (value: unknown) => String(value ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const byName = new Map((savedPets ?? []).map((record: any) => [keyOf(record.record_name), record]));
+  let updated = 0, unmatched = 0;
+  for (const row of rows) {
+    const name = String(row?.name ?? row?.pet_name ?? "").trim();
+    const key = keyOf(name);
+    const spec = catalog[key];
+    if (!spec) { unmatched++; continue; }
+    const old = byName.get(key) as any;
+    const previous = old?.data && typeof old.data === "object" ? old.data : {};
+    const next: Record<string, any> = {
+      ...previous, pet_name: name, generation: spec.generation, max_level: spec.maxLevel,
+      auto_sync_source: "MightPulse", auto_synced_at: syncedAt,
+    };
+    const level = finiteNumber(row.level ?? row.lv);
+    if (level !== null && Number.isInteger(level) && level >= 0 && level <= spec.maxLevel) next.level = level;
+    const breakthrough = finiteNumber(row.breakthrough_level ?? row.break_lv);
+    if (breakthrough !== null && Number.isInteger(breakthrough) && breakthrough >= 0 && breakthrough <= 10) next.breakthrough_level = breakthrough;
+    const skill = finiteNumber(row.skill_level ?? row.use_skill_lv ?? row.use_skill_info?.use_skill_lv);
+    if (skill !== null && Number.isInteger(skill) && skill >= 0 && skill <= 10) next.skill_level = skill;
+    if (typeof row.is_unlock === "boolean") { next.unlocked = row.is_unlock; next.owned = row.is_unlock; }
+    else if (typeof row.unlocked === "boolean") { next.unlocked = row.unlocked; next.owned = row.unlocked; }
+    if (row.attr !== undefined) next.attributes = row.attr;
+    if (row.wash_attr !== undefined) next.refined_attributes = row.wash_attr;
+    if (row.pet_domestication_info !== undefined) next.domestication_info = row.pet_domestication_info;
+    if (row.use_skill_info !== undefined) next.skill_info = row.use_skill_info;
+    const payload = { account_id: accountId, category: "pets", record_name: name, data: next };
+    const result = old
+      ? await admin.from("account_records").update({ record_name: name, data: next }).eq("id", old.id).eq("account_id", accountId).eq("category", "pets")
+      : await admin.from("account_records").insert(payload);
+    if (result.error) throw new Error("Could not save automatically synced pet data.");
+    updated++;
+  }
+  return { status: updated ? "synced" : "no_matches", updated, unmatched };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
@@ -433,6 +492,8 @@ Deno.serve(async (req: Request) => {
     const heroes = Array.isArray(payload?.heroes) ? payload.heroes : [];
     const ranks = payload?.ranks ?? null;
     const governorGear = payload?.gov_gear ?? null;
+    // Per-pet details are not currently part of MightPulse documented sections; consume them only if provider supplies them.
+    const providerPets = payload?.pets ?? payload?.pet_info ?? payload?.pet ?? null;
     const hasBase = Object.keys(player).length > 0;
     if (!hasBase && !heroes.length && !ranks && !governorGear) {
       await finish("partial", "empty_provider_payload", "MightPulse returned no player sections.", { provider: "MightPulse", fresh: payload?.fresh ?? null, refresh: payload?.refresh ?? null });
@@ -530,6 +591,9 @@ Deno.serve(async (req: Request) => {
     const governorGearSync = canApplyArenaData && governorGear?.hidden !== true && Array.isArray(governorGear?.items)
       ? await applyGovernorGearAndCharms(admin, account.id, governorGear, profileData.synced_at)
       : { applied: false, gear_pieces_updated: 0, charms_updated: 0, charms_unmapped: 0, skipped_stale: !canApplyArenaData, hidden: governorGear?.hidden === true };
+    const petSync = canApplyArenaData && providerPets !== null
+      ? await applyProviderPets(admin, account.id, providerPets, profileData.synced_at)
+      : { status: "not_provided_by_provider", updated: 0, unmatched: 0 };
     const { data: savedHeroes, error: savedHeroesError } = await admin
       .from("account_records")
       .select("id,record_name,data")
@@ -623,11 +687,11 @@ Deno.serve(async (req: Request) => {
       cached_at: payload?.cached_at ?? null, age_seconds: payload?.age_seconds ?? null,
       refresh: payload?.refresh ?? null, heroes_received: heroes.length,
       arena_sync: arenaSync, governor_gear_sync: governorGearSync, governor_gear_hidden: governorGear?.hidden === true,
-      pet_power_sync: petPowerSync,
+      pet_power_sync: petPowerSync, pet_sync: petSync,
     }, received);
     return json({
       ok: true, status: complete ? "success" : "partial", sections,
-      heroes_received: heroes.length, arena_sync: arenaSync, governor_gear_sync: governorGearSync, pet_power_sync: petPowerSync,
+      heroes_received: heroes.length, arena_sync: arenaSync, governor_gear_sync: governorGearSync, pet_power_sync: petPowerSync, pet_sync: petSync,
       fresh: payload?.fresh ?? null, cached_at: payload?.cached_at ?? null,
       age_seconds: payload?.age_seconds ?? null, refresh: payload?.refresh ?? null,
       records_received: received,
