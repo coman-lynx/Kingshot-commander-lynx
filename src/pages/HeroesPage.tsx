@@ -52,6 +52,7 @@ export default function HeroesPage() {
   e.preventDefault();
   const skills={skill_1:optionalNumber(draft.skill_1),skill_2:optionalNumber(draft.skill_2),skill_3:optionalNumber(draft.skill_3),skill_4:optionalNumber(draft.skill_4)};
   const data={
+   ...((editing?.data??{}) as Record<string,unknown>),
    hero_name:draft.hero_name.trim(),
    troop_type:draft.troop_type||null,
    generation:optionalNumber(draft.generation),
