@@ -39,6 +39,85 @@ function normalizedGearQuality(value: unknown, red: unknown): string | null {
   return known[quality] ?? null;
 }
 
+const HERO_CATALOG: Record<string, { generation: number; troop_type: "infantry" | "cavalry" | "archers"; rarity: string }> = Object.fromEntries([
+  ["Amadeus",1,"infantry"],["Helga",1,"infantry"],["Jabel",1,"cavalry"],["Saul",1,"archers"],
+  ["Howard",1,"infantry"],["Gordon",1,"cavalry"],["Chenko",1,"cavalry"],["Fahd",1,"cavalry"],["Quinn",1,"archers"],["Diana",1,"archers"],["Amane",1,"archers"],["Yeonwoo",1,"archers"],
+  ["Forrest",1,"infantry"],["Seth",1,"infantry"],["Edwin",1,"cavalry"],["Olive",1,"archers"],
+  ["Zoe",2,"infantry"],["Hilde",2,"cavalry"],["Marlin",2,"archers"],
+  ["Eric",3,"infantry"],["Petra",3,"cavalry"],["Jaeger",3,"archers"],
+  ["Alcar",4,"infantry"],["Margot",4,"cavalry"],["Rosa",4,"archers"],
+  ["Long Fei",5,"infantry"],["Thrud",5,"cavalry"],["Vivian",5,"archers"],
+  ["Triton",6,"infantry"],["Sophia",6,"cavalry"],["Yang",6,"archers"],
+  ["Charles",7,"infantry"],["Ava",7,"cavalry"],["Wee & Woo",7,"archers"],
+  ["Diego",8,"infantry"],["Liz",8,"cavalry"],["Luna",8,"archers"],
+  ["Lotte",9,"infantry"],["Bayar",9,"cavalry"],["Theia",9,"archers"],
+].map(([name, generation, troop]) => [heroKey(name), {
+  generation: Number(generation),
+  troop_type: troop as "infantry" | "cavalry" | "archers",
+  rarity: "Mythic",
+}]));
+
+function normalizedTroopType(value: unknown): "infantry" | "cavalry" | "archers" | null {
+  const raw = String(value ?? "").toLowerCase();
+  if (raw.includes("infantry")) return "infantry";
+  if (raw.includes("cavalry")) return "cavalry";
+  if (raw.includes("archer")) return "archers";
+  const code = finiteNumber(value);
+  if (code === 1) return "infantry";
+  if (code === 2) return "cavalry";
+  if (code === 3) return "archers";
+  return null;
+}
+
+function createArenaHeroData(providerHero: Record<string, any>, syncedAt: string, displayOrder: number) {
+  const name = String(providerHero.name ?? "").trim();
+  const catalog = HERO_CATALOG[heroKey(name)];
+  const firstGear = Array.isArray(providerHero.gear) ? providerHero.gear[0] : null;
+  const troopType = normalizedTroopType(
+    providerHero.troop_type ?? providerHero.troop_label ?? providerHero.troop ??
+    firstGear?.troop_label ?? firstGear?.troop
+  ) ?? catalog?.troop_type ?? null;
+  const generationValue = finiteNumber(providerHero.generation);
+  const generation = generationValue !== null && Number.isInteger(generationValue) && generationValue > 0
+    ? generationValue : catalog?.generation ?? null;
+  const starsValue = finiteNumber(providerHero.stars);
+  const starValue = finiteNumber(providerHero.star);
+  const stars = starsValue !== null && Number.isInteger(starsValue) && starsValue >= 0 && starsValue <= 5
+    ? starsValue
+    : starValue !== null && Number.isInteger(starValue) && starValue >= 0 && starValue <= 5 ? starValue : null;
+  const levelValue = finiteNumber(providerHero.level);
+  const level = levelValue !== null && Number.isInteger(levelValue) && levelValue >= 0 && levelValue <= 80 ? levelValue : null;
+  const weaponValue = finiteNumber(providerHero.exclusive_gear_level ?? providerHero.exclusive_gear?.level);
+  const weaponLevel = weaponValue !== null && Number.isInteger(weaponValue) && weaponValue >= 0 && weaponValue <= 10 ? weaponValue : null;
+  const skillValues = [0, 1, 2, 3].map((index) => {
+    const value = finiteNumber(providerHero.skill_levels?.[index]?.level);
+    return value !== null && Number.isInteger(value) && value >= 1 && value <= 5 ? value : null;
+  });
+  const base: Record<string, any> = {
+    hero_name: name,
+    troop_type: troopType,
+    generation,
+    rarity: typeof providerHero.rarity === "string" ? providerHero.rarity : catalog?.rarity ?? null,
+    stars,
+    level,
+    hero_level: level,
+    star_stage: starValue !== null && Number.isInteger(starValue) && starValue >= 0 && starValue <= 30
+      ? starValue : stars === null ? null : stars * 6,
+    skills: {
+      skill_1: skillValues[0], skill_2: skillValues[1],
+      skill_3: skillValues[2], skill_4: skillValues[3],
+    },
+    exclusive_weapon_level: weaponLevel,
+    weapon_level: weaponLevel,
+    notes: "",
+    display_order: displayOrder,
+    gear: [],
+    stats: { attack: null, health: null, defense: null, lethality: null },
+    provider_hero_id: providerHero.id ?? null,
+  };
+  return mergeArenaHeroData(base, providerHero, syncedAt);
+}
+
 function mergeArenaHeroData(existingValue: unknown, providerHero: Record<string, any>, syncedAt: string) {
   const existing = existingValue && typeof existingValue === "object" ? existingValue as Record<string, any> : {};
   const next: Record<string, any> = { ...existing };
@@ -46,7 +125,10 @@ function mergeArenaHeroData(existingValue: unknown, providerHero: Record<string,
   const stars = finiteNumber(providerHero.stars ?? providerHero.star);
   const weaponLevel = finiteNumber(providerHero.exclusive_gear_level ?? providerHero.exclusive_gear?.level);
 
-  if (level !== null && Number.isInteger(level) && level >= 0 && level <= 80) next.hero_level = level;
+  if (level !== null && Number.isInteger(level) && level >= 0 && level <= 80) {
+    next.hero_level = level;
+    next.level = level;
+  }
   if (stars !== null && Number.isInteger(stars) && stars >= 0 && stars <= 5) {
     const existingStage = finiteNumber(existing.star_stage);
     if (existingStage === null || existingStage % 6 === 0) {
@@ -58,7 +140,10 @@ function mergeArenaHeroData(existingValue: unknown, providerHero: Record<string,
       next.provider_stars = stars;
     }
   }
-  if (weaponLevel !== null && Number.isInteger(weaponLevel) && weaponLevel >= 0 && weaponLevel <= 10) next.weapon_level = weaponLevel;
+  if (weaponLevel !== null && Number.isInteger(weaponLevel) && weaponLevel >= 0 && weaponLevel <= 10) {
+    next.weapon_level = weaponLevel;
+    next.exclusive_weapon_level = weaponLevel;
+  }
 
   if (Array.isArray(providerHero.skill_levels) && providerHero.skill_levels.length > 0) {
     const oldSkills = Array.isArray(existing.skills)
@@ -262,8 +347,11 @@ Deno.serve(async (req: Request) => {
     const savedHeroesByName = new Map<string, any>();
     for (const record of savedHeroes ?? []) savedHeroesByName.set(heroKey(record.record_name), record);
     let arenaHeroesUpdated = 0;
+    let arenaHeroesAdded = 0;
     let arenaHeroesUnmatched = 0;
     let arenaGearPiecesUpdated = 0;
+    let nextDisplayOrder = (savedHeroes ?? []).reduce((max: number, record: any) =>
+      Math.max(max, finiteNumber(record.data?.display_order) ?? -1), -1) + 1;
 
     for (const hero of heroes) {
       const heroName = typeof hero?.name === "string" ? hero.name : "";
@@ -280,10 +368,21 @@ Deno.serve(async (req: Request) => {
       received++;
 
       if (!canApplyArenaData) continue;
-      const savedHero = savedHeroesByName.get(heroKey(heroName)) as any;
+      let savedHero = savedHeroesByName.get(heroKey(heroName)) as any;
       if (!savedHero) {
-        arenaHeroesUnmatched++;
-        continue;
+        const newData = createArenaHeroData(hero, profileData.synced_at, nextDisplayOrder++);
+        const { data: insertedHero, error: insertHeroError } = await admin.from("account_records").upsert({
+          account_id: account.id,
+          category: "heroes",
+          record_name: heroName,
+          data: newData,
+        }, { onConflict: "account_id,category,record_name" })
+          .select("id,record_name,data")
+          .single();
+        if (insertHeroError || !insertedHero) throw new Error("Could not automatically add a new Arena hero to My Heroes.");
+        savedHero = insertedHero;
+        savedHeroesByName.set(heroKey(heroName), savedHero);
+        arenaHeroesAdded++;
       }
 
       const previousGear = Array.isArray(savedHero.data?.gear) ? savedHero.data.gear : [];
@@ -314,8 +413,9 @@ Deno.serve(async (req: Request) => {
     }
 
     const arenaSync = {
-      applied: canApplyArenaData && arenaHeroesUpdated > 0,
+      applied: canApplyArenaData && (arenaHeroesAdded > 0 || arenaHeroesUpdated > 0),
       skipped_stale: !canApplyArenaData,
+      heroes_added: arenaHeroesAdded,
       heroes_updated: arenaHeroesUpdated,
       heroes_unmatched: arenaHeroesUnmatched,
       gear_pieces_updated: arenaGearPiecesUpdated,
