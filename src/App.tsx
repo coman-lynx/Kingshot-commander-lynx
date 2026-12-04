@@ -39,7 +39,6 @@ const routeTree = rootRoute.addChildren([
  createRoute({getParentRoute:()=>rootRoute,path:"/truegold",component:()=> <BuildingsUpgradeCalculatorPage modeOnly="truegold"/>}),
  createRoute({getParentRoute:()=>rootRoute,path:"/research",component:ResearchPlannerPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/training-calculator",component:TroopTrainingCalculatorPage}),
- createRoute({getParentRoute:()=>rootRoute,path:"/resources",component:()=> <SimpleTrackerPage category="resources" titleKey="resources"/>}),
 
  createRoute({getParentRoute:()=>rootRoute,path:"/formations",component:FormationBuilderPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/mystery-trials",component:MysticTrialsPlannerPage}),
