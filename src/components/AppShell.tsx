@@ -86,10 +86,43 @@ export function AppShell() {
       }
     };
 
+    const syncKingshotCommandIfDue = async (account: typeof accounts[number]) => {
+      if (disposed || document.visibilityState !== "visible") return;
+      const key = "kingshotcommand:" + account.id;
+      if (autoSyncInFlight.has(key)) return;
+      const lastAttempt = autoSyncLastAttempt.get(key) ?? 0;
+      if (Date.now() - lastAttempt < 10 * 60 * 1000) return;
+      autoSyncLastAttempt.set(key, Date.now());
+      autoSyncInFlight.add(key);
+      try {
+        const { data: connection, error: connectionError } = await supabase
+          .from("external_oauth_connections")
+          .select("last_synced_at")
+          .eq("account_id", account.id)
+          .eq("provider", "kingshotcommand")
+          .maybeSingle();
+        if (connectionError) throw connectionError;
+        if (!connection) return;
+        const lastSyncAt = connection.last_synced_at ? Date.parse(connection.last_synced_at) : 0;
+        if (lastSyncAt && Date.now() - lastSyncAt < 2 * 60 * 60 * 1000) return;
+        const { data, error } = await supabase.functions.invoke("kingshotcommand-oauth", {
+          body: { action: "sync", account_id: account.id },
+        });
+        if (error) throw error;
+        if (!data?.ok) throw new Error(data?.error ?? "KingshotCommand inventory sync failed.");
+        syncedAccountIds.add(account.id);
+      } catch (error) {
+        console.warn("Automatic KingshotCommand sync failed for account:", account.id, error instanceof Error ? error.message : error);
+      } finally {
+        autoSyncInFlight.delete(key);
+      }
+    };
+
     const syncAllLinkedAccounts = async () => {
       for (const account of accounts) {
         if (disposed || document.visibilityState !== "visible") break;
         await syncAccountIfDue(account);
+        await syncKingshotCommandIfDue(account);
       }
       if (!disposed && syncedAccountIds.size > 0) {
         const syncedIds = [...syncedAccountIds];
