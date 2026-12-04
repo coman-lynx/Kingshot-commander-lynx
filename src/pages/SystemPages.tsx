@@ -102,7 +102,7 @@ export function SyncPage() {
     throw new Error(message);
    }
    if(!data?.ok)throw new Error(data?.message??data?.error??"Game sync failed.");
-   return data as {status:"success"|"partial";heroes_received:number;records_received:number};
+   return data as {status:"success"|"partial";heroes_received:number;records_received:number;arena_sync?:{applied:boolean;skipped_stale:boolean;heroes_updated:number;heroes_unmatched:number;gear_pieces_updated:number}};
   },
   onSuccess:async(data)=>{
    await Promise.all([
@@ -150,7 +150,7 @@ export function SyncPage() {
     <span className="text-muted">{language==="ar"?"آخر تحديث":"Last update"}</span>
     <span className="text-right">{latest?.finished_at?new Date(latest.finished_at).toLocaleString(language==="ar"?"ar-EG":"en-US"):(language==="ar"?"لا يوجد":"—")}</span>
    </div>
-   <p className="text-xs leading-5 text-muted">{language==="ar"?"يتم استيراد البيانات المتاحة فقط، وتظل بياناتك اليدوية كما هي.":"Only available game data is imported. Your manually entered data stays unchanged."}</p>
+   <p className="text-xs leading-5 text-muted">{language==="ar"?"تُزامَن بيانات أبطال فريق دفاع الساحة تلقائيًا مع سجلات أبطالك وعتادهم المطابق. القيم غير المتاحة لا تُستبدل، وأهداف التطوير اليدوية تظل محفوظة.":"Arena defense-team heroes are synced into matching My Heroes and Hero Gear records. Missing source values are not overwritten, and manual upgrade targets are preserved."}</p>
   </Card>
   {importedProfile.data?.data&&(()=>{
    const profile=importedProfile.data.data;
