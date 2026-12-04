@@ -1008,7 +1008,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
   if(!Number.isInteger(currentIndex)||!Number.isInteger(targetIndex)||currentIndex<0||targetIndex<currentIndex||targetIndex>stageRows.length)return null;
   const rows=stageRows.filter((r:any)=>r.stage_index>currentIndex&&r.stage_index<=targetIndex);
   const out:any={};for(const key of resourceKeys){const values=rows.map((r:any)=>r[key]);out[key]={value:values.reduce((sum:number,v:any)=>sum+(typeof v==="number"?v:0),0),incomplete:values.some((v:any)=>typeof v!=="number")};}
-  out.from=current;out.to=target;out.steps=rows.length;out.note=name==="Command Center"&&sharedBuildingSteps.validation?.command_center_tempered_conflict?(ar?"توجد ملاحظة تحقق على تكلفة الذهب المعالج لهذا المبنى؛ راجع اللعبة قبل الصرف.":"There is a validation note for this building’s tempered Truegold cost; confirm in-game before spending."): "";
+  out.from=current;out.to=target;out.steps=rows.length;out.note=name==="Command Center"&&sharedBuildingSteps.validation?.command_center_tempered_conflict?(ar?"اختلاف بين المراجع: الحاسبة تستخدم 4 ذهب معالج في TG6 و6 في TG7، بينما مصدران آخران يعرضان 5 و7. راجع معاينة اللعبة قبل الصرف.":"Source conflict: this calculator uses 4 Tempered Truegold at TG6 and 6 at TG7; two other references show 5 and 7. Confirm the in-game preview before spending."): "";
   applyBonuses(out);out.time.value=rows.reduce((sum:number,r:any)=>sum+Math.max(0,(Number(r.time)||0)/(1+totalSpeed/100)-panArchitectHours*3600),0);return out;
  };
  const normalResults=BUILDING_ORDER.map(name=>({name,result:calculateNormal(name)})).filter(x=>x.result);
