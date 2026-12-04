@@ -168,7 +168,7 @@ function mergeArenaHeroData(existingValue: unknown, providerHero: Record<string,
       const index = currentGear.findIndex((piece: any) => normalizedGearSlot(piece?.slot) === slot);
       const oldPiece = index >= 0 ? currentGear[index] : {};
       const rawEnhancement = finiteNumber(providerPiece?.enhancement_level ?? providerPiece?.gear_level);
-      const rawMastery = finiteNumber(providerPiece?.refine_level);
+      const rawMastery = finiteNumber(providerPiece?.refine_level ?? providerPiece?.mastery_level ?? providerPiece?.mastery);
       const enhancement = rawEnhancement !== null && Number.isInteger(rawEnhancement) && rawEnhancement >= 0 && rawEnhancement <= 200 ? rawEnhancement : null;
       const mastery = rawMastery !== null && Number.isInteger(rawMastery) && rawMastery >= 0 && rawMastery <= 20 ? rawMastery : null;
       const quality = normalizedGearQuality(providerPiece?.quality_key ?? providerPiece?.quality_label, providerPiece?.red);
@@ -632,6 +632,7 @@ Deno.serve(async (req: Request) => {
     let arenaHeroesAdded = 0;
     let arenaHeroesUnmatched = 0;
     let arenaGearPiecesUpdated = 0;
+    let arenaMasteryPiecesUpdated = 0;
     let nextDisplayOrder = (savedHeroes ?? []).reduce((max: number, record: any) =>
       Math.max(max, finiteNumber(record.data?.display_order) ?? -1), -1) + 1;
 
@@ -666,8 +667,10 @@ Deno.serve(async (req: Request) => {
         savedHero = insertedHero;
         savedHeroesByName.set(heroKey(heroName), savedHero);
         arenaHeroesAdded++;
-        arenaGearPiecesUpdated += (Array.isArray(newData.gear) ? newData.gear : [])
-          .filter((piece: any) => !!normalizedGearSlot(piece?.slot) && !!piece?.provider_gear_name).length;
+        const newSyncedGear = (Array.isArray(newData.gear) ? newData.gear : [])
+          .filter((piece: any) => !!normalizedGearSlot(piece?.slot) && !!piece?.provider_gear_name);
+        arenaGearPiecesUpdated += newSyncedGear.length;
+        arenaMasteryPiecesUpdated += newSyncedGear.filter((piece: any) => finiteNumber(piece?.mastery) !== null).length;
       }
 
       const previousGear = Array.isArray(savedHero.data?.gear) ? savedHero.data.gear : [];
@@ -679,6 +682,13 @@ Deno.serve(async (req: Request) => {
           const before = previousGear.find((oldPiece: any) => normalizedGearSlot(oldPiece?.slot) === slot);
           return !!slot && !!piece?.provider_gear_name &&
             (before?.enhancement !== piece?.enhancement || before?.mastery !== piece?.mastery || before?.rarity !== piece?.rarity);
+        })
+        .map((piece: any) => normalizedGearSlot(piece.slot)));
+      const changedMasterySlots = new Set(nextGear
+        .filter((piece: any) => {
+          const slot = normalizedGearSlot(piece?.slot);
+          const before = previousGear.find((oldPiece: any) => normalizedGearSlot(oldPiece?.slot) === slot);
+          return !!slot && !!piece?.provider_gear_name && before?.mastery !== piece?.mastery && finiteNumber(piece?.mastery) !== null;
         })
         .map((piece: any) => normalizedGearSlot(piece.slot)));
       const previousComparable = { ...(savedHero.data ?? {}) };
@@ -695,6 +705,7 @@ Deno.serve(async (req: Request) => {
       if (heroUpdateError) throw new Error("Could not apply synced Arena hero data.");
       arenaHeroesUpdated++;
       arenaGearPiecesUpdated += changedGearSlots.size;
+      arenaMasteryPiecesUpdated += changedMasterySlots.size;
     }
 
     const arenaSync = {
@@ -704,6 +715,7 @@ Deno.serve(async (req: Request) => {
       heroes_updated: arenaHeroesUpdated,
       heroes_unmatched: arenaHeroesUnmatched,
       gear_pieces_updated: arenaGearPiecesUpdated,
+      mastery_pieces_updated: arenaMasteryPiecesUpdated,
     };
     const sections = { base: hasBase, heroes: heroes.length > 0, ranks: !!ranks, governor_gear: !!governorGear };
     const complete = Object.values(sections).every(Boolean) && canApplyArenaData;
