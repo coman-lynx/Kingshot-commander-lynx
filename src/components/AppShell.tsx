@@ -1,6 +1,8 @@
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useAppContext } from "../lib/app-context";
 import { supabase } from "../lib/supabase";
+import { signOutUser } from "../lib/auth-flow.js";
+import { toast } from "sonner";
 import { Badge, Button } from "./ui";
 import {
   LayoutDashboard, Users, Swords, Shield, Gem, Coins, PawPrint, Building2, FlaskConical,
@@ -45,7 +47,13 @@ export function AppShell() {
     document.documentElement.dir = next === "ar" ? "rtl" : "ltr";
     setLanguage(next);
   };
-  const signOut = async () => { await supabase.auth.signOut(); };
+  const signOut = async () => {
+    try {
+      await signOutUser(supabase.auth);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t("error"));
+    }
+  };
   const links = nav.map(({ to, key, icon: Icon }) => (
     <Link key={to} to={to} activeOptions={{exact:to==="/"}}
       activeProps={{className:"nav-link nav-link-active"}}
