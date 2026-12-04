@@ -321,8 +321,8 @@ Deno.serve(async (req: Request) => {
       gear_pieces_updated: arenaGearPiecesUpdated,
     };
     const sections = { base: hasBase, heroes: heroes.length > 0, ranks: !!ranks, governor_gear: !!governorGear };
-    const complete = Object.values(sections).every(Boolean);
-    await finish(complete ? "success" : "partial", null, null, {
+    const complete = Object.values(sections).every(Boolean) && canApplyArenaData;
+    await finish(complete ? "success" : "partial", canApplyArenaData ? null : "provider_stale_cache", canApplyArenaData ? null : "MightPulse returned cached data; Arena hero sync was skipped.", {
       provider: "MightPulse", sections, fresh: payload?.fresh ?? null,
       cached_at: payload?.cached_at ?? null, age_seconds: payload?.age_seconds ?? null,
       refresh: payload?.refresh ?? null, heroes_received: heroes.length,
