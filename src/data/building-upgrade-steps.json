@@ -3918,7 +3918,7 @@
         "stone": 5800000,
         "iron": 1400000,
         "truegold": 20,
-        "tempered": 5,
+        "tempered": 4,
         "time_seconds": 155520,
         "power": null,
         "requirements": "Town Center TG Lv. 6. Embassy TG Lv. 6",
@@ -4014,7 +4014,7 @@
         "stone": 6500000,
         "iron": 1600000,
         "truegold": 24,
-        "tempered": 7,
+        "tempered": 6,
         "time_seconds": 186600,
         "power": null,
         "requirements": "Town Center TG Lv. 7. Embassy TG Lv. 7",
@@ -8557,8 +8557,8 @@
         0,
         0,
         0,
-        13,
-        19,
+        12,
+        18,
         24
       ],
       "Infirmary": [
@@ -8613,18 +8613,20 @@
       ]
     },
     "total_truegold": 29927,
-    "total_tempered_toolbox_primary": 906,
-    "total_tempered_kingshot_net_alternative": 904,
     "command_center_tempered_conflict": {
       "TG6": {
-        "toolbox_and_kingshotdata": 5,
-        "kingshot_net_and_mastery": 4
+        "selected_kingshot_net_and_mastery": 4,
+        "alternative_toolbox_and_kingshotdata": 5
       },
       "TG7": {
-        "toolbox_and_kingshotdata": 7,
-        "kingshot_net_and_mastery": 6
-      }
+        "selected_kingshot_net_and_mastery": 6,
+        "alternative_toolbox_and_kingshotdata": 7
+      },
+      "selected_values": "Kingshot.net + KingshotMastery",
+      "note": "The calculator uses 4 at TG6 and 6 at TG7. Two other references list 5 and 7; verify the in-game preview before spending."
     },
-    "record_count": 556
+    "record_count": 556,
+    "total_tempered_kingshot_net_primary": 904,
+    "total_tempered_toolbox_alternative": 906
   }
 }
