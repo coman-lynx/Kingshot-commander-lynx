@@ -1,0 +1,1 @@
+grant execute on function public.delete_kingshotcommand_connection(uuid,uuid) to service_role;

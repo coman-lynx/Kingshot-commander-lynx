@@ -43,6 +43,37 @@ function parseToolResult(result: any) {
   }
   return result?.result ?? result;
 }
+async function initializeAccountMcp(accessToken: string) {
+  const headers = {
+    "Authorization": `Bearer ${accessToken}`,
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream",
+    "MCP-Protocol-Version": PROTOCOL,
+  };
+  const initialized = await fetch(API + "/mcp/account", {
+    method: "POST", headers,
+    body: JSON.stringify({
+      jsonrpc: "2.0", id: 0, method: "initialize",
+      params: { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: "Kingshot Commander Lynx", version: "1.0.0" } },
+    }),
+  });
+  const initBody = await initialized.json();
+  if (!initialized.ok || initBody?.error) throw new Error(initBody?.error?.message || "mcp_initialize_failed");
+  await fetch(API + "/mcp/account", {
+    method: "POST", headers,
+    body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }),
+  });
+  const listed = await fetch(API + "/mcp/account", {
+    method: "POST", headers,
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+  });
+  const listBody = await listed.json();
+  if (!listed.ok || listBody?.error) throw new Error(listBody?.error?.message || "mcp_tools_list_failed");
+  const names = new Set((listBody?.result?.tools ?? []).map((tool: any) => tool.name));
+  for (const name of ["get_my_profile", "get_my_goals", "get_my_inventory"]) {
+    if (!names.has(name)) throw new Error("kingshotcommand_tool_unavailable:" + name);
+  }
+}
 async function callAccountTool(accessToken: string, name: string) {
   const response = await fetch(API + "/mcp/account", {
     method: "POST",
