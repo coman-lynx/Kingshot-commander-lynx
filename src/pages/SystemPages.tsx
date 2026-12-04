@@ -182,12 +182,34 @@ export function SyncPage() {
     [language==="ar"?"ترتيب الهجرة":"Migrant rank",ranks.migrant_rank!=null?"#"+ranks.migrant_rank:null],
    ].filter(item=>item[1]!==null&&item[1]!==undefined);
    const boards=Array.isArray(ranks.leaderboards)?ranks.leaderboards:[];
+   const governorGear=profile.gov_gear??null;
+   const governorGearItems=Array.isArray(governorGear?.items)?governorGear.items:[];
+   const governorCharms=Array.isArray(profile.gov_charms)?profile.gov_charms:governorGearItems.flatMap((item:any)=>Array.isArray(item.gems)?item.gems.map((gem:any)=>({...gem,governor_gear_name:item.name??item.slot??null})):[]);
    return <Card className="space-y-4 p-4 sm:p-5">
     <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-bold">{language==="ar"?"البيانات المستوردة":"Imported account data"}</h3><p className="mt-1 text-xs text-muted">{language==="ar"?"ملخص القراءة من اللعبة":"Read-only game profile summary"}</p></div><Badge>{profile.fresh?(language==="ar"?"حديثة":"Fresh"):(language==="ar"?"من الذاكرة المؤقتة":"Cached")}</Badge></div>
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{stats.map(([label,value])=><div key={String(label)} className="rounded-xl bg-panel2 p-3"><p className="text-[10px] text-muted">{label}</p><p className="mt-1 break-words text-sm font-bold tabular-nums">{typeof value==="number"?value.toLocaleString():String(value)}</p></div>)}</div>
     {alliance.name&&<div className="rounded-xl border border-line p-3 text-sm"><span className="text-muted">{language==="ar"?"التحالف: ":"Alliance: "}</span><strong>{alliance.name}</strong>{alliance.abbr?" ("+alliance.abbr+")":""}{alliance.rank_label?" · "+alliance.rank_label:""}</div>}
     {boards.length>0&&<div><p className="mb-2 text-xs font-semibold text-muted">{language==="ar"?"تصنيفات المملكة":"Kingdom leaderboards"}</p><div className="grid gap-2 sm:grid-cols-2">{boards.map((item:any,index:number)=><div key={item.rank_type??index} className="flex items-center justify-between gap-2 rounded-lg bg-panel2/70 px-3 py-2 text-xs"><span>{item.name}</span><strong className="shrink-0">{item.kingdom_rank_label??(item.kingdom_rank!=null?"#"+item.kingdom_rank:"—")}</strong></div>)}</div></div>}
-    {profile.gov_gear?.hidden&&<p className="text-xs text-muted">{language==="ar"?"تفاصيل Governor Gear مخفية من إعدادات الحساب داخل اللعبة.":"Governor Gear details are hidden by the player’s in-game privacy settings."}</p>}
+    <div className="space-y-3 border-t border-line pt-4">
+     <div className="flex flex-wrap items-center justify-between gap-2"><div><h4 className="font-bold">{language==="ar"?"عتاد الحاكم والتمائم":"Governor Gear & Charms"}</h4><p className="mt-1 text-xs text-muted">{language==="ar"?"قراءة مباشرة من قسم gov_gear في MightPulse.":"Read from MightPulse’s gov_gear section."}</p></div><Badge>{governorGear?.hidden?(language==="ar"?"مخفي":"Hidden"):governorGearItems.length+" "+(language==="ar"?"قطع":"items")}</Badge></div>
+     {governorGear?.hidden?<p className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-5 text-amber-200">{governorGear.message??(language==="ar"?"تفاصيل عتاد الحاكم مخفية بسبب إعدادات الخصوصية داخل اللعبة.":"Governor Gear details are hidden by the in-game privacy settings.")} {language==="ar"?"فعّل إظهار العتاد في إعدادات الخصوصية داخل اللعبة ثم أعد المزامنة.":"Enable equipment visibility in the game’s privacy settings, then sync again."}</p>:!governorGear?<p className="text-xs text-muted">{language==="ar"?"المصدر لم يرسل قسم عتاد الحاكم في آخر مزامنة.":"The source did not return a Governor Gear section in the last sync."}</p>:<>
+      {governorGearItems.length>0?<div className="grid gap-2 sm:grid-cols-2">{governorGearItems.map((item:any,index:number)=><div key={item.equipid??item.slot??index} className="rounded-xl bg-panel2 p-3">
+       <div className="flex flex-wrap items-center justify-between gap-2"><b className="text-sm">{item.name??item.slot??(language==="ar"?"قطعة عتاد":"Gear item")}</b><Badge>{item.quality??"—"}</Badge></div>
+       <div className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
+        <div><p className="text-muted">{language==="ar"?"الفئة":"Tier"}</p><b>{item.tier??"—"}</b></div>
+        <div><p className="text-muted">{language==="ar"?"النجوم":"Stars"}</p><b>{item.star??"—"}</b></div>
+        <div><p className="text-muted">{language==="ar"?"مستوى التطوير":"Strength"}</p><b>{item.strength_level??"—"}</b></div>
+        <div><p className="text-muted">{language==="ar"?"النقاط":"Score"}</p><b>{item.score??"—"}</b></div>
+        <div className="col-span-2 sm:col-span-2"><p className="text-muted">{language==="ar"?"القتال":"Combat"}</p><b>{item.combat==null?"—":typeof item.combat==="object"?JSON.stringify(item.combat):String(item.combat)}</b></div>
+       </div>
+      </div>)}</div>:<p className="text-xs text-muted">{language==="ar"?"لا توجد قطع عتاد في الرد الحالي من المصدر.":"No Governor Gear items were included in the current provider response."}</p>}
+      <div className="space-y-2 rounded-xl border border-line p-3">
+       <div className="flex flex-wrap items-center justify-between gap-2"><b className="text-sm">{language==="ar"?"التمائم / Gems":"Governor Charms / Gems"}</b><Badge>{governorCharms.length}</Badge></div>
+       {governorCharms.length>0?<div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{governorCharms.map((gem:any,index:number)=><div key={gem.id??index} className="rounded-lg bg-panel2 px-3 py-2 text-xs"><b>{gem.slot??(language==="ar"?"خانة غير محددة":"Unknown slot")}</b><p className="mt-1 text-muted">ID: {gem.id??"—"}</p>{(gem.governor_gear_name??gem.gear_name)&&<p className="mt-1 truncate text-muted">{gem.governor_gear_name??gem.gear_name}</p>}</div>)}</div>:<p className="text-xs text-muted">{language==="ar"?"المصدر لم يرسل بيانات Gems/تمائم في هذا الرد.":"The provider returned no gem/charm entries in this response."}</p>}
+       <p className="text-[10px] leading-5 text-muted">{language==="ar"?"ملاحظة: توثيق MightPulse الحالي يرسل للـGems الخانة والـID فقط، ولا يوفّر مستوى التميمة أو قيمتها.":"Note: the current MightPulse schema exposes gem slot and ID only; it does not provide charm level or stats."}</p>
+      </div>
+     </>}
+    </div>
     <p className="text-[10px] text-muted">{language==="ar"?"آخر استيراد: ":"Imported: "}{profile.synced_at?new Date(profile.synced_at).toLocaleString(language):"—"}{profile.age_seconds!=null?" · "+profile.age_seconds+"s":""}</p>
    </Card>;
   })()}
