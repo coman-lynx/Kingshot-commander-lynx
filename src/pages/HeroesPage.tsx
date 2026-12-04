@@ -41,7 +41,7 @@ export default function HeroesPage() {
   onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"heroes"]});await qc.invalidateQueries({queryKey:["dashboard-records",activeAccount?.id]});toast.success(t("heroSaved"));setOpen(false);},
   onError:e=>toast.error(e.message),
  });
- const remove=async(r:AccountRecord)=>{if(!window.confirm(t("confirmDelete")))return;try{await deleteAccountRecord({accountId:activeAccount!.id,category:"heroes",recordId:r.id});}catch(e){toast.error(e instanceof Error?e.message:t("error"));return;}await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"heroes"]});await qc.invalidateQueries({queryKey:["dashboard-records",activeAccount?.id]});toast.success(t("heroDeleted"));};
+ const remove=async(r:AccountRecord)=>{const message=language==="ar"?`حذف ${r.record_name}؟ سيتم حذف بيانات البطل وعتاده معًا من الحساب النشط.`:`Delete ${r.record_name}? The hero record and its gear will be removed together from the active account.`;if(!window.confirm(message))return;try{await deleteAccountRecord({accountId:activeAccount!.id,category:"heroes",recordId:r.id});}catch(e){toast.error(e instanceof Error?e.message:t("error"));return;}await Promise.all([qc.invalidateQueries({queryKey:["records",activeAccount?.id,"heroes"]}),qc.invalidateQueries({queryKey:["dashboard-records",activeAccount?.id]})]);toast.success(t("heroDeleted"));};
  const filtered=useMemo(()=>query.data?.filter(r=>(r.record_name+" "+JSON.stringify(r.data)).toLowerCase().includes(search.toLowerCase()))??[],[query.data,search]);
  const generations=useMemo(()=>Array.from(new Set(HEROES.map(h=>h.generation))).sort((a,b)=>a-b),[]);
  const importedHeroes=providerQuery.data??[];
