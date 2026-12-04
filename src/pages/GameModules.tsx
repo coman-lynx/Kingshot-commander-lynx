@@ -72,17 +72,15 @@ function heroGearConquestBonuses(gear:any[],troop:string,masteryReference:any,im
   const base=troopStats[group];
   const masteryMultiplier=mastery===0?1:Number(masteryRows.find((row:any)=>Number(row.level)===mastery)?.stat_multiplier??0);
   if(!masteryMultiplier)return null;
-  let scale=0;
-  if(level<=100){
-   scale=1+(2*level/100);
-  }else{
+  const statAt=(value:number)=>{
+   if(level<=100)return Math.floor(value*(1+2*level/100));
    const redLevel=level-100;
-   scale=3+(0.2+(2.8*redLevel/100));
-  }
+   return Math.floor(value*3)+Math.floor(value*(0.2+2.8*redLevel/100));
+  };
   const pieceStats={
-   attack:group==="attack"?Math.floor(Number(base.attack??0)*(level<=100?scale:(scale))):0,
-   defense:group==="defense"?Math.floor(Number(base.defense??0)*(level<=100?scale:(scale))):0,
-   health:Math.floor(Number(base.health??0)*(level<=100?scale:(scale)))
+   attack:group==="attack"?statAt(Number(base.attack??0)):0,
+   defense:group==="defense"?statAt(Number(base.defense??0)):0,
+   health:statAt(Number(base.health??0))
   };
   totals.attack+=pieceStats.attack*masteryMultiplier;
   totals.defense+=pieceStats.defense*masteryMultiplier;
