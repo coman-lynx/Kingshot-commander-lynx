@@ -359,6 +359,37 @@ export function HeroGearPlannerPage(){
 }
 
 const PET_AR:any={"Gray Wolf":"الذئب الرمادي","Lynx":"الوشق","Bison":"البيسون","Cheetah":"الفهد","Moose":"الموظ","Lion":"الأسد","Grizzly Bear":"الدب الرمادي","Giant Rhino":"وحيد القرن العملاق","Mighty Bison":"البيسون الضخم","Alpha Black Panther":"النمر الأسود ألفا","Great Moose":"الموظ العظيم","Regal White Lion":"الأسد الأبيض الملكي","Ironclad War Elephant":"الفيل الحربي المدرع","Ironclad War Bear":"الدب الحربي المدرع"};
+const PET_IMAGE:Record<string,string>={
+ "ironclad-war-bear":"https://kingshot.net/_next/image?q=75&url=%2Fimages%2Fpets%2Fironclad-war-bear.png&w=96",
+ "ironclad-war-elephant":"https://kingshot.net/_next/image?q=75&url=%2Fimages%2Fpets%2Fironclad-war-elephant.png&w=96",
+ "regal-white-lion":"https://kingshot.net/_next/image?q=75&url=%2Fimages%2Fpets%2Fregal-white-lion.png&w=96",
+ "alpha-black-panther":"https://kingshot.net/_next/image?q=75&url=%2Fimages%2Fpets%2Falpha-black-panther.png&w=96",
+ "great-moose":"https://kingshot.net/_next/image?q=75&url=%2Fimages%2Fpets%2Fgreat-moose.png&w=96",
+ "giant-rhino":"https://kingshot.net/_next/image?q=75&url=%2Fimages%2Fpets%2Fgiant-rhino.png&w=96",
+ "mighty-bison":"https://kingshot.net/_next/image?q=75&url=%2Fimages%2Fpets%2Fmighty-bison.png&w=96",
+ "grizzly-bear":"https://kingshot.net/_next/image?q=75&url=%2Fimages%2Fpets%2Fgrizzly-bear.png&w=96",
+ "lion":"https://kingshot.net/_next/image?q=75&url=%2Fimages%2Fpets%2Flion.png&w=96",
+ "bison":"https://kingshot.net/_next/image?q=75&url=%2Fimages%2Fpets%2Fbison.png&w=96",
+ "lynx":"https://kingshot.net/_next/image?q=75&url=%2Fimages%2Fpets%2Flynx.png&w=96",
+ "cheetah":"https://kingshot.net/_next/image?q=75&url=%2Fimages%2Fpets%2Fcheetah.png&w=96",
+ "moose":"https://kingshot.net/_next/image?q=75&url=%2Fimages%2Fpets%2Fmoose.png&w=96",
+ "gray-wolf":"https://kingshot.net/_next/image?q=75&url=%2Fimages%2Fpets%2Fgray-wolf.png&w=96"
+};
+type PetMilestone={level:number;growth_manuals:number;nutrient_potions:number;promotion_medallions:number;sg_kvk_points:number;alliance_brawl_points:number};
+type PetLevelFood={level:number;cumulative_food:number};
+type PetCalcData={id:string;name:string;name_ar?:string;generation:number;max_level:number;skill_name?:string;skill_name_ar?:string;skill_description?:string;skill_description_ar?:string;milestones:PetMilestone[];level_food?:PetLevelFood[]};
+type PetTargets=Record<string,{level:number;breakthrough:boolean}>;
+type PetInventory={pet_food:number;growth_manuals:number;nutrient_potions:number;promotion_medallions:number};
+const PET_ZERO:PetInventory={pet_food:0,growth_manuals:0,nutrient_potions:0,promotion_medallions:0};
+const PET_MATERIAL_LABELS=(ar:boolean):[keyof PetInventory,string][]=>ar?[["pet_food","طعام الحيوانات"],["growth_manuals","أدلة النمو"],["nutrient_potions","جرعات المغذيات"],["promotion_medallions","ميداليات الترقية"]]:[["pet_food","Pet Food"],["growth_manuals","Growth Manuals"],["nutrient_potions","Nutrient Potions"],["promotion_medallions","Promotion Medallions"]];
+const petFoodTotal=(p:PetCalcData,level:number)=>p.level_food?.find(x=>x.level===level)?.cumulative_food??0;
+const petSkillFromStage=(level:number,breakthrough:boolean,max:number)=>Math.max(0,Math.min(max/10,Math.floor(level/10)-(level%10===0&&!breakthrough?1:0)));
+const petRequirements=(p:PetCalcData,current:number,currentDone:boolean,target:number,targetDone:boolean)=>{
+ const from=Math.max(1,Math.min(p.max_level,current)),to=Math.max(from,Math.min(p.max_level,target));
+ const milestoneRows=p.milestones.filter(m=>m.level>=from&&m.level<=to&&(m.level>from||!currentDone)&&(m.level<to||targetDone));
+ return {pet_food:Math.max(0,petFoodTotal(p,to)-petFoodTotal(p,from)),growth_manuals:milestoneRows.reduce((n,m)=>n+m.growth_manuals,0),nutrient_potions:milestoneRows.reduce((n,m)=>n+m.nutrient_potions,0),promotion_medallions:milestoneRows.reduce((n,m)=>n+m.promotion_medallions,0),sg_kvk_points:milestoneRows.reduce((n,m)=>n+m.sg_kvk_points,0),alliance_brawl_points:milestoneRows.reduce((n,m)=>n+m.alliance_brawl_points,0),milestones:milestoneRows.map(m=>m.level)};
+};
+const petFmt=(n:number)=>Math.round(n).toLocaleString();
 export function PetsManagerPage(){
  const {activeAccount,t,language}=useAppContext();const qc=useQueryClient();const q=useRecords(activeAccount?.id,"pets");const syncRecordsQuery=useRecords(activeAccount?.id,"game_sync");
  const petPowerRecord=(syncRecordsQuery.data??[]).find(r=>r.record_name==="MightPulse Pet Power");const petPowerData=(petPowerRecord?.data??{}) as any;
