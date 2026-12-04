@@ -603,7 +603,7 @@ const GOVERNOR_CHARM_STEPS:any[]=[
  ...GOVERNOR_CHARM_BASE_STEPS.slice(0,5).map((x:any,i:number)=>[...x,"Level "+(i+1)]),
  ...GOVERNOR_CHARM_BASE_STEPS.slice(5).flatMap((x:any,i:number)=>Array.from({length:5},(_,n)=>[x[0]/5,x[1]/5,x[2]/5,x[3]/5,x[4]/5,n===4?"Level "+(i+6):"Level "+(i+5)+" · "+(n+1)+"/5"]))
 ];
-const CHARM_EVENT_MULTIPLIERS={hog:3500,kvk:70,sg:70,brawl:45,officer:70};
+const CHARM_EVENT_MULTIPLIERS={hog:3500,kvk:70,sg:70,brawl:45,officer_type1:70,officer_type2:0};
 function governorCharmDisplayLevel(stepIndex:number){if(stepIndex<=0)return 0;if(stepIndex<=5)return stepIndex;return 5+Math.floor((stepIndex-5)/5);}
 function governorCharmImage(troop:string,stepIndex:number){const level=Math.max(1,Math.min(22,governorCharmDisplayLevel(stepIndex)||1));const family=troop==="Infantry"?"infantry":troop==="Archers"?"archery":"cavalry";return `https://kingshotoptimizer.com/images/charms-cards/${family}_lvl${level}.webp`; }
 function governorCharmQuality(stepIndex:number,ar:boolean){const level=governorCharmDisplayLevel(stepIndex);const q=level<=2?{en:"Uncommon",ar:"غير شائع",cls:"text-slate-300"}:level<=4?{en:"Rare",ar:"نادر",cls:"text-sky-400"}:level<=7?{en:"Epic",ar:"ملحمي",cls:"text-violet-400"}:{en:"Mythic",ar:"أسطوري",cls:"text-amber-300"};return {...q,label:ar?q.ar:q.en};}
@@ -618,12 +618,12 @@ const GOVERNOR_CHARM_SLOTS=[
 export function GovernorCharmCalculatorPage(){
  const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();const charmReference=useQuery({queryKey:["game-reference","governor-charms-calculator"],queryFn:async()=>{const {data,error}=await supabase.from("game_reference_datasets").select("data,status,confidence").eq("dataset_key","governor_charms").maybeSingle();if(error)throw error;return data as any;},staleTime:300000});const charmSteps=(charmReference.data?.status==="verified"&&charmReference.data?.confidence==="cross_checked"&&Array.isArray(charmReference.data?.data?.steps)&&charmReference.data.data.steps.length===90?charmReference.data.data.steps:GOVERNOR_CHARM_STEPS) as any[];
  const [plans,setPlans]=useState<any>(()=>Object.fromEntries(GOVERNOR_CHARM_SLOTS.flatMap(x=>[1,2,3].map(n=>[x.key+"_"+n,{current:0,target:0}]))));
- const [event,setEvent]=useState<"hog"|"kvk"|"sg"|"brawl"|"officer">("hog");
+ const [event,setEvent]=useState<"hog"|"kvk"|"sg"|"brawl"|"officer_type1"|"officer_type2">("hog");
  const [guides,setGuides]=useState("0");const [designs,setDesigns]=useState("0");
  const [allTarget,setAllTarget]=useState(0);const [allCurrent,setAllCurrent]=useState(0);
  const [pieceTargets,setPieceTargets]=useState<any>({});
  const savedCharms=useRecords(activeAccount?.id,"charms");const [loadedCharmAccount,setLoadedCharmAccount]=useState<string|null>(null);
- useEffect(()=>{if(!activeAccount||!savedCharms.isSuccess)return;const record=(savedCharms.data??[]).find(r=>r.record_name==="Governor Charms Plan");const saved=(record?.data as any)??{};const pieces=saved.pieces;setPlans(Object.fromEntries(GOVERNOR_CHARM_SLOTS.flatMap(x=>[1,2,3].map(n=>{const key=x.key+"_"+n;const p=pieces?.[key]??{current:0,target:0};const current=Math.max(0,Math.min(charmSteps.length,Number(p.current)||0));return [key,{current,target:Math.max(current,Math.min(charmSteps.length,Number(p.target)||0))}]}))));setEvent(["hog","kvk","sg","brawl","officer"].includes(saved.event)?saved.event:"hog");setGuides(String(saved.inventory?.guides??0));setDesigns(String(saved.inventory?.designs??0));setLoadedCharmAccount(activeAccount.id);},[activeAccount?.id,savedCharms.data,savedCharms.isSuccess]);
+ useEffect(()=>{if(!activeAccount||!savedCharms.isSuccess)return;const record=(savedCharms.data??[]).find(r=>r.record_name==="Governor Charms Plan");const saved=(record?.data as any)??{};const pieces=saved.pieces;setPlans(Object.fromEntries(GOVERNOR_CHARM_SLOTS.flatMap(x=>[1,2,3].map(n=>{const key=x.key+"_"+n;const p=pieces?.[key]??{current:0,target:0};const current=Math.max(0,Math.min(charmSteps.length,Number(p.current)||0));return [key,{current,target:Math.max(current,Math.min(charmSteps.length,Number(p.target)||0))}]}))));setEvent(saved.event==="officer"?"officer_type1":(["hog","kvk","sg","brawl","officer_type1","officer_type2"].includes(saved.event)?saved.event:"hog"));setGuides(String(saved.inventory?.guides??0));setDesigns(String(saved.inventory?.designs??0));setLoadedCharmAccount(activeAccount.id);},[activeAccount?.id,savedCharms.data,savedCharms.isSuccess]);
  const nf=(v:number)=>Math.round(v).toLocaleString();
  const updatePlan=(key:string,field:"current"|"target",value:string)=>setPlans((p:any)=>{const nextValue=Math.max(0,Math.min(charmSteps.length,Number(value)||0));const old=p[key]??{current:0,target:0};return {...p,[key]:field==="current"?{current:nextValue,target:Math.max(nextValue,old.target)}:{...old,target:Math.max(old.current,nextValue)}};});
  const applyKeys=(keys:string[],target:number)=>setPlans((p:any)=>{const next={...p};keys.forEach(k=>{next[k]={...next[k],target:Math.max(next[k].current,Math.min(charmSteps.length,target))}});return next;});
@@ -683,7 +683,7 @@ export function GovernorCharmCalculatorPage(){
    <div className="grid gap-3 sm:grid-cols-3">
     <Field label={ar?"أدلة التمائم المتاحة":"Charm Guides owned"}><Input type="number" min="0" value={guides} onChange={e=>setGuides(e.target.value)}/></Field>
     <Field label={ar?"تصميمات التمائم المتاحة":"Charm Designs owned"}><Input type="number" min="0" value={designs} onChange={e=>setDesigns(e.target.value)}/></Field>
-    <Field label={ar?"الحدث":"Event"}><select className="h-10 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}>{(["hog","kvk","sg","brawl","officer"] as const).map(k=><option key={k} value={k}>{gameEventName(k,ar)}</option>)}</select></Field>
+    <Field label={ar?"الحدث":"Event"}><select className="h-10 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}>{(["hog","kvk","sg","brawl","officer_type1","officer_type2"] as const).map(k=><option key={k} value={k}>{gameEventName(k,ar)}</option>)}</select></Field>
    </div>
   </Card>
   <Card className="space-y-3">
