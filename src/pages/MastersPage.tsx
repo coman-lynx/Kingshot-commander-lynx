@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge, Button, Card, EmptyState, Field, Input } from "../components/ui";
 import { useAppContext } from "../lib/app-context";
 import { supabase } from "../lib/supabase";
+import { toast } from "sonner";
 import type { AccountRecord } from "../lib/types";
 
 type SkillRef = { id: string; name: string; max: number; unlock: string; effect: string; costs?: number[] };
