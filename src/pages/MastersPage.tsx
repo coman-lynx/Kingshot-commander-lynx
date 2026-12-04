@@ -90,9 +90,9 @@ const localizedEffect = (masterId:string, skill:SkillRef, ar:boolean) =>
 const MASTERS: MasterRef[] = [
  {id:"valora",name:"Valora",title:"Bear Hunter",role:"Bear Hunt",expertise:"Hunter Instinct",arrival:"Kingdom day 197",image:"https://cdn.kingshotmastery.com/images/masters/kingshot-master-valora.webp",source:"https://ks-toolkit.com/data/masters/valora/",skills:[
   {id:"dance",name:"Dance of the Hunt",max:10,unlock:"Stranger",effect:"Raging Bear Rally Squad Capacity",costs:[0,70,140,210,280,350,420,490,560,630]},
-  {id:"leader",name:"Leader By Example",max:5,unlock:"Acquaintance 1",effect:"Extra Bear Hunt enhancement XP"},
-  {id:"weapon",name:"Weapon Obsession",max:5,unlock:"Acquaintance 2",effect:"Bear Hunt rewards"},
-  {id:"savage",name:"Savage Advantage",max:10,unlock:"Acquaintance 3",effect:"Bear Hunt damage and rewards"}
+  {id:"leader",name:"Leader By Example",max:5,unlock:"Acquaintance 2",effect:"Extra Bear Hunt enhancement XP",costs:[0,400,800,1600,3200]},
+  {id:"weapon",name:"Weapon Obsession",max:5,unlock:"Acquaintance 3",effect:"Bear Hunt rewards",costs:[0,500,1000,2000,4000]},
+  {id:"savage",name:"Savage Advantage",max:10,unlock:"Casual 1",effect:"Bear Hunt damage and rewards",costs:[0,100,200,300,400,500,600,700,800,900]}
  ]},
  {id:"pan",name:"Pan",title:"Palace Administrator",role:"Town Development",expertise:"Efficient Reserves",arrival:"Kingdom day 113+",image:"https://cdn.kingshotmastery.com/images/masters/kingshot-master-pan.webp",source:"https://ks-toolkit.com/data/masters/pan/",skills:[
   {id:"falconer",name:"Falconer",max:5,unlock:"Acquaintance 1",effect:"Daily Watchtower Intel Missions",costs:[0,500,1000,2000,4000]},
@@ -119,8 +119,8 @@ const MASTERS: MasterRef[] = [
   {id:"roundtable",name:"Call of Round Table",max:20,unlock:"Casual 1",effect:"Rally Capacity during Swordland"}
  ]},
  {id:"wilson",name:"Wilson",title:"Royal Herald",role:"Alliance Events / Shop",expertise:"Trade Decree",arrival:"Kingdom day 197+",image:"https://cdn.kingshotmastery.com/images/masters/kingshot-master-wilson.webp",source:"https://ks-toolkit.com/data/masters/wilson/",skills:[
-  {id:"mobilization",name:"Mobilization Master",max:10,unlock:"Acquaintance 1",effect:"Alliance Mobilization points and milestone tiers"},
-  {id:"publicity",name:"Championship Publicity",max:10,unlock:"Acquaintance 2",effect:"Alliance Championship rewards"},
+  {id:"mobilization",name:"Mobilization Master",max:10,unlock:"Acquaintance 1",effect:"Alliance Mobilization points and milestone tiers",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
+  {id:"publicity",name:"Championship Publicity",max:10,unlock:"Acquaintance 2",effect:"Alliance Championship rewards",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
   {id:"bounty",name:"Viking Bounty",max:10,unlock:"Acquaintance 3",effect:"Viking event rewards"},
   {id:"sponsorship",name:"Duel Sponsorship",max:10,unlock:"Casual 1",effect:"Alliance Brawl rewards"}
  ]},
@@ -137,8 +137,8 @@ const MASTERS: MasterRef[] = [
   {id:"backchannels",name:"Backchannels",max:10,unlock:"Casual 1",effect:"Copper Ore income and Charm Guides"}
  ]},
  {id:"olander",name:"Olander",title:"Calculating Strategist",role:"Kingdom of Power",expertise:"Battlefield Insight",arrival:"Kingdom day 365+",image:"https://cdn.kingshotmastery.com/images/masters/kingshot-master-olander.webp",source:"https://kingshot.net/database/masters/olander",skills:[
-  {id:"oration",name:"Oration",max:10,unlock:"Acquaintance 1",effect:"Preparation Phase points and daily Personal Point reward tiers"},
-  {id:"meritocracy",name:"Meritocracy",max:10,unlock:"Acquaintance 2",effect:"Kingdom Coins and Kingdom of Power Shop items"},
+  {id:"oration",name:"Oration",max:10,unlock:"Acquaintance 1",effect:"Preparation Phase points and daily Personal Point reward tiers",costs:[0,500,1000,1500,2000,2500,3000,3500,4000,4500]},
+  {id:"meritocracy",name:"Meritocracy",max:10,unlock:"Acquaintance 2",effect:"Kingdom Coins and Kingdom of Power Shop items",costs:[0,500,1000,1500,2000,2500,3000,3500,4000,4500]},
   {id:"combat",name:"Combat Fervor",max:20,unlock:"Acquaintance 3",effect:"Squad Lethality and Health during Battle Phase"},
   {id:"combined",name:"Combined Arms",max:20,unlock:"Casual 1",effect:"Rally Capacity during Battle Phase"}
  ]},
