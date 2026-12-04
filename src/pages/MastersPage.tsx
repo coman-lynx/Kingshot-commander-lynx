@@ -7,51 +7,51 @@ import { toast } from "sonner";
 import type { AccountRecord } from "../lib/types";
 
 type SkillRef = { id: string; name: string; max: number; unlock: string; effect: string; costs?: number[] };
-type MasterRef = { id: string; name: string; title: string; role: string; expertise: string; arrival: string; skills: SkillRef[]; source: string };
+type MasterRef = { id: string; name: string; title: string; role: string; expertise: string; arrival: string; skills: SkillRef[]; source: string; image?: string };
 const MASTERS: MasterRef[] = [
- {id:"valora",name:"Valora",title:"Bear Hunter",role:"Bear Hunt",expertise:"Hunter Instinct",arrival:"Kingdom day 197",source:"https://ks-toolkit.com/data/masters/valora/",skills:[
+ {id:"valora",name:"Valora",title:"Bear Hunter",role:"Bear Hunt",expertise:"Hunter Instinct",arrival:"Kingdom day 197",image:"https://cdn.kingshotmastery.com/images/masters/kingshot-master-valora.webp",source:"https://ks-toolkit.com/data/masters/valora/",skills:[
   {id:"dance",name:"Dance of the Hunt",max:10,unlock:"Stranger",effect:"Raging Bear Rally Squad Capacity",costs:[0,70,140,210,280,350,420,490,560,630]},
   {id:"leader",name:"Leader By Example",max:10,unlock:"Acquaintance 1",effect:"Extra Bear Hunt enhancement XP"},
   {id:"weapon",name:"Weapon Obsession",max:10,unlock:"Acquaintance 2",effect:"Bear Hunt rewards"},
   {id:"savage",name:"Savage Advantage",max:10,unlock:"Acquaintance 3",effect:"Bear Hunt damage and rewards"}
  ]},
- {id:"pan",name:"Pan",title:"Palace Administrator",role:"Town Development",expertise:"Efficient Reserves",arrival:"Kingdom day 113+",source:"https://ks-toolkit.com/data/masters/pan/",skills:[
+ {id:"pan",name:"Pan",title:"Palace Administrator",role:"Town Development",expertise:"Efficient Reserves",arrival:"Kingdom day 113+",image:"https://cdn.kingshotmastery.com/images/masters/kingshot-master-pan.webp",source:"https://ks-toolkit.com/data/masters/pan/",skills:[
   {id:"falconer",name:"Falconer",max:5,unlock:"Acquaintance 1",effect:"Daily Watchtower Intel Missions",costs:[0,500,1000,2000,4000]},
   {id:"steward",name:"Good Steward",max:5,unlock:"Acquaintance 2",effect:"Storehouse Governor Stamina replenishment",costs:[0,400,800,1600,3200]},
   {id:"masterArchitect",name:"Master Architect · المتخصص",max:5,unlock:"Acquaintance 3",effect:"خصم ثابت من وقت كل بناء جديد: 2 / 3 / 4 / 6 / 8 ساعات",costs:[0,200,400,800,1600]},
   {id:"ways",name:"Ways and Means",max:10,unlock:"Casual 1",effect:"Mystery Badges and free Mystery Shop refreshes",costs:[0,100,200,300,400,500,600,700,800,900]}
  ]},
- {id:"roman",name:"Roman",title:"Arena Champion",role:"Arena",expertise:"Star Belligerent",arrival:"Kingdom day 113+",source:"https://ks-toolkit.com/data/masters/roman/",skills:[
+ {id:"roman",name:"Roman",title:"Arena Champion",role:"Arena",expertise:"Star Belligerent",arrival:"Kingdom day 113+",image:"https://cdn.kingshotmastery.com/images/masters/kingshot-master-roman.webp",source:"https://ks-toolkit.com/data/masters/roman/",skills:[
   {id:"teacher",name:"Teacher of Champions",max:10,unlock:"Acquaintance 1",effect:"Arena Escort battle stats",costs:[0,600,1200,1800,2400,3000,3600,4200,4800,5400]},
   {id:"winner",name:"Winner Take All",max:10,unlock:"Acquaintance 2",effect:"Daily and Weekly Arena Token rewards",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
   {id:"crowd",name:"Crowd Favorite",max:10,unlock:"Acquaintance 3",effect:"Discounted Arena Shop items",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
   {id:"desire",name:"One Desire",max:10,unlock:"Casual 1",effect:"Arena battle hero stats",costs:[0,600,1200,1800,2400,3000,3600,4200,4800,5400]}
  ]},
- {id:"cassia",name:"Cassia",title:"Battle Master",role:"Battle / Rallies",expertise:"Horn of Valor",arrival:"Kingdom day 155+",source:"https://ks-toolkit.com/data/masters/cassia/",skills:[
+ {id:"cassia",name:"Cassia",title:"Battle Master",role:"Battle / Rallies",expertise:"Horn of Valor",arrival:"Kingdom day 155+",image:"https://cdn.kingshotmastery.com/images/masters/kingshot-master-cassia.webp",source:"https://ks-toolkit.com/data/masters/cassia/",skills:[
   {id:"recruiter",name:"Recruiter In Chief",max:10,unlock:"Acquaintance 1",effect:"Extra high-level troop recruitment and Soldier Medallions",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
   {id:"firepower",name:"Firepower to Win",max:20,unlock:"Acquaintance 2",effect:"Squad Attack and Defense",costs:[0,500,1000,1500,2000,2500,3000,3500,4000,4500,5000,5500,6000,7000,8000,8000,9000,9000,10000,10000]},
   {id:"commando",name:"Commando",max:20,unlock:"Acquaintance 3",effect:"Squad Lethality and Health",costs:[0,800,1500,2200,3000,3800,4500,5200,6000,6800,7500,8200,9000,10500,12000,12000,13500,13500,15000,15000]},
   {id:"mobilization",name:"Inspiring Mobilization",max:20,unlock:"Casual 1",effect:"Rally Squad Capacity"}
  ]},
- {id:"guinevere",name:"Guinevere",title:"Queen of Holy Sword",role:"Swordland Showdown / Summit",expertise:"Holy Sword Domain",arrival:"Kingdom day 197+",source:"https://ks-toolkit.com/data/masters/guinevere/",skills:[
+ {id:"guinevere",name:"Guinevere",title:"Queen of Holy Sword",role:"Swordland Showdown / Summit",expertise:"Holy Sword Domain",arrival:"Kingdom day 197+",image:"https://cdn.kingshotmastery.com/images/masters/kingshot-master-guinevere.webp",source:"https://ks-toolkit.com/data/masters/guinevere/",skills:[
   {id:"efficiency",name:"Max Efficiency",max:10,unlock:"Acquaintance 1",effect:"Swordland rewards and efficiency"},
   {id:"heart",name:"Merciful Heart",max:10,unlock:"Acquaintance 2",effect:"Swordland healing / recovery"},
   {id:"guidance",name:"Royal Guidance",max:10,unlock:"Acquaintance 3",effect:"Swordland combat bonuses"},
   {id:"roundtable",name:"Call of Round Table",max:20,unlock:"Casual 1",effect:"Rally Capacity during Swordland"}
  ]},
- {id:"wilson",name:"Wilson",title:"Royal Herald",role:"Alliance Events / Shop",expertise:"Trade Decree",arrival:"Kingdom day 197+",source:"https://ks-toolkit.com/data/masters/wilson/",skills:[
+ {id:"wilson",name:"Wilson",title:"Royal Herald",role:"Alliance Events / Shop",expertise:"Trade Decree",arrival:"Kingdom day 197+",image:"https://cdn.kingshotmastery.com/images/masters/kingshot-master-wilson.webp",source:"https://ks-toolkit.com/data/masters/wilson/",skills:[
   {id:"mobilization",name:"Mobilization Master",max:10,unlock:"Acquaintance 1",effect:"Alliance Mobilization points and milestone tiers"},
   {id:"publicity",name:"Championship Publicity",max:10,unlock:"Acquaintance 2",effect:"Alliance Championship rewards"},
   {id:"bounty",name:"Viking Bounty",max:10,unlock:"Acquaintance 3",effect:"Viking event rewards"},
   {id:"sponsorship",name:"Duel Sponsorship",max:10,unlock:"Casual 1",effect:"Alliance Brawl rewards"}
  ]},
- {id:"aena",name:"Aena",title:"Caravan Queen",role:"Merchant Empire",expertise:"Beneficent Mogul",arrival:"Kingdom day 281+",source:"https://ks-toolkit.com/data/masters/aena/",skills:[
+ {id:"aena",name:"Aena",title:"Caravan Queen",role:"Merchant Empire",expertise:"Beneficent Mogul",arrival:"Kingdom day 281+",image:"https://cacle.kingshotguide.org/cdn-cgi/image/width%3D1920%2Cquality%3D75%2Cformat%3Dauto/guideImage/kingshot-aena-isnor-master-guide/aena-master-profile.webp",source:"https://ks-toolkit.com/data/masters/aena/",skills:[
   {id:"shortcuts",name:"Shortcuts",max:10,unlock:"Acquaintance 1",effect:"Caravan journey time and free refreshes",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
   {id:"keepers",name:"Finder's Keepers",max:10,unlock:"Acquaintance 2",effect:"Chance to find extra cargo",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
   {id:"delivery",name:"Delivery Drive",max:10,unlock:"Acquaintance 3",effect:"Recover cargo after raids and Elite Strongboxes",costs:[0,600,1200,1800,2400,3000,3600,4200,4800,5400]},
   {id:"trading",name:"Trading Ace",max:10,unlock:"Casual 1",effect:"Legendary caravan guarantee and extra daily caravan",costs:[0,1200,2400,3600,4800,6000,7200,8400,9600,10800]}
  ]},
- {id:"isnor",name:"Isnor",title:"Legendary Explorer",role:"Eternity's Reach",expertise:"Old Hand",arrival:"Kingdom day 281+",source:"https://ks-toolkit.com/data/masters/isnor/",skills:[
+ {id:"isnor",name:"Isnor",title:"Legendary Explorer",role:"Eternity's Reach",expertise:"Old Hand",arrival:"Kingdom day 281+",image:"https://cacle.kingshotguide.org/cdn-cgi/image/width%3D1920%2Cquality%3D75%2Cformat%3Dauto/guideImage/kingshot-aena-isnor-master-guide/isnor-master-profile.webp",source:"https://ks-toolkit.com/data/masters/isnor/",skills:[
   {id:"frontier",name:"Frontier Master",max:10,unlock:"Acquaintance 1",effect:"Frontier Skill upgrade XP",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
   {id:"survival",name:"Survival Skills",max:10,unlock:"Acquaintance 2",effect:"Deployment capacity and recovery time",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
   {id:"unexpected",name:"Unexpected Benefits",max:10,unlock:"Acquaintance 3",effect:"Charm Designs from Copper Ore",costs:[0,1000,2000,3000,4000,5000,6000,7000,8000,9000]},
@@ -100,9 +100,9 @@ export function MastersPage(){
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
  return <div className="space-y-4">
   <div><h2 className="text-xl font-bold">{ar?"الماسترز":"Masters"}</h2><p className="text-sm text-muted">{ar?"قسم مستقل لمتابعة كل Master: الخبرة، العلاقة، المهارات، وأبحاث الماستر. بيانات التطوير محفوظة لكل حساب.":"Independent Master tracker: Expertise, Affinity, relationship, skills and Master Research. Progress is saved per game account."}</p></div>
-  <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{MASTERS.map(m=>{const d=drafts[m.id]??defaultData(m);return <button key={m.id} onClick={()=>setSelected(m.id)} className={"rounded-xl border p-3 text-start transition "+(selected===m.id?"border-gold bg-gold/10":"border-line bg-panel hover:border-gold/50")}><div className="flex items-start justify-between gap-2"><div><b>{m.name}</b><p className="text-xs text-muted">{m.title}</p></div><Badge>{m.role}</Badge></div><p className="mt-2 text-xs text-muted">{ar?"العلاقة: ":"Relationship: "}{CLASS_NAMES[Math.max(0,Math.min(10,Number(d.relationship_stage)||0))]} · {ar?"Affinity ":"Affinity "}{d.affinity_level??0}/100</p><div className="mt-2 grid grid-cols-4 gap-1">{m.skills.map(s=><div key={s.id} className="rounded-md bg-panel2 px-1 py-1 text-center text-[10px]">{d.skills?.[s.id]??0}/{s.max}</div>)}</div></button>})}</div>
+  <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{MASTERS.map(m=>{const d=drafts[m.id]??defaultData(m);return <button key={m.id} onClick={()=>setSelected(m.id)} className={"rounded-xl border p-3 text-start transition "+(selected===m.id?"border-gold bg-gold/10":"border-line bg-panel hover:border-gold/50")}><div className="flex items-center justify-between gap-2"><div className="flex min-w-0 items-center gap-3"><div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-line bg-panel2">{m.image?<img src={m.image} alt={m.name} loading="lazy" className="h-full w-full object-cover"/>:<div className="grid h-full w-full place-items-center text-lg font-bold text-gold">{m.name.slice(0,1)}</div>}</div><div className="min-w-0"><b>{m.name}</b><p className="text-xs text-muted">{m.title}</p></div></div><Badge>{m.role}</Badge></div><p className="mt-2 text-xs text-muted">{ar?"العلاقة: ":"Relationship: "}{CLASS_NAMES[Math.max(0,Math.min(10,Number(d.relationship_stage)||0))]} · {ar?"Affinity ":"Affinity "}{d.affinity_level??0}/100</p><div className="mt-2 grid grid-cols-4 gap-1">{m.skills.map(s=><div key={s.id} className="rounded-md bg-panel2 px-1 py-1 text-center text-[10px]">{d.skills?.[s.id]??0}/{s.max}</div>)}</div></button>})}</div>
   <Card className="space-y-3">
-   <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-semibold">{active.name} · {active.title}</h3><p className="text-xs text-muted">{active.expertise} · {active.role} · {active.arrival}</p></div><a className="text-xs text-gold underline" href={active.source} target="_blank" rel="noreferrer">{ar?"مرجع البيانات":"Data reference"}</a></div>
+   <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-line bg-panel2">{active.image?<img src={active.image} alt={active.name} className="h-full w-full object-cover"/>:<div className="grid h-full w-full place-items-center text-xl font-bold text-gold">{active.name.slice(0,1)}</div>}</div><div><h3 className="font-semibold">{active.name} · {active.title}</h3><p className="text-xs text-muted">{active.expertise} · {active.role} · {active.arrival}</p></div></div><a className="text-xs text-gold underline" href={active.source} target="_blank" rel="noreferrer">{ar?"مرجع البيانات":"Data reference"}</a></div>
    <div className="grid gap-3 sm:grid-cols-3">
     <Field label={ar?"مستوى Affinity الحالي (1–100)":"Current Affinity level (1–100)"}><Input type="number" min="0" max="100" value={draft.affinity_level??0} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,affinity_level:Math.max(0,Math.min(100,Number(e.target.value)||0))}}))}/></Field>
     <Field label={ar?"مستوى العلاقة الحالي":"Current relationship class"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={draft.relationship_stage??0} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,relationship_stage:Number(e.target.value)}}))}>{CLASS_NAMES.map((n,i)=><option key={i} value={i}>{n}</option>)}</select></Field>
