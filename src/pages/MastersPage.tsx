@@ -1,0 +1,126 @@
+import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Badge, Button, Card, EmptyState, Field, Input } from "../components/ui";
+import { useAppContext } from "../lib/app-context";
+import { supabase } from "../lib/supabase";
+import { toast } from "sonner";
+import type { AccountRecord } from "../lib/types";
+
+type SkillRef = { id: string; name: string; max: number; unlock: string; effect: string; costs?: number[] };
+type MasterRef = { id: string; name: string; title: string; role: string; expertise: string; arrival: string; skills: SkillRef[]; source: string };
+const MASTERS: MasterRef[] = [
+ {id:"valora",name:"Valora",title:"Bear Hunter",role:"Bear Hunt",expertise:"Hunter Instinct",arrival:"Kingdom day 197",source:"https://ks-toolkit.com/data/masters/valora/",skills:[
+  {id:"dance",name:"Dance of the Hunt",max:10,unlock:"Stranger",effect:"Raging Bear Rally Squad Capacity",costs:[0,70,140,210,280,350,420,490,560,630]},
+  {id:"leader",name:"Leader By Example",max:10,unlock:"Acquaintance 1",effect:"Extra Bear Hunt enhancement XP"},
+  {id:"weapon",name:"Weapon Obsession",max:10,unlock:"Acquaintance 2",effect:"Bear Hunt rewards"},
+  {id:"savage",name:"Savage Advantage",max:10,unlock:"Acquaintance 3",effect:"Bear Hunt damage and rewards"}
+ ]},
+ {id:"pan",name:"Pan",title:"Palace Administrator",role:"Town Development",expertise:"Efficient Reserves",arrival:"Kingdom day 113+",source:"https://ks-toolkit.com/data/masters/pan/",skills:[
+  {id:"falconer",name:"Falconer",max:5,unlock:"Acquaintance 1",effect:"Daily Watchtower Intel Missions",costs:[0,500,1000,2000,4000]},
+  {id:"steward",name:"Good Steward",max:5,unlock:"Acquaintance 2",effect:"Storehouse Governor Stamina replenishment",costs:[0,400,800,1600,3200]},
+  {id:"masterArchitect",name:"Master Architect · المتخصص",max:5,unlock:"Acquaintance 3",effect:"خصم ثابت من وقت كل بناء جديد: 2 / 3 / 4 / 6 / 8 ساعات",costs:[0,200,400,800,1600]},
+  {id:"ways",name:"Ways and Means",max:10,unlock:"Casual 1",effect:"Mystery Badges and free Mystery Shop refreshes",costs:[0,100,200,300,400,500,600,700,800,900]}
+ ]},
+ {id:"roman",name:"Roman",title:"Arena Champion",role:"Arena",expertise:"Star Belligerent",arrival:"Kingdom day 113+",source:"https://ks-toolkit.com/data/masters/roman/",skills:[
+  {id:"teacher",name:"Teacher of Champions",max:10,unlock:"Acquaintance 1",effect:"Arena Escort battle stats",costs:[0,600,1200,1800,2400,3000,3600,4200,4800,5400]},
+  {id:"winner",name:"Winner Take All",max:10,unlock:"Acquaintance 2",effect:"Daily and Weekly Arena Token rewards",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
+  {id:"crowd",name:"Crowd Favorite",max:10,unlock:"Acquaintance 3",effect:"Discounted Arena Shop items",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
+  {id:"desire",name:"One Desire",max:10,unlock:"Casual 1",effect:"Arena battle hero stats",costs:[0,600,1200,1800,2400,3000,3600,4200,4800,5400]}
+ ]},
+ {id:"cassia",name:"Cassia",title:"Battle Master",role:"Battle / Rallies",expertise:"Horn of Valor",arrival:"Kingdom day 155+",source:"https://ks-toolkit.com/data/masters/cassia/",skills:[
+  {id:"recruiter",name:"Recruiter In Chief",max:10,unlock:"Acquaintance 1",effect:"Extra high-level troop recruitment and Soldier Medallions",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
+  {id:"firepower",name:"Firepower to Win",max:20,unlock:"Acquaintance 2",effect:"Squad Attack and Defense",costs:[0,500,1000,1500,2000,2500,3000,3500,4000,4500,5000,5500,6000,7000,8000,8000,9000,9000,10000,10000]},
+  {id:"commando",name:"Commando",max:20,unlock:"Acquaintance 3",effect:"Squad Lethality and Health",costs:[0,800,1500,2200,3000,3800,4500,5200,6000,6800,7500,8200,9000,10500,12000,12000,13500,13500,15000,15000]},
+  {id:"mobilization",name:"Inspiring Mobilization",max:20,unlock:"Casual 1",effect:"Rally Squad Capacity"}
+ ]},
+ {id:"guinevere",name:"Guinevere",title:"Queen of Holy Sword",role:"Swordland Showdown / Summit",expertise:"Holy Sword Domain",arrival:"Kingdom day 197+",source:"https://ks-toolkit.com/data/masters/guinevere/",skills:[
+  {id:"efficiency",name:"Max Efficiency",max:10,unlock:"Acquaintance 1",effect:"Swordland rewards and efficiency"},
+  {id:"heart",name:"Merciful Heart",max:10,unlock:"Acquaintance 2",effect:"Swordland healing / recovery"},
+  {id:"guidance",name:"Royal Guidance",max:10,unlock:"Acquaintance 3",effect:"Swordland combat bonuses"},
+  {id:"roundtable",name:"Call of Round Table",max:20,unlock:"Casual 1",effect:"Rally Capacity during Swordland"}
+ ]},
+ {id:"wilson",name:"Wilson",title:"Royal Herald",role:"Alliance Events / Shop",expertise:"Trade Decree",arrival:"Kingdom day 197+",source:"https://ks-toolkit.com/data/masters/wilson/",skills:[
+  {id:"mobilization",name:"Mobilization Master",max:10,unlock:"Acquaintance 1",effect:"Alliance Mobilization points and milestone tiers"},
+  {id:"publicity",name:"Championship Publicity",max:10,unlock:"Acquaintance 2",effect:"Alliance Championship rewards"},
+  {id:"bounty",name:"Viking Bounty",max:10,unlock:"Acquaintance 3",effect:"Viking event rewards"},
+  {id:"sponsorship",name:"Duel Sponsorship",max:10,unlock:"Casual 1",effect:"Alliance Brawl rewards"}
+ ]},
+ {id:"aena",name:"Aena",title:"Caravan Queen",role:"Merchant Empire",expertise:"Beneficent Mogul",arrival:"Kingdom day 281+",source:"https://ks-toolkit.com/data/masters/aena/",skills:[
+  {id:"shortcuts",name:"Shortcuts",max:10,unlock:"Acquaintance 1",effect:"Caravan journey time and free refreshes",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
+  {id:"keepers",name:"Finder's Keepers",max:10,unlock:"Acquaintance 2",effect:"Chance to find extra cargo",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
+  {id:"delivery",name:"Delivery Drive",max:10,unlock:"Acquaintance 3",effect:"Recover cargo after raids and Elite Strongboxes",costs:[0,600,1200,1800,2400,3000,3600,4200,4800,5400]},
+  {id:"trading",name:"Trading Ace",max:10,unlock:"Casual 1",effect:"Legendary caravan guarantee and extra daily caravan",costs:[0,1200,2400,3600,4800,6000,7200,8400,9600,10800]}
+ ]},
+ {id:"isnor",name:"Isnor",title:"Legendary Explorer",role:"Eternity's Reach",expertise:"Old Hand",arrival:"Kingdom day 281+",source:"https://ks-toolkit.com/data/masters/isnor/",skills:[
+  {id:"frontier",name:"Frontier Master",max:10,unlock:"Acquaintance 1",effect:"Frontier Skill upgrade XP",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
+  {id:"survival",name:"Survival Skills",max:10,unlock:"Acquaintance 2",effect:"Deployment capacity and recovery time",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
+  {id:"unexpected",name:"Unexpected Benefits",max:10,unlock:"Acquaintance 3",effect:"Charm Designs from Copper Ore",costs:[0,1000,2000,3000,4000,5000,6000,7000,8000,9000]},
+  {id:"backchannels",name:"Backchannels",max:10,unlock:"Casual 1",effect:"Copper Ore income and Charm Guides"}
+ ]},
+ {id:"olander",name:"Olander",title:"Calculating Strategist",role:"Kingdom of Power",expertise:"Battlefield Insight",arrival:"Kingdom day 365+",source:"https://kingshot.net/database/masters/olander",skills:[
+  {id:"oration",name:"Oration",max:10,unlock:"Acquaintance 1",effect:"Preparation Phase points and daily Personal Point reward tiers"},
+  {id:"meritocracy",name:"Meritocracy",max:10,unlock:"Acquaintance 2",effect:"Kingdom Coins and Kingdom of Power Shop items"},
+  {id:"combat",name:"Combat Fervor",max:20,unlock:"Acquaintance 3",effect:"Squad Lethality and Health during Battle Phase"},
+  {id:"combined",name:"Combined Arms",max:20,unlock:"Casual 1",effect:"Rally Capacity during Battle Phase"}
+ ]},
+ {id:"catherine",name:"Catherine",title:"The Countess",role:"Conquest / Mystic Trial / Pets / Terror / Journeys",expertise:"Conquest Boons",arrival:"Kingdom day 365+",source:"https://kingshot.net/database/masters/catherine",skills:[
+  {id:"mystic",name:"Mystic Privileges",max:5,unlock:"Acquaintance 1",effect:"Trial Crystals from Mystic Trial raids",costs:[0,1000,2000,3000,4000]},
+  {id:"pet",name:"Pet Master",max:5,unlock:"Acquaintance 2",effect:"Pet Adventure attempts and double-reward chance",costs:[0,1000,2000,3000,4000]},
+  {id:"bounty",name:"Beastly Bounty",max:5,unlock:"Acquaintance 3",effect:"Countess Chests from Terror rallies",costs:[0,1000,2000,3000,4000]},
+  {id:"traveler",name:"Traveler Honors",max:10,unlock:"Casual 1",effect:"Countess Chests from Realm Journey activities",costs:[0,600,1200,1800,2400,3000,3600,4200,4800,5400]}
+ ]}
+];
+const CLASS_NAMES=["Stranger","Acquaintance 1","Acquaintance 2","Acquaintance 3","Casual 1","Casual 2","Casual 3","Close 1","Close 2","Close 3","Kindred Soul"];
+const nf=(v:number)=>Math.round(v).toLocaleString();
+const sumPath=(costs:number[]|undefined,from:number,to:number)=>costs?costs.slice(Math.max(0,from),Math.max(0,to)).reduce((a,b)=>a+(Number(b)||0),0):null;
+const defaultData=(master:MasterRef)=>({master_name:master.name,affinity_level:0,relationship_stage:0,expertise_level:1,skills:Object.fromEntries(master.skills.map(s=>[s.id,0])),research_level:0});
+export function MastersPage(){
+ const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
+ const q=useQuery({queryKey:["records",activeAccount?.id,"masters"],enabled:!!activeAccount,queryFn:async()=>{const {data,error}=await supabase.from("account_records").select("*").eq("account_id",activeAccount!.id).eq("category","masters");if(error)throw error;return (data??[]) as AccountRecord[];}});
+ const buildingPlans=useQuery({queryKey:["records",activeAccount?.id,"buildings"],enabled:!!activeAccount,queryFn:async()=>{const {data,error}=await supabase.from("account_records").select("*").eq("account_id",activeAccount!.id).eq("category","buildings");if(error)throw error;return (data??[]) as AccountRecord[];}});
+ const [selected,setSelected]=useState("pan");const [calcSkill,setCalcSkill]=useState("masterArchitect");const [from,setFrom]=useState("0");const [to,setTo]=useState("5");const [manualCost,setManualCost]=useState("");
+ const [drafts,setDrafts]=useState<Record<string,any>>({});
+ const records=q.data??[];const byName=new Map(records.map(r=>[r.record_name.toLowerCase(),r]));
+ useEffect(()=>{if(!q.isSuccess||!buildingPlans.isSuccess)return;const legacyPlan=(buildingPlans.data??[]).find(r=>r.record_name==="Building Upgrade Plans");const legacySettings=(buildingPlans.data??[]).find(r=>r.record_name==="Building Upgrade Settings");const legacyPanLevel=Number((legacyPlan?.data as any)?.pan_architect_level??(legacySettings?.data as any)?.pan_architect_level??0);setDrafts(Object.fromEntries(MASTERS.map(m=>{const saved=byName.get(m.name.toLowerCase())?.data as any??{};const skills={...defaultData(m).skills,...(saved.skills??{})};if(m.id==="pan"&&saved.skills?.masterArchitect==null)skills.masterArchitect=Math.max(0,Math.min(5,legacyPanLevel));return [m.id,{...defaultData(m),...saved,skills}]})));},[activeAccount?.id,q.isSuccess,q.data,buildingPlans.isSuccess,buildingPlans.data]);
+ const active=MASTERS.find(m=>m.id===selected)??MASTERS[0];const draft=drafts[active.id]??defaultData(active);
+ const skill=active.skills.find(s=>s.id===calcSkill)??active.skills[0];
+ useEffect(()=>{setCalcSkill(active.skills[0]?.id??"");setFrom("0");setTo(String(active.skills[0]?.max??1));setManualCost("");},[selected]);
+ const mutation=useMutation({mutationFn:async(master:MasterRef)=>{if(!activeAccount)throw Error("No active account");const d=drafts[master.id]??defaultData(master);const old=byName.get(master.name.toLowerCase());const payload={record_name:master.name,data:{...d,master_name:master.name,skills:{...(d.skills??{})},updated_at:new Date().toISOString()}};const res=old?await supabase.from("account_records").update({data:payload.data}).eq("id",old.id).eq("account_id",activeAccount.id).eq("category","masters").select("id").maybeSingle():await supabase.from("account_records").insert({account_id:activeAccount.id,category:"masters",...payload}).select("id").single();if(res.error)throw res.error;if(!res.data)throw new Error("No master record was saved");},onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"masters"]});toast.success(ar?"تم حفظ بيانات الماستر":"Master saved");},onError:e=>toast.error(e.message)});
+ const affinityPointsNow=Math.max(0,Number(draft.affinity_points_current)||0);const affinityPointsTarget=Math.max(affinityPointsNow,Number(draft.affinity_points_target??0)||0);
+ const researchNow=Math.max(0,Math.min(1000,Number(draft.research_level)||0));const researchTarget=Math.max(researchNow,Math.min(1000,Number(draft.target_research_level??1000)));
+ const researchCost=(level:number)=>level<=200?5:level<=400?10:level<=600?20:level<=800?30:60;
+ let researchEmblems=0;for(let level=researchNow+1;level<=researchTarget;level++)researchEmblems+=researchCost(level);
+ const skillFrom=Math.max(0,Math.min(skill.max,Number(from)||0));const skillTo=Math.max(skillFrom,Math.min(skill.max,Number(to)||0));
+ const exactSkillCost=sumPath(skill.costs,skillFrom,skillTo);const enteredCost=manualCost===""?null:Math.max(0,Number(manualCost)||0);
+ const calculatedSkillCost=exactSkillCost??(enteredCost===null?null:enteredCost*(skillTo-skillFrom));
+ const skillPower=(Number(draft.skills?.[skill.id])||0);
+ const classTarget=Math.max(Number(draft.relationship_stage)||0,Math.min(10,Number(draft.target_relationship_stage??10)));
+ const emblemPerClass=(masterId:string,index:number)=>masterId==="cassia"?[0,20,40,80,120,160,200,240,280,320,360][index]:masterId==="isnor"?[0,10,20,30,40,50,60,70,80,90,100][index]:masterId==="olander"?[0,20,40,60,80,100,120,140,160,180,200][index]:masterId==="pan"||masterId==="valora"?[0,5,10,15,20,25,30,35,40,45,50][index]:masterId==="wilson"?[0,6,12,18,24,30,36,42,48,54,60][index]:masterId==="guinevere"?[0,12,24,36,48,60,72,84,96,108,120][index]:[0,8,16,24,32,40,48,56,64,72,80][index];
+ let classEmblems=0;for(let i=(Number(draft.relationship_stage)||0)+1;i<=classTarget;i++)classEmblems+=emblemPerClass(active.id,i);
+ if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
+ return <div className="space-y-4">
+  <div><h2 className="text-xl font-bold">{ar?"الماسترز":"Masters"}</h2><p className="text-sm text-muted">{ar?"قسم مستقل لمتابعة كل Master: الخبرة، العلاقة، المهارات، وأبحاث الماستر. بيانات التطوير محفوظة لكل حساب.":"Independent Master tracker: Expertise, Affinity, relationship, skills and Master Research. Progress is saved per game account."}</p></div>
+  <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{MASTERS.map(m=>{const d=drafts[m.id]??defaultData(m);return <button key={m.id} onClick={()=>setSelected(m.id)} className={"rounded-xl border p-3 text-start transition "+(selected===m.id?"border-gold bg-gold/10":"border-line bg-panel hover:border-gold/50")}><div className="flex items-start justify-between gap-2"><div><b>{m.name}</b><p className="text-xs text-muted">{m.title}</p></div><Badge>{m.role}</Badge></div><p className="mt-2 text-xs text-muted">{ar?"العلاقة: ":"Relationship: "}{CLASS_NAMES[Math.max(0,Math.min(10,Number(d.relationship_stage)||0))]} · {ar?"Affinity ":"Affinity "}{d.affinity_level??0}/100</p><div className="mt-2 grid grid-cols-4 gap-1">{m.skills.map(s=><div key={s.id} className="rounded-md bg-panel2 px-1 py-1 text-center text-[10px]">{d.skills?.[s.id]??0}/{s.max}</div>)}</div></button>})}</div>
+  <Card className="space-y-3">
+   <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-semibold">{active.name} · {active.title}</h3><p className="text-xs text-muted">{active.expertise} · {active.role} · {active.arrival}</p></div><a className="text-xs text-gold underline" href={active.source} target="_blank" rel="noreferrer">{ar?"مرجع البيانات":"Data reference"}</a></div>
+   <div className="grid gap-3 sm:grid-cols-3">
+    <Field label={ar?"مستوى Affinity الحالي (1–100)":"Current Affinity level (1–100)"}><Input type="number" min="0" max="100" value={draft.affinity_level??0} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,affinity_level:Math.max(0,Math.min(100,Number(e.target.value)||0))}}))}/></Field>
+    <Field label={ar?"مستوى العلاقة الحالي":"Current relationship class"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={draft.relationship_stage??0} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,relationship_stage:Number(e.target.value)}}))}>{CLASS_NAMES.map((n,i)=><option key={i} value={i}>{n}</option>)}</select></Field>
+    <Field label={ar?"مستوى Expertise الحالي":"Current Expertise level"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={draft.expertise_level??1} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,expertise_level:Number(e.target.value)}}))}>{Array.from({length:11},(_,i)=><option key={i} value={i+1}>Lv. {i+1}</option>)}</select></Field>
+   </div>
+   <div className="grid gap-3 sm:grid-cols-2"><Field label={ar?"هدف Affinity":"Target Affinity level"}><Input type="number" min="0" max="100" value={draft.target_affinity_level??100} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,target_affinity_level:Math.max(0,Math.min(100,Number(e.target.value)||0))}}))}/></Field><Field label={ar?"هدف العلاقة":"Target relationship class"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={draft.target_relationship_stage??10} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,target_relationship_stage:Number(e.target.value)}}))}>{CLASS_NAMES.map((n,i)=><option key={i} value={i}>{n}</option>)}</select></Field></div>
+   <div className="grid gap-2 sm:grid-cols-2"><Field label={ar?"Affinity التراكمي الحالي من اللعبة":"Current cumulative Affinity (in-game)"}><Input type="number" min="0" value={draft.affinity_points_current??0} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,affinity_points_current:Math.max(0,Number(e.target.value)||0)}}))}/></Field><Field label={ar?"Affinity التراكمي المستهدف":"Target cumulative Affinity"}><Input type="number" min="0" value={draft.affinity_points_target??0} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,affinity_points_target:Math.max(0,Number(e.target.value)||0)}}))}/></Field><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"Affinity المتبقي":"Affinity still needed"}</p><b>{nf(Math.max(0,affinityPointsTarget-affinityPointsNow))}</b><p className="text-[10px] text-muted">{ar?"أدخل القيم التراكمية الظاهرة في اللعبة لحساب عدد الهدايا بدقة.":"Enter the cumulative values shown in-game to calculate exact gift requirements."}</p></div><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"Emblems المطلوبة للعلاقة":"Relationship Emblems required"}</p><b>{nf(classEmblems)}</b><p className="text-[10px] text-muted">{ar?"حسب جدول مراحل كل ماستر؛ راجع متطلبات اللعبة قبل الصرف.":"Based on each Master's class milestones; verify in-game before spending."}</p></div></div>
+   <div className="border-t border-line pt-3"><h4 className="mb-2 font-semibold">{ar?"المهارات الأربع":"Four skills"}</h4><div className="grid gap-2 sm:grid-cols-2">{active.skills.map(s=><div key={s.id} className="rounded-xl bg-panel2 p-3"><div className="flex items-start justify-between gap-2"><b className="text-sm">{s.name}</b><Badge>{s.max} Lv.</Badge></div><p className="mt-1 text-xs text-muted">{s.effect}</p><p className="mt-1 text-[10px] text-muted">{ar?"تفتح عند: ":"Unlock: "}{s.unlock}</p><Field label={ar?"مستوى المهارة الحالي":"Current skill level"}><select className="h-10 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={draft.skills?.[s.id]??0} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,skills:{...draft.skills,[s.id]:Math.max(0,Math.min(s.max,Number(e.target.value)))}}}))}>{Array.from({length:s.max+1},(_,i)=><option key={i} value={i}>{i===0?(ar?"غير مفعلة":"Not learned"):"Lv. "+i}</option>)}</select></Field></div>)}</div></div>
+   <div className="border-t border-line pt-3"><h4 className="mb-2 font-semibold">{ar?"أبحاث الماستر":"Master Research"}</h4><p className="mb-2 text-xs text-muted">{ar?"تُفتح عند الوصول إلى Kindred Soul. الحد الأقصى 1,000 مستوى و25,000 Master Emblems.":"Unlocks at Kindred Soul. Maximum 1,000 levels and 25,000 Master Emblems."}</p><div className="grid gap-2 sm:grid-cols-2"><Field label={ar?"مستوى البحث الحالي":"Current research level"}><Input type="number" min="0" max="1000" value={researchNow} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,research_level:Math.max(0,Math.min(1000,Number(e.target.value)||0))}}))}/></Field><Field label={ar?"هدف البحث":"Target research level"}><Input type="number" min="0" max="1000" value={draft.target_research_level??1000} onChange={e=>setDrafts(p=>({...p,[active.id]:{...draft,target_research_level:Math.max(0,Math.min(1000,Number(e.target.value)||0))}}))}/></Field></div><div className="mt-2 rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"Emblems المطلوبة للبحث":"Research Emblems required"}</p><b>{nf(researchEmblems)}</b></div></div>
+   <div className="flex justify-end"><Button variant="primary" disabled={mutation.isPending||!q.isSuccess||!buildingPlans.isSuccess} onClick={()=>mutation.mutate(active)}>{mutation.isPending?(ar?"جارٍ الحفظ":"Saving…"):(ar?"حفظ بيانات "+active.name:"Save "+active.name)}</Button></div>
+  </Card>
+  <Card className="space-y-3">
+   <div><h3 className="font-semibold">{ar?"حاسبة ترقية المهارات":"Skill Upgrade Calculator"}</h3><p className="text-xs text-muted">{ar?"احسب تكلفة الانتقال من مستواك الحالي إلى الهدف. تكلفة المخطوطات تظهر تلقائيًا للمهارات التي اكتملت بيانات مستوياتها المرجعية.":"Calculate the remaining path from current to target. Manuscript costs are automatic where level-by-level reference data is verified."}</p></div>
+   <div className="grid gap-2 sm:grid-cols-3"><Field label={ar?"الماستر":"Master"}><select className="h-10 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={selected} onChange={e=>setSelected(e.target.value)}>{MASTERS.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></Field><Field label={ar?"المهارة":"Skill"}><select className="h-10 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={calcSkill} onChange={e=>setCalcSkill(e.target.value)}>{active.skills.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></Field><Field label={ar?"تكلفة المخطوطات لكل مستوى (لو غير متاحة)":"Manual manuscripts per level (if not sourced)"}><Input type="number" min="0" value={manualCost} onChange={e=>setManualCost(e.target.value)} placeholder={ar?"اختياري":"Optional"}/></Field></div>
+   <div className="grid gap-2 sm:grid-cols-2"><Field label={ar?"من المستوى":"From level"}><Input type="number" min="0" max={skill.max} value={from} onChange={e=>setFrom(e.target.value)}/></Field><Field label={ar?"إلى المستوى":"To level"}><Input type="number" min="0" max={skill.max} value={to} onChange={e=>setTo(e.target.value)}/></Field></div>
+   <div className="grid gap-2 sm:grid-cols-3"><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"الخطوات":"Upgrade steps"}</p><b>{skillTo-skillFrom}</b></div><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"المخطوطات المطلوبة":"Manuscripts required"}</p><b>{calculatedSkillCost===null?(ar?"غير متاحة":"Not available"):nf(calculatedSkillCost)}</b></div><div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"المستوى المحفوظ":"Saved level"}</p><b>{skillPower}/{skill.max}</b></div></div>
+   {exactSkillCost===null&&<p className="text-xs text-amber-300">{ar?"جدول تكلفة هذه المهارة لم يُتحقق منه بالكامل في المراجع المتاحة. أدخل تكلفة المخطوطات لكل مستوى من اللعبة لحساب المجموع؛ لن أضع رقمًا تقديريًا على أنه مؤكد.":"This skill's full level-cost table is not yet verified in available references. Enter the in-game manuscript cost per level to calculate; no estimate is presented as confirmed."}</p>}
+  </Card>
+  <p className="text-[10px] text-muted">{ar?"المصادر المرجعية مجتمعية مع الاستناد إلى شرح نظام Masters الرسمي. اختلافات الإصدارات أو الممالك واردة؛ راجع شاشة اللعبة قبل إنفاق الموارد.":"Community reference data is cross-checked against the official Masters system help. Version/kingdom differences are possible; verify in-game before spending."}</p>
+ </div>;
+}

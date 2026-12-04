@@ -642,6 +642,8 @@ const normalizeSavedTruegoldStage=(value:any,name:string)=>{
 export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"truegold"}={}){
  const {activeAccount,language,t}=useAppContext();const ar=language==="ar";const qc=useQueryClient();
  const savedBuildings=useRecords(activeAccount?.id,"buildings");
+ const savedMasters=useRecords(activeAccount?.id,"masters");
+ const panMasterRecord=(savedMasters.data??[]).find(r=>r.record_name.toLowerCase()==="pan");
  const buildingReference=useQuery({queryKey:["game-reference","building-calculators"],queryFn:async()=>{const {data,error}=await supabase.from("game_reference_datasets").select("dataset_key,data").in("dataset_key",["buildings","truegold_buildings","building_upgrade_steps"]);if(error)throw error;return Object.fromEntries((data??[]).map((row:any)=>[row.dataset_key,row.data]));},staleTime:300000});
  const sharedBuildingData=(buildingReference.data?.buildings??{}) as any;
  const buildingCosts=sharedBuildingData.buildings??({...BUILDING_COSTS,Stable:[],Range:[]});
@@ -673,7 +675,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
    setTruegoldLevels(migratedLevels);
    setTruegoldTargets(Object.fromEntries(TRUEGOLD_BUILDINGS.map(name=>[name,normalizeSavedTruegoldStage(d.truegold_targets?.[name]??truegoldStageCount(name),name)])));
    setConstructionSpeed(String(Math.max(0,Number(d.construction_speed??0)||0)));setSpeedupUsagePercent(String(d.speedup_usage_percent??100));setSaulLevel(String(d.saul_level??0));
-   setGroundWorks(!!d.ground_works);setChiefMinister(!!d.chief_minister);setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(d.pan_architect_level??0)||0))));setExtraTimeSkill(!!d.extra_time_skill);
+   setGroundWorks(!!d.ground_works);setChiefMinister(!!d.chief_minister);if((panMasterRecord?.data as any)?.skills?.masterArchitect==null)setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(d.pan_architect_level??0)||0))));setExtraTimeSkill(!!d.extra_time_skill);
   }else{
    const normal:any={},tg:any={};
    for(const name of BUILDING_ORDER){
@@ -690,10 +692,12 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
    const settings=(savedBuildings.data??[]).find(r=>r.record_name==="Building Upgrade Settings");
    const sd=(settings?.data??{}) as any;
    setConstructionSpeed(String(Math.max(0,Number(sd.construction_speed??0)||0)));setSpeedupUsagePercent(String(sd.speedup_usage_percent??100));setSaulLevel(String(sd.saul_level??0));
-   setGroundWorks(!!sd.ground_works);setChiefMinister(!!sd.chief_minister);setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(sd.pan_architect_level??0)||0))));setExtraTimeSkill(!!sd.extra_time_skill);
+   setGroundWorks(!!sd.ground_works);setChiefMinister(!!sd.chief_minister);if((panMasterRecord?.data as any)?.skills?.masterArchitect==null)setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(sd.pan_architect_level??0)||0))));setExtraTimeSkill(!!sd.extra_time_skill);
   }
   setLoadedBuildingAccount(activeAccount.id);
- },[activeAccount?.id,savedBuildings.data,savedBuildings.isSuccess]);
+ },[activeAccount?.id,savedBuildings.data,savedBuildings.isSuccess,savedMasters.data]);
+ useEffect(()=>{if(!savedMasters.isSuccess)return;const d=(panMasterRecord?.data??{}) as any;const level=d.skills?.masterArchitect;if(level!==undefined&&level!==null)setPanArchitectLevel(String(Math.max(0,Math.min(5,Number(level)||0))));},[activeAccount?.id,savedMasters.data,savedMasters.isSuccess]);
+ const panSkillSave=useMutation({mutationFn:async(level:number)=>{if(!activeAccount)throw Error("No active account");const old=panMasterRecord;const oldData=(old?.data??{}) as any;const payload={record_name:"Pan",data:{...oldData,master_name:"Pan",skills:{...(oldData.skills??{}),masterArchitect:level},updated_at:new Date().toISOString()}};const res=old?await supabase.from("account_records").update({data:payload.data}).eq("id",old.id).eq("account_id",activeAccount.id).eq("category","masters").select("id").maybeSingle():await supabase.from("account_records").insert({account_id:activeAccount.id,category:"masters",...payload}).select("id").single();if(res.error)throw res.error;if(!res.data)throw new Error("Pan skill was not saved");},onSuccess:()=>qc.invalidateQueries({queryKey:["records",activeAccount?.id,"masters"]}),onError:e=>toast.error(e.message)});
  const nf=(v:number)=>Math.round(v).toLocaleString();
  const saulReduction=Math.max(0,Math.min(5,Number(saulLevel)||0))*3;
  const panArchitectHours=[0,2,3,4,6,8][Math.max(0,Math.min(5,Number(panArchitectLevel)||0))];
@@ -785,7 +789,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
    <div className="mt-3 grid gap-3 sm:grid-cols-2">
     <Field label={ar?"سرعة البناء الشخصية (%)":"Your construction speed (%)"}><Input type="number" min="0" value={constructionSpeed} onChange={e=>setConstructionSpeed(String(Math.max(0,Number(e.target.value)||0)))} placeholder="0"/></Field>
     <Field label={ar?"نسبة وقت البناء التي ستغطيها بالتسريعات (%)":"Share of build time covered by speedups (%)"}><Input type="number" min="0" max="100" value={speedupUsagePercent} onChange={e=>setSpeedupUsagePercent(String(Math.max(0,Math.min(100,Number(e.target.value)||0))))} placeholder="100"/></Field>
-    <Field label={ar?"مستوى مهارة بان — المتخصص (خصم ساعات)":"Pan — Master Architect level (hours removed)"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={panArchitectLevel} onChange={e=>setPanArchitectLevel(e.target.value)}>{[0,1,2,3,4,5].map(v=><option key={v} value={v}>{v===0?(ar?"غير مفعلة":"Off"):"Lv. "+v+" · "+[0,2,3,4,6,8][v]+(ar?" ساعات":" hours")}</option>)}</select></Field>
+    <Field label={ar?"بان — المتخصص (مرتبط بقسم الماسترز)":"Pan — Master Architect (linked to Masters)"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={panArchitectLevel} onChange={e=>{setPanArchitectLevel(e.target.value);panSkillSave.mutate(Number(e.target.value));}}>{[0,1,2,3,4,5].map(v=><option key={v} value={v}>{v===0?(ar?"غير مفعلة":"Off"):"Lv. "+v+" · "+[0,2,3,4,6,8][v]+(ar?" ساعات":" hours")}</option>)}</select></Field>
     <Field label={ar?"مستوى مهارة شاول":"Saul skill level"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={saulLevel} onChange={e=>setSaulLevel(e.target.value)}>{[0,1,2,3,4,5].map(v=><option key={v} value={v}>{v===0?(ar?"غير مفعلة":"Off"):"Lv. "+v+" · "+v*3+"%"}</option>)}</select></Field>
     <label className="flex items-center gap-2 rounded-xl bg-panel2 p-3 text-sm"><input type="checkbox" checked={groundWorks} onChange={e=>setGroundWorks(e.target.checked)}/>{ar?"مهارة الملك/المملكة +10%":"King / Kingdom skill +10%"}</label>
     <label className="flex items-center gap-2 rounded-xl bg-panel2 p-3 text-sm"><input type="checkbox" checked={chiefMinister} onChange={e=>setChiefMinister(e.target.checked)}/>{ar?"منصب Chief Minister +10%":"Chief Minister position +10%"}</label>
