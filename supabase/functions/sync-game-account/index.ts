@@ -622,7 +622,8 @@ Deno.serve(async (req: Request) => {
       provider: "MightPulse", sections, fresh: payload?.fresh ?? null,
       cached_at: payload?.cached_at ?? null, age_seconds: payload?.age_seconds ?? null,
       refresh: payload?.refresh ?? null, heroes_received: heroes.length,
-      arena_sync: arenaSync, governor_gear_sync: governorGearSync, governor_gear_hidden: governorGear?.hidden === true,\n      pet_power_sync: petPowerSync,
+      arena_sync: arenaSync, governor_gear_sync: governorGearSync, governor_gear_hidden: governorGear?.hidden === true,
+      pet_power_sync: petPowerSync,
     }, received);
     return json({
       ok: true, status: complete ? "success" : "partial", sections,
