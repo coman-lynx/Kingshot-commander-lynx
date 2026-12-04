@@ -525,8 +525,8 @@ export function TroopTrainingCalculatorPage(){
  const totalCosts=costPerTroop.map((v:number)=>v*resultCount);
  const totalAdjusted=adjustedPerTroop*resultCount;
  const remainingSpeed=Math.max(0,rawSpeedupSeconds-totalAdjusted);
- const sourcedEventPoints=troopReference.data?.event_points;const eventValues=(sourcedEventPoints?{hog:sourcedEventPoints.hall_of_governors,kvk:sourcedEventPoints.kingdom_of_power,sg:sourcedEventPoints.strongest_governor,brawl:sourcedEventPoints.alliance_brawl,officer:sourcedEventPoints.officer_project}:TROOP_EVENT_POINTS as any)[event] as number[];
- const hogT11Status=(event==="hog"||event==="officer")&&toTier===11?(kingdomDay.trim()===""?"unknown":Number(kingdomDay)>=225?"eligible":"locked"):"eligible";
+ const sourcedEventPoints=troopReference.data?.event_points;const eventValues=(sourcedEventPoints?{hog:sourcedEventPoints.hall_of_governors,kvk:sourcedEventPoints.kingdom_of_power,sg:sourcedEventPoints.strongest_governor,brawl:sourcedEventPoints.alliance_brawl}:TROOP_EVENT_POINTS as any)[event] as number[];
+ const hogT11Status=event==="hog"&&toTier===11?(kingdomDay.trim()===""?"unknown":Number(kingdomDay)>=225?"eligible":"locked"):"eligible";
  const eventPerTroop=hogT11Status!=="eligible"?null:operation==="promote"?eventValues[toTier-1]-eventValues[fromTier-1]:eventValues[toTier-1];
  const eventPoints=eventPerTroop===null?null:Math.max(0,eventPerTroop)*resultCount;
  const validT11Power=t11Power.trim()!==""&&Number.isInteger(Number(t11Power))&&Number(t11Power)>0;const targetPower=toTier===11?(validT11Power?Number(t11Power):null):Number(sourcedTroops?.[toTier-1]?.power??TROOP_POWER[toTier-1]);
@@ -540,7 +540,7 @@ export function TroopTrainingCalculatorPage(){
  const setOperationMode=(v:"train"|"promote")=>{setOperation(v);setCalcMode("quantity");setCostReductionOverride("");if(v==="promote"&&fromTier>=toTier)setFromTier(Math.max(1,toTier-1));};
  return <div className="space-y-4">
   <div><h2 className="text-xl font-bold">{ar?"حاسبة القوات":"Troop Calculator"}</h2><p className="text-sm text-muted">{ar?"اختار تدريب قوات جديدة أو ترقية قوات موجودة.":"Choose fresh training or promote existing troops."}</p></div>
-  <p className="text-xs text-muted">{ar?"التكاليف ونقاط الأحداث تُحمّل من مرجع Supabase. نقاط الأحداث وتكاليف المشاة تمت مراجعتها؛ تكاليف الفرسان والرماة تحتاج مطابقة مباشرة داخل اللعبة. تخفيض التدريب يُقرأ من أبحاث TG المحفوظة (5% لكل مستوى) ويمكن تعديله يدويًا. قوة T11 من معاينة المعسكر.":"Troop costs and event points load from Supabase. Event points and infantry costs are cross-checked; cavalry and archer costs still need an in-game spot check. Training cost reduction reads saved TG Training research (5% per level) and can be overridden. T11 power comes from the camp preview."}</p>
+  <p className="text-xs text-muted">{ar?"التكاليف ونقاط الأحداث للأنواع الثلاثة تمت مطابقتها مع مراجع البيانات. تخفيض التدريب يُقرأ من أبحاث TG المحفوظة (5% لكل مستوى) ويمكن تعديله يدويًا. قوة T11 تتغير حسب مستوى الذهب الحقيقي لمبنى التدريب؛ أدخلها من معاينة المعسكر.":"Troop costs and event points for all three troop types are cross-checked against reference tables. Training cost reduction reads saved TG Training research (5% per level) and can be overridden. T11 power varies with the training building’s Truegold level; enter it from the in-game camp preview."}</p>
   <div className="grid grid-cols-2 gap-2">
    <Button variant={operation==="train"?"primary":"secondary"} onClick={()=>setOperationMode("train")}>{ar?"تدريب":"Training"}</Button>
    <Button variant={operation==="promote"?"primary":"secondary"} onClick={()=>setOperationMode("promote")}>{ar?"ترقية":"Upgrade"}</Button>
