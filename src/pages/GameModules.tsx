@@ -509,7 +509,7 @@ export function TroopTrainingCalculatorPage(){
  const [troop,setTroop]=useState<"infantry"|"cavalry"|"archers">("infantry");
  const [fromTier,setFromTier]=useState(1);const [toTier,setToTier]=useState(1);
  const [quantity,setQuantity]=useState("0");const [available,setAvailable]=useState("0");
- const [speed,setSpeed]=useState("0");const [days,setDays]=useState("0");const [hours,setHours]=useState("0");const [minutes,setMinutes]=useState("0");const [event,setEvent]=useState<"hog"|"kvk"|"sg"|"brawl">("hog");const [t11Power,setT11Power]=useState("");
+ const [speed,setSpeed]=useState("0");const [days,setDays]=useState("0");const [hours,setHours]=useState("0");const [minutes,setMinutes]=useState("0");const [event,setEvent]=useState<"hog"|"kvk"|"sg"|"brawl">("hog");const [t11Power,setT11Power]=useState("");const [kingdomDay,setKingdomDay]=useState("");
  const sourcedTroops=troopReference.data?.troops?.[troop] as any[]|undefined;const rows=sourcedTroops?.length?sourcedTroops.map(row=>[row.food,row.wood,row.stone,row.iron,row.time_seconds]) as number[][]:TROOP_TRAINING_DATA[troop] as number[][];
  const target=rows[toTier-1];const source=rows[(operation==="promote"?fromTier:toTier)-1];
  const validTier=operation==="train"||fromTier<toTier;
@@ -526,8 +526,9 @@ export function TroopTrainingCalculatorPage(){
  const totalAdjusted=adjustedPerTroop*resultCount;
  const remainingSpeed=Math.max(0,rawSpeedupSeconds-totalAdjusted);
  const sourcedEventPoints=troopReference.data?.event_points;const eventValues=(sourcedEventPoints?{hog:sourcedEventPoints.hall_of_governors,kvk:sourcedEventPoints.kingdom_of_power,sg:sourcedEventPoints.strongest_governor,brawl:sourcedEventPoints.alliance_brawl}:TROOP_EVENT_POINTS as any)[event] as number[];
- const eventPerTroop=operation==="promote"?eventValues[toTier-1]-eventValues[fromTier-1]:eventValues[toTier-1];
- const eventPoints=Math.max(0,eventPerTroop)*resultCount;
+ const hogT11Status=event==="hog"&&toTier===11?(kingdomDay.trim()===""?"unknown":Number(kingdomDay)>=225?"eligible":"locked"):"eligible";
+ const eventPerTroop=hogT11Status!=="eligible"?null:operation==="promote"?eventValues[toTier-1]-eventValues[fromTier-1]:eventValues[toTier-1];
+ const eventPoints=eventPerTroop===null?null:Math.max(0,eventPerTroop)*resultCount;
  const validT11Power=t11Power.trim()!==""&&Number.isInteger(Number(t11Power))&&Number(t11Power)>0;const targetPower=toTier===11?(validT11Power?Number(t11Power):null):Number(sourcedTroops?.[toTier-1]?.power??TROOP_POWER[toTier-1]);
  const sourcePower=operation==="promote"?(fromTier===11?(validT11Power?Number(t11Power):null):Number(sourcedTroops?.[fromTier-1]?.power??TROOP_POWER[fromTier-1])):0;
  const powerPerTroop=targetPower===null||sourcePower===null?null:Math.max(0,(targetPower as number)-(sourcePower as number));
@@ -551,6 +552,7 @@ export function TroopTrainingCalculatorPage(){
     <Field label={ar?"المستوى المستهدف":"Target tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={toTier} onChange={e=>setToTier(Number(e.target.value))}>{Array.from({length:11},(_,i)=><option key={i} value={i+1}>T{i+1}</option>)}</select></Field>
     <Field label={ar?"سرعة التدريب من اللعبة (%)":"In-game training speed (%)"}><Input type="number" min="0" step="0.1" value={speed} onChange={e=>setSpeed(e.target.value)}/></Field>
     <Field label={ar?"الحدث لحساب النقاط":"Event points table"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}>{(["hog","kvk","sg","brawl"] as const).map(k=><option key={k} value={k}>{gameEventName(k,ar)}</option>)}</select></Field>
+    {event==="hog"&&toTier===11&&<Field label={ar?"عمر المملكة بالأيام":"Kingdom age (days)"}><Input type="number" min="1" value={kingdomDay} onChange={e=>setKingdomDay(e.target.value)} placeholder={ar?"مثال: 300":"e.g. 300"}/></Field>}
     {toTier===11&&<Field label={ar?"قوة جندي T11 حسب مستوى الذهب الحقيقي":"T11 power from your Truegold camp"}><Input type="number" min="0" value={t11Power} onChange={e=>setT11Power(e.target.value)} placeholder={ar?"أدخل القيمة من معاينة اللعبة":"Read from in-game preview"}/></Field>}
    </div>
    {operation==="promote"&&!validTier&&<p className="text-sm text-red-400">{ar?"مستوى الترقية لازم يكون أعلى من المستوى الحالي.":"Target tier must be higher than current tier."}</p>}
@@ -576,7 +578,7 @@ export function TroopTrainingCalculatorPage(){
    <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"عدد الجنود":"Troop count"}</p><p className="text-3xl font-bold tabular-nums">{fmtTroopNumber(validTier?resultCount:0)}</p><p className="text-xs text-muted">{troopNames[troop]} · {operation==="promote"?"T"+fromTier+" → ":""}T{toTier}</p></div>
    <div className="grid grid-cols-2 gap-2">
     <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"القوة المكتسبة":"Power gained"}</p><b>{powerGain===null?(ar?"مرتبطة بمستوى TG":"TG-dependent"):fmtTroopNumber(powerGain)}</b></div>
-    <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"نقاط الحدث":"Event points · "+eventLabels[event]}</p><b>{fmtTroopNumber(eventPoints)}</b></div>
+    <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"نقاط الحدث":"Event points · "+eventLabels[event]}</p><b>{eventPoints===null?(hogT11Status==="unknown"?(ar?"أدخل عمر المملكة":"Enter kingdom age"):ar?"غير متاح قبل اليوم 225":"Unavailable before day 225"):fmtTroopNumber(eventPoints)}</b></div>
    </div>
    <div className="grid grid-cols-2 gap-2">
     <div className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{ar?"الوقت بعد السرعة":"Adjusted time"}</p><b>{validTier?fmtTroopDuration(totalAdjusted):"—"}</b></div>
