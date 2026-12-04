@@ -353,6 +353,7 @@ Deno.serve(async (req: Request) => {
     let nextDisplayOrder = (savedHeroes ?? []).reduce((max: number, record: any) =>
       Math.max(max, finiteNumber(record.data?.display_order) ?? -1), -1) + 1;
 
+    // The fresh Arena defense lineup is the source of truth for which heroes must exist in My Heroes.
     for (const hero of heroes) {
       const heroName = typeof hero?.name === "string" ? hero.name : "";
       if (!heroName) continue;
