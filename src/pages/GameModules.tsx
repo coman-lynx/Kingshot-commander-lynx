@@ -503,15 +503,15 @@ const fmtTroopNumber=(n:number)=>Math.floor(Math.max(0,n)).toLocaleString();
 const TROOP_EVENT_POINTS={hog:[90,120,180,265,385,595,830,1130,1485,1960,2440],kvk:[3,4,5,8,12,18,25,35,45,60,75],sg:[1,2,3,5,7,11,16,23,30,39,49],brawl:[1,1,2,3,4,7,10,14,18,24,30]};
 const TROOP_POWER=[3,4,6,9,13,20,28,38,50,66,null];
 export function TroopTrainingCalculatorPage(){
- const {language}=useAppContext();const ar=language==="ar";const troopReference=useQuery({queryKey:["game-reference","troops"],queryFn:async()=>{const {data,error}=await supabase.from("game_reference_datasets").select("data,status,confidence").eq("dataset_key","troops").maybeSingle();if(error)throw error;return data as any;}});
+ const {activeAccount,language}=useAppContext();const ar=language==="ar";const troopReference=useQuery({queryKey:["game-reference","troops"],queryFn:async()=>{const {data,error}=await supabase.from("game_reference_datasets").select("data,status,confidence").eq("dataset_key","troops").maybeSingle();if(error)throw error;return data as any;}});const researchProgress=useQuery({queryKey:["records",activeAccount?.id,"research"],enabled:!!activeAccount,queryFn:async()=>{const {data,error}=await supabase.from("account_records").select("record_name,data,updated_at").eq("account_id",activeAccount!.id).eq("category","research");if(error)throw error;return data??[];}});
  const [operation,setOperation]=useState<"train"|"promote">("train");
  const [calcMode,setCalcMode]=useState<"quantity"|"speedups">("quantity");
  const [troop,setTroop]=useState<"infantry"|"cavalry"|"archers">("infantry");
  const [fromTier,setFromTier]=useState(1);const [toTier,setToTier]=useState(1);
  const [quantity,setQuantity]=useState("0");const [available,setAvailable]=useState("0");
- const [speed,setSpeed]=useState("0");const [days,setDays]=useState("0");const [hours,setHours]=useState("0");const [minutes,setMinutes]=useState("0");const [event,setEvent]=useState<"hog"|"kvk"|"sg"|"brawl">("hog");const [t11Power,setT11Power]=useState("");const [kingdomDay,setKingdomDay]=useState("");
+ const [speed,setSpeed]=useState("0");const [costReductionOverride,setCostReductionOverride]=useState("");const [days,setDays]=useState("0");const [hours,setHours]=useState("0");const [minutes,setMinutes]=useState("0");const [event,setEvent]=useState<"hog"|"kvk"|"sg"|"brawl">("hog");const [t11Power,setT11Power]=useState("");const [kingdomDay,setKingdomDay]=useState("");
  const sourcedTroops=troopReference.data?.troops?.[troop] as any[]|undefined;const rows=sourcedTroops?.length?sourcedTroops.map(row=>[row.food,row.wood,row.stone,row.iron,row.time_seconds]) as number[][]:TROOP_TRAINING_DATA[troop] as number[][];
- const target=rows[toTier-1];const source=rows[(operation==="promote"?fromTier:toTier)-1];
+ const target=rows[toTier-1];const source=rows[(operation==="promote"?fromTier:toTier)-1];const researchBranch=troop==="archers"?"Archer":troop==="cavalry"?"Cavalry":"Infantry";const trainingTechId=troop==="archers"?"truegold-archer-training":troop==="cavalry"?"truegold-cavalry-training":"truegold-infantry-training";const matchingResearchRows=(researchProgress.data??[]).filter((row:any)=>row.record_name==="war_academy_basic:progress:"+researchBranch||row.record_name==="war_academy_basic:progress:All").sort((a:any,b:any)=>Date.parse((b.data as any)?.updated_at??b.updated_at??"")-Date.parse((a.data as any)?.updated_at??a.updated_at??""));const savedTrainingLevel=Math.max(0,Math.min(10,Number((matchingResearchRows[0]?.data as any)?.progress?.[trainingTechId]?.current)||0));const savedTrainingCostReduction=savedTrainingLevel*5;const enteredCostReduction=costReductionOverride.trim()===""?savedTrainingCostReduction:Math.max(0,Math.min(50,Number(costReductionOverride)||0));const effectiveCostReduction=operation==="train"?enteredCostReduction:0;
  const validTier=operation==="train"||fromTier<toTier;
  const speedPct=Math.max(0,Number(speed)||0);const speedFactor=1+speedPct/100;
  const rawSpeedupSeconds=(Math.max(0,Number(days)||0)*86400)+(Math.max(0,Number(hours)||0)*3600)+(Math.max(0,Number(minutes)||0)*60);
@@ -521,7 +521,7 @@ export function TroopTrainingCalculatorPage(){
  const maxAvailable=Math.max(0,Math.floor(Number(available)||0));
  const speedupTroops=adjustedPerTroop>0?Math.floor(rawSpeedupSeconds/adjustedPerTroop):0;
  const resultCount=calcMode==="quantity"?(operation==="promote"?Math.min(wanted,maxAvailable):wanted):(operation==="promote"?Math.min(speedupTroops,maxAvailable):speedupTroops);
- const costPerTroop=operation==="promote"?target.slice(0,4).map((v:number,i:number)=>Math.max(0,v-source[i])):target.slice(0,4);
+ const baseCostPerTroop=operation==="promote"?target.slice(0,4).map((v:number,i:number)=>Math.max(0,v-source[i])):target.slice(0,4);const costPerTroop=baseCostPerTroop.map((v:number)=>Math.floor(v*(1-effectiveCostReduction/100)));
  const totalCosts=costPerTroop.map((v:number)=>v*resultCount);
  const totalAdjusted=adjustedPerTroop*resultCount;
  const remainingSpeed=Math.max(0,rawSpeedupSeconds-totalAdjusted);
@@ -537,10 +537,10 @@ export function TroopTrainingCalculatorPage(){
  const resources=ar?["طعام","خشب","حجر","حديد"]:["Food","Wood","Stone","Iron"];
  const troopNames=ar?{infantry:"مشاة",cavalry:"فرسان",archers:"رماة"}:{infantry:"Infantry",cavalry:"Cavalry",archers:"Archers"};
  const resourceLabels=resources;
- const setOperationMode=(v:"train"|"promote")=>{setOperation(v);setCalcMode("quantity");if(v==="promote"&&fromTier>=toTier)setFromTier(Math.max(1,toTier-1));};
+ const setOperationMode=(v:"train"|"promote")=>{setOperation(v);setCalcMode("quantity");setCostReductionOverride("");if(v==="promote"&&fromTier>=toTier)setFromTier(Math.max(1,toTier-1));};
  return <div className="space-y-4">
   <div><h2 className="text-xl font-bold">{ar?"حاسبة القوات":"Troop Calculator"}</h2><p className="text-sm text-muted">{ar?"اختار تدريب قوات جديدة أو ترقية قوات موجودة.":"Choose fresh training or promote existing troops."}</p></div>
-  <p className="text-xs text-muted">{ar?"البيانات المرجعية المحققة تُحمّل من Supabase. قوة T11 مرتبطة بأبحاث الذهب وتُدخل من معاينة المعسكر. نقاط Hall of Governors لـT11 تبدأ من يوم المملكة 225.":"Cross-checked troop costs and event rates load from Supabase. T11 power depends on Truegold research and must be read from the camp preview. Hall of Governors T11 points unlock on kingdom day 225."}</p>
+  <p className="text-xs text-muted">{ar?"التكاليف ونقاط الأحداث تُحمّل من مرجع Supabase. تخفيض تكلفة التدريب يُقرأ من أبحاث TG المحفوظة (5% لكل مستوى) ويمكنك تعديله يدويًا. قوة T11 تُدخل من معاينة المعسكر.":"Troop costs and event points load from Supabase. Training cost reduction is read from saved TG Training research (5% per level) and can be overridden manually. T11 power must be read from the camp preview."}</p>
   <div className="grid grid-cols-2 gap-2">
    <Button variant={operation==="train"?"primary":"secondary"} onClick={()=>setOperationMode("train")}>{ar?"تدريب":"Training"}</Button>
    <Button variant={operation==="promote"?"primary":"secondary"} onClick={()=>setOperationMode("promote")}>{ar?"ترقية":"Upgrade"}</Button>
@@ -550,7 +550,7 @@ export function TroopTrainingCalculatorPage(){
    <div className="grid gap-3 sm:grid-cols-2">
     {operation==="promote"&&<Field label={ar?"من مستوى الجنود":"Current troop tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={fromTier} onChange={e=>setFromTier(Number(e.target.value))}>{Array.from({length:10},(_,i)=><option key={i} value={i+1}>T{i+1}</option>)}</select></Field>}
     <Field label={ar?"المستوى المستهدف":"Target tier"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={toTier} onChange={e=>setToTier(Number(e.target.value))}>{Array.from({length:11},(_,i)=><option key={i} value={i+1}>T{i+1}</option>)}</select></Field>
-    <Field label={ar?"سرعة التدريب من اللعبة (%)":"In-game training speed (%)"}><Input type="number" min="0" step="0.1" value={speed} onChange={e=>setSpeed(e.target.value)}/></Field>
+    <Field label={ar?"سرعة التدريب من اللعبة (%)":"In-game training speed (%)"}><Input type="number" min="0" step="0.1" value={speed} onChange={e=>setSpeed(e.target.value)}/></Field><Field label={ar?"تخفيض تكلفة التدريب (%) — فارغ = الأبحاث المحفوظة":"Training cost reduction (%) — blank uses saved research"}><Input type="number" min="0" max="50" step="1" value={costReductionOverride} placeholder={String(savedTrainingCostReduction)} onChange={e=>setCostReductionOverride(e.target.value)}/><p className="mt-1 text-[10px] text-muted">{ar?"من الأبحاث المحفوظة: "+savedTrainingCostReduction+"% (المستوى "+savedTrainingLevel+"/10)":"Saved research: "+savedTrainingCostReduction+"% (level "+savedTrainingLevel+"/10)"}</p></Field>
     <Field label={ar?"الحدث لحساب النقاط":"Event points table"}><select className="h-11 w-full rounded-xl border border-line bg-[#0b1422] px-3" value={event} onChange={e=>setEvent(e.target.value as any)}>{(["hog","kvk","sg","brawl"] as const).map(k=><option key={k} value={k}>{gameEventName(k,ar)}</option>)}</select></Field>
     {event==="hog"&&toTier===11&&<Field label={ar?"عمر المملكة بالأيام":"Kingdom age (days)"}><Input type="number" min="1" value={kingdomDay} onChange={e=>setKingdomDay(e.target.value)} placeholder={ar?"مثال: 300":"e.g. 300"}/></Field>}
     {toTier===11&&<Field label={ar?"قوة جندي T11 حسب مستوى الذهب الحقيقي":"T11 power from your Truegold camp"}><Input type="number" min="0" value={t11Power} onChange={e=>setT11Power(e.target.value)} placeholder={ar?"أدخل القيمة من معاينة اللعبة":"Read from in-game preview"}/></Field>}
@@ -586,7 +586,7 @@ export function TroopTrainingCalculatorPage(){
    </div>
    {calcMode==="speedups"&&<p className="text-xs text-muted">{ar?"المتبقي من التسريعات بعد إتمام العدد المحسوب: ":"Speedups remaining after this plan: "}{fmtTroopDuration(remainingSpeed)}</p>}
    <div><h4 className="mb-2 text-sm font-semibold">{ar?"الموارد المطلوبة — محسوبة تلقائيًا":"Required resources — calculated automatically"}</h4><div className="grid grid-cols-2 gap-2">{totalCosts.map((v:number,i:number)=><div key={i} className="rounded-xl bg-panel2 p-3"><p className="text-xs text-muted">{resourceLabels[i]}</p><b className="tabular-nums">{validTier?fmtTroopNumber(v):"—"}</b><p className="text-[10px] text-muted">{ar?"لكل جندي: ":"Per troop: "}{fmtTroopNumber(costPerTroop[i])}</p></div>)}</div></div>
-   <p className="text-xs text-muted">{ar?"سرعة التدريب تقلل الوقت فقط ولا تقلل تكلفة الموارد الأساسية. الترقية تحسب فرق التكلفة والوقت بين المستويين.":"Training speed reduces time only, not base resource costs. Promotion uses the difference between source and target tier costs and times."}</p>
+   <p className="text-xs text-muted">{ar?"تخفيض التكلفة يُطبق على التدريب الجديد فقط حسب أبحاث TG Training، وليس على ترقية القوات. اترك الحقل فارغًا لاستخدام المستوى المحفوظ؛ والتقريب قد يختلف بوحدات بسيطة عن اللعبة.":"The cost reduction applies to fresh training only, based on TG Training research; it is not applied to troop promotion. Leave the field blank to use saved research. In-game rounding may differ by a few units."}</p>
   </Card>
  </div>;
 }
