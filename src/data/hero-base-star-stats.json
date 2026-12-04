@@ -1,49 +1,885 @@
 {
   "_meta": {
     "dataset": "hero-base-conquest-stats-by-star",
-    "source": "Kingshot Cloud hero detail pages",
+    "source": "Kingshot Cloud individual hero pages",
     "game_data_version": "1.14.19",
     "retrieved_at": "2026-12-04",
-    "scope": "Exact base Conquest Attack, Defense and Health at hero level 80 for each full star level; excludes gear, exclusive weapon, skills and account buffs.",
-    "note": "Only explicitly sourced star rows are included. Intermediate ascension tiers are not interpolated. Values are not current-level stats unless the hero is level 80."
+    "scope": "Exact base Conquest Attack, Defense and Health at hero level 80 by full star level. Excludes gear, exclusive weapon, skills and account buffs.",
+    "note": "Generation 1–7 include exact 0–5 star rows. Generation 8 currently has exact 5-star rows only. No partial-tier or lower-hero-level values are interpolated."
   },
   "heroes": {
-    "Long Fei": [
+    "Amadeus": [
       {
         "stars": 0,
-        "attack": 970,
-        "defense": 1265,
-        "health": 18981
+        "attack": 545,
+        "defense": 570,
+        "health": 10687
       },
       {
         "stars": 1,
-        "attack": 1225,
-        "defense": 1598,
-        "health": 23976
+        "attack": 689,
+        "defense": 720,
+        "health": 13499
       },
       {
         "stars": 2,
-        "attack": 1582,
-        "defense": 2064,
-        "health": 30969
+        "attack": 890,
+        "defense": 930,
+        "health": 17437
       },
       {
         "stars": 3,
-        "attack": 2084,
-        "defense": 2717,
-        "health": 40759
+        "attack": 1173,
+        "defense": 1224,
+        "health": 22949
       },
       {
         "stars": 4,
-        "attack": 2788,
-        "defense": 3636,
-        "health": 54545
+        "attack": 1569,
+        "defense": 1638,
+        "health": 30712
       },
       {
         "stars": 5,
-        "attack": 3780,
-        "defense": 4928,
-        "health": 73926
+        "attack": 2128,
+        "defense": 2220,
+        "health": 41624
+      }
+    ],
+    "Amane": [
+      {
+        "stars": 0,
+        "attack": 552,
+        "defense": 570,
+        "health": 3420
+      },
+      {
+        "stars": 1,
+        "attack": 699,
+        "defense": 720,
+        "health": 4320
+      },
+      {
+        "stars": 2,
+        "attack": 903,
+        "defense": 930,
+        "health": 5580
+      },
+      {
+        "stars": 3,
+        "attack": 1188,
+        "defense": 1224,
+        "health": 7344
+      },
+      {
+        "stars": 4,
+        "attack": 1591,
+        "defense": 1638,
+        "health": 9828
+      },
+      {
+        "stars": 5,
+        "attack": 2157,
+        "defense": 2220,
+        "health": 13320
+      }
+    ],
+    "Chenko": [
+      {
+        "stars": 0,
+        "attack": 456,
+        "defense": 570,
+        "health": 4560
+      },
+      {
+        "stars": 1,
+        "attack": 576,
+        "defense": 720,
+        "health": 5760
+      },
+      {
+        "stars": 2,
+        "attack": 744,
+        "defense": 930,
+        "health": 7440
+      },
+      {
+        "stars": 3,
+        "attack": 979,
+        "defense": 1224,
+        "health": 9792
+      },
+      {
+        "stars": 4,
+        "attack": 1310,
+        "defense": 1638,
+        "health": 13104
+      },
+      {
+        "stars": 5,
+        "attack": 1776,
+        "defense": 2220,
+        "health": 17760
+      }
+    ],
+    "Diana": [
+      {
+        "stars": 0,
+        "attack": 552,
+        "defense": 570,
+        "health": 3420
+      },
+      {
+        "stars": 1,
+        "attack": 699,
+        "defense": 720,
+        "health": 4320
+      },
+      {
+        "stars": 2,
+        "attack": 903,
+        "defense": 930,
+        "health": 5580
+      },
+      {
+        "stars": 3,
+        "attack": 1188,
+        "defense": 1224,
+        "health": 7344
+      },
+      {
+        "stars": 4,
+        "attack": 1591,
+        "defense": 1638,
+        "health": 9828
+      },
+      {
+        "stars": 5,
+        "attack": 2157,
+        "defense": 2220,
+        "health": 13320
+      }
+    ],
+    "Edwin": [
+      {
+        "stars": 0,
+        "attack": 370,
+        "defense": 570,
+        "health": 3705
+      },
+      {
+        "stars": 1,
+        "attack": 467,
+        "defense": 720,
+        "health": 4680
+      },
+      {
+        "stars": 2,
+        "attack": 604,
+        "defense": 930,
+        "health": 6045
+      },
+      {
+        "stars": 3,
+        "attack": 795,
+        "defense": 1224,
+        "health": 7956
+      },
+      {
+        "stars": 4,
+        "attack": 1064,
+        "defense": 1638,
+        "health": 10647
+      },
+      {
+        "stars": 5,
+        "attack": 1442,
+        "defense": 2220,
+        "health": 14430
+      }
+    ],
+    "Fahd": [
+      {
+        "stars": 0,
+        "attack": 456,
+        "defense": 570,
+        "health": 4560
+      },
+      {
+        "stars": 1,
+        "attack": 576,
+        "defense": 720,
+        "health": 5760
+      },
+      {
+        "stars": 2,
+        "attack": 744,
+        "defense": 930,
+        "health": 7440
+      },
+      {
+        "stars": 3,
+        "attack": 979,
+        "defense": 1224,
+        "health": 9792
+      },
+      {
+        "stars": 4,
+        "attack": 1310,
+        "defense": 1638,
+        "health": 13104
+      },
+      {
+        "stars": 5,
+        "attack": 1776,
+        "defense": 2220,
+        "health": 17760
+      }
+    ],
+    "Forrest": [
+      {
+        "stars": 0,
+        "attack": 283,
+        "defense": 570,
+        "health": 5557
+      },
+      {
+        "stars": 1,
+        "attack": 358,
+        "defense": 720,
+        "health": 7019
+      },
+      {
+        "stars": 2,
+        "attack": 463,
+        "defense": 930,
+        "health": 9067
+      },
+      {
+        "stars": 3,
+        "attack": 610,
+        "defense": 1224,
+        "health": 11933
+      },
+      {
+        "stars": 4,
+        "attack": 816,
+        "defense": 1638,
+        "health": 15970
+      },
+      {
+        "stars": 5,
+        "attack": 1106,
+        "defense": 2220,
+        "health": 21644
+      }
+    ],
+    "Gordon": [
+      {
+        "stars": 0,
+        "attack": 456,
+        "defense": 570,
+        "health": 4560
+      },
+      {
+        "stars": 1,
+        "attack": 576,
+        "defense": 720,
+        "health": 5760
+      },
+      {
+        "stars": 2,
+        "attack": 744,
+        "defense": 930,
+        "health": 7440
+      },
+      {
+        "stars": 3,
+        "attack": 979,
+        "defense": 1224,
+        "health": 9792
+      },
+      {
+        "stars": 4,
+        "attack": 1310,
+        "defense": 1638,
+        "health": 13104
+      },
+      {
+        "stars": 5,
+        "attack": 1776,
+        "defense": 2220,
+        "health": 17760
+      }
+    ],
+    "Helga": [
+      {
+        "stars": 0,
+        "attack": 480,
+        "defense": 570,
+        "health": 9405
+      },
+      {
+        "stars": 1,
+        "attack": 607,
+        "defense": 720,
+        "health": 11880
+      },
+      {
+        "stars": 2,
+        "attack": 784,
+        "defense": 930,
+        "health": 15345
+      },
+      {
+        "stars": 3,
+        "attack": 1032,
+        "defense": 1224,
+        "health": 20196
+      },
+      {
+        "stars": 4,
+        "attack": 1381,
+        "defense": 1638,
+        "health": 27027
+      },
+      {
+        "stars": 5,
+        "attack": 1873,
+        "defense": 2220,
+        "health": 36630
+      }
+    ],
+    "Howard": [
+      {
+        "stars": 0,
+        "attack": 348,
+        "defense": 570,
+        "health": 6840
+      },
+      {
+        "stars": 1,
+        "attack": 440,
+        "defense": 720,
+        "health": 8640
+      },
+      {
+        "stars": 2,
+        "attack": 569,
+        "defense": 930,
+        "health": 11160
+      },
+      {
+        "stars": 3,
+        "attack": 750,
+        "defense": 1224,
+        "health": 14688
+      },
+      {
+        "stars": 4,
+        "attack": 1004,
+        "defense": 1638,
+        "health": 19656
+      },
+      {
+        "stars": 5,
+        "attack": 1361,
+        "defense": 2220,
+        "health": 26640
+      }
+    ],
+    "Jabel": [
+      {
+        "stars": 0,
+        "attack": 570,
+        "defense": 570,
+        "health": 5700
+      },
+      {
+        "stars": 1,
+        "attack": 720,
+        "defense": 720,
+        "health": 7200
+      },
+      {
+        "stars": 2,
+        "attack": 930,
+        "defense": 930,
+        "health": 9300
+      },
+      {
+        "stars": 3,
+        "attack": 1224,
+        "defense": 1224,
+        "health": 12240
+      },
+      {
+        "stars": 4,
+        "attack": 1638,
+        "defense": 1638,
+        "health": 16380
+      },
+      {
+        "stars": 5,
+        "attack": 2220,
+        "defense": 2220,
+        "health": 22200
+      }
+    ],
+    "Olive": [
+      {
+        "stars": 0,
+        "attack": 448,
+        "defense": 570,
+        "health": 2778
+      },
+      {
+        "stars": 1,
+        "attack": 567,
+        "defense": 720,
+        "health": 3509
+      },
+      {
+        "stars": 2,
+        "attack": 733,
+        "defense": 930,
+        "health": 4533
+      },
+      {
+        "stars": 3,
+        "attack": 965,
+        "defense": 1224,
+        "health": 5966
+      },
+      {
+        "stars": 4,
+        "attack": 1292,
+        "defense": 1638,
+        "health": 7985
+      },
+      {
+        "stars": 5,
+        "attack": 1752,
+        "defense": 2220,
+        "health": 10822
+      }
+    ],
+    "Quinn": [
+      {
+        "stars": 0,
+        "attack": 552,
+        "defense": 570,
+        "health": 3420
+      },
+      {
+        "stars": 1,
+        "attack": 699,
+        "defense": 720,
+        "health": 4320
+      },
+      {
+        "stars": 2,
+        "attack": 903,
+        "defense": 930,
+        "health": 5580
+      },
+      {
+        "stars": 3,
+        "attack": 1188,
+        "defense": 1224,
+        "health": 7344
+      },
+      {
+        "stars": 4,
+        "attack": 1591,
+        "defense": 1638,
+        "health": 9828
+      },
+      {
+        "stars": 5,
+        "attack": 2157,
+        "defense": 2220,
+        "health": 13320
+      }
+    ],
+    "Saul": [
+      {
+        "stars": 0,
+        "attack": 691,
+        "defense": 570,
+        "health": 4275
+      },
+      {
+        "stars": 1,
+        "attack": 874,
+        "defense": 720,
+        "health": 5400
+      },
+      {
+        "stars": 2,
+        "attack": 1129,
+        "defense": 930,
+        "health": 6975
+      },
+      {
+        "stars": 3,
+        "attack": 1486,
+        "defense": 1224,
+        "health": 9180
+      },
+      {
+        "stars": 4,
+        "attack": 1989,
+        "defense": 1638,
+        "health": 12285
+      },
+      {
+        "stars": 5,
+        "attack": 2697,
+        "defense": 2220,
+        "health": 16650
+      }
+    ],
+    "Seth": [
+      {
+        "stars": 0,
+        "attack": 283,
+        "defense": 570,
+        "health": 5557
+      },
+      {
+        "stars": 1,
+        "attack": 358,
+        "defense": 720,
+        "health": 7019
+      },
+      {
+        "stars": 2,
+        "attack": 463,
+        "defense": 930,
+        "health": 9067
+      },
+      {
+        "stars": 3,
+        "attack": 610,
+        "defense": 1224,
+        "health": 11933
+      },
+      {
+        "stars": 4,
+        "attack": 816,
+        "defense": 1638,
+        "health": 15970
+      },
+      {
+        "stars": 5,
+        "attack": 1106,
+        "defense": 2220,
+        "health": 21644
+      }
+    ],
+    "Yeonwoo": [
+      {
+        "stars": 0,
+        "attack": 552,
+        "defense": 570,
+        "health": 3420
+      },
+      {
+        "stars": 1,
+        "attack": 699,
+        "defense": 720,
+        "health": 4320
+      },
+      {
+        "stars": 2,
+        "attack": 903,
+        "defense": 930,
+        "health": 5580
+      },
+      {
+        "stars": 3,
+        "attack": 1188,
+        "defense": 1224,
+        "health": 7344
+      },
+      {
+        "stars": 4,
+        "attack": 1591,
+        "defense": 1638,
+        "health": 9828
+      },
+      {
+        "stars": 5,
+        "attack": 2157,
+        "defense": 2220,
+        "health": 13320
+      }
+    ],
+    "Hilde": [
+      {
+        "stars": 0,
+        "attack": 684,
+        "defense": 570,
+        "health": 6840
+      },
+      {
+        "stars": 1,
+        "attack": 864,
+        "defense": 720,
+        "health": 8640
+      },
+      {
+        "stars": 2,
+        "attack": 1116,
+        "defense": 930,
+        "health": 11160
+      },
+      {
+        "stars": 3,
+        "attack": 1468,
+        "defense": 1224,
+        "health": 14688
+      },
+      {
+        "stars": 4,
+        "attack": 1965,
+        "defense": 1638,
+        "health": 19656
+      },
+      {
+        "stars": 5,
+        "attack": 2664,
+        "defense": 2220,
+        "health": 26640
+      }
+    ],
+    "Marlin": [
+      {
+        "stars": 0,
+        "attack": 828,
+        "defense": 570,
+        "health": 5130
+      },
+      {
+        "stars": 1,
+        "attack": 1048,
+        "defense": 720,
+        "health": 6480
+      },
+      {
+        "stars": 2,
+        "attack": 1354,
+        "defense": 930,
+        "health": 8370
+      },
+      {
+        "stars": 3,
+        "attack": 1782,
+        "defense": 1224,
+        "health": 11016
+      },
+      {
+        "stars": 4,
+        "attack": 2386,
+        "defense": 1638,
+        "health": 14742
+      },
+      {
+        "stars": 5,
+        "attack": 3235,
+        "defense": 2220,
+        "health": 19980
+      }
+    ],
+    "Zoe": [
+      {
+        "stars": 0,
+        "attack": 524,
+        "defense": 684,
+        "health": 10260
+      },
+      {
+        "stars": 1,
+        "attack": 662,
+        "defense": 864,
+        "health": 12960
+      },
+      {
+        "stars": 2,
+        "attack": 855,
+        "defense": 1116,
+        "health": 16740
+      },
+      {
+        "stars": 3,
+        "attack": 1126,
+        "defense": 1468,
+        "health": 22032
+      },
+      {
+        "stars": 4,
+        "attack": 1507,
+        "defense": 1965,
+        "health": 29484
+      },
+      {
+        "stars": 5,
+        "attack": 2043,
+        "defense": 2664,
+        "health": 39960
+      }
+    ],
+    "Eric": [
+      {
+        "stars": 0,
+        "attack": 655,
+        "defense": 855,
+        "health": 12825
+      },
+      {
+        "stars": 1,
+        "attack": 827,
+        "defense": 1080,
+        "health": 16200
+      },
+      {
+        "stars": 2,
+        "attack": 1069,
+        "defense": 1395,
+        "health": 20925
+      },
+      {
+        "stars": 3,
+        "attack": 1408,
+        "defense": 1836,
+        "health": 27540
+      },
+      {
+        "stars": 4,
+        "attack": 1883,
+        "defense": 2457,
+        "health": 36855
+      },
+      {
+        "stars": 5,
+        "attack": 2554,
+        "defense": 3330,
+        "health": 49950
+      }
+    ],
+    "Jaeger": [
+      {
+        "stars": 0,
+        "attack": 1036,
+        "defense": 855,
+        "health": 6412
+      },
+      {
+        "stars": 1,
+        "attack": 1310,
+        "defense": 1080,
+        "health": 8099
+      },
+      {
+        "stars": 2,
+        "attack": 1693,
+        "defense": 1395,
+        "health": 10462
+      },
+      {
+        "stars": 3,
+        "attack": 2228,
+        "defense": 1836,
+        "health": 13769
+      },
+      {
+        "stars": 4,
+        "attack": 2983,
+        "defense": 2457,
+        "health": 18427
+      },
+      {
+        "stars": 5,
+        "attack": 4045,
+        "defense": 3330,
+        "health": 24974
+      }
+    ],
+    "Petra": [
+      {
+        "stars": 0,
+        "attack": 855,
+        "defense": 855,
+        "health": 8550
+      },
+      {
+        "stars": 1,
+        "attack": 1080,
+        "defense": 1080,
+        "health": 10800
+      },
+      {
+        "stars": 2,
+        "attack": 1395,
+        "defense": 1395,
+        "health": 13950
+      },
+      {
+        "stars": 3,
+        "attack": 1836,
+        "defense": 1836,
+        "health": 18360
+      },
+      {
+        "stars": 4,
+        "attack": 2457,
+        "defense": 2457,
+        "health": 24570
+      },
+      {
+        "stars": 5,
+        "attack": 3330,
+        "defense": 3330,
+        "health": 33300
+      }
+    ],
+    "Alcar": [
+      {
+        "stars": 0,
+        "attack": 808,
+        "defense": 1054,
+        "health": 15817
+      },
+      {
+        "stars": 1,
+        "attack": 1020,
+        "defense": 1331,
+        "health": 19979
+      },
+      {
+        "stars": 2,
+        "attack": 1318,
+        "defense": 1720,
+        "health": 25807
+      },
+      {
+        "stars": 3,
+        "attack": 1736,
+        "defense": 2263,
+        "health": 33965
+      },
+      {
+        "stars": 4,
+        "attack": 2323,
+        "defense": 3029,
+        "health": 45454
+      },
+      {
+        "stars": 5,
+        "attack": 3150,
+        "defense": 4106,
+        "health": 61604
       }
     ],
     "Margot": [
@@ -84,6 +920,234 @@
         "health": 41070
       }
     ],
+    "Rosa": [
+      {
+        "stars": 0,
+        "attack": 1278,
+        "defense": 1054,
+        "health": 7908
+      },
+      {
+        "stars": 1,
+        "attack": 1616,
+        "defense": 1331,
+        "health": 9989
+      },
+      {
+        "stars": 2,
+        "attack": 2088,
+        "defense": 1720,
+        "health": 12903
+      },
+      {
+        "stars": 3,
+        "attack": 2748,
+        "defense": 2263,
+        "health": 16982
+      },
+      {
+        "stars": 4,
+        "attack": 3679,
+        "defense": 3029,
+        "health": 22727
+      },
+      {
+        "stars": 5,
+        "attack": 4989,
+        "defense": 4106,
+        "health": 30802
+      }
+    ],
+    "Long Fei": [
+      {
+        "stars": 0,
+        "attack": 970,
+        "defense": 1265,
+        "health": 18981
+      },
+      {
+        "stars": 1,
+        "attack": 1225,
+        "defense": 1598,
+        "health": 23976
+      },
+      {
+        "stars": 2,
+        "attack": 1582,
+        "defense": 2064,
+        "health": 30969
+      },
+      {
+        "stars": 3,
+        "attack": 2084,
+        "defense": 2717,
+        "health": 40759
+      },
+      {
+        "stars": 4,
+        "attack": 2788,
+        "defense": 3636,
+        "health": 54545
+      },
+      {
+        "stars": 5,
+        "attack": 3780,
+        "defense": 4928,
+        "health": 73926
+      }
+    ],
+    "Thrud": [
+      {
+        "stars": 0,
+        "attack": 1265,
+        "defense": 1265,
+        "health": 12654
+      },
+      {
+        "stars": 1,
+        "attack": 1598,
+        "defense": 1598,
+        "health": 15984
+      },
+      {
+        "stars": 2,
+        "attack": 2064,
+        "defense": 2064,
+        "health": 20646
+      },
+      {
+        "stars": 3,
+        "attack": 2717,
+        "defense": 2717,
+        "health": 27172
+      },
+      {
+        "stars": 4,
+        "attack": 3636,
+        "defense": 3636,
+        "health": 36363
+      },
+      {
+        "stars": 5,
+        "attack": 4928,
+        "defense": 4928,
+        "health": 49284
+      }
+    ],
+    "Vivian": [
+      {
+        "stars": 0,
+        "attack": 1533,
+        "defense": 1265,
+        "health": 9490
+      },
+      {
+        "stars": 1,
+        "attack": 1940,
+        "defense": 1598,
+        "health": 11987
+      },
+      {
+        "stars": 2,
+        "attack": 2506,
+        "defense": 2064,
+        "health": 15484
+      },
+      {
+        "stars": 3,
+        "attack": 3298,
+        "defense": 2717,
+        "health": 20379
+      },
+      {
+        "stars": 4,
+        "attack": 4415,
+        "defense": 3636,
+        "health": 27272
+      },
+      {
+        "stars": 5,
+        "attack": 5987,
+        "defense": 4928,
+        "health": 36962
+      }
+    ],
+    "Sophia": [
+      {
+        "stars": 0,
+        "attack": 1521,
+        "defense": 1521,
+        "health": 15219
+      },
+      {
+        "stars": 1,
+        "attack": 1921,
+        "defense": 1921,
+        "health": 19224
+      },
+      {
+        "stars": 2,
+        "attack": 2482,
+        "defense": 2482,
+        "health": 24831
+      },
+      {
+        "stars": 3,
+        "attack": 3267,
+        "defense": 3267,
+        "health": 32680
+      },
+      {
+        "stars": 4,
+        "attack": 4372,
+        "defense": 4372,
+        "health": 43734
+      },
+      {
+        "stars": 5,
+        "attack": 5926,
+        "defense": 5926,
+        "health": 59274
+      }
+    ],
+    "Triton": [
+      {
+        "stars": 0,
+        "attack": 1165,
+        "defense": 1521,
+        "health": 22828
+      },
+      {
+        "stars": 1,
+        "attack": 1472,
+        "defense": 1921,
+        "health": 28835
+      },
+      {
+        "stars": 2,
+        "attack": 1902,
+        "defense": 2482,
+        "health": 37246
+      },
+      {
+        "stars": 3,
+        "attack": 2506,
+        "defense": 3267,
+        "health": 49020
+      },
+      {
+        "stars": 4,
+        "attack": 3352,
+        "defense": 4372,
+        "health": 65601
+      },
+      {
+        "stars": 5,
+        "attack": 4546,
+        "defense": 5926,
+        "health": 88910
+      }
+    ],
     "Yang": [
       {
         "stars": 0,
@@ -121,11 +1185,183 @@
         "defense": 5926,
         "health": 44454
       }
+    ],
+    "Ava": [
+      {
+        "stars": 0,
+        "attack": 1829,
+        "defense": 1829,
+        "health": 18297
+      },
+      {
+        "stars": 1,
+        "attack": 2311,
+        "defense": 2311,
+        "health": 23112
+      },
+      {
+        "stars": 2,
+        "attack": 2985,
+        "defense": 2985,
+        "health": 29853
+      },
+      {
+        "stars": 3,
+        "attack": 3928,
+        "defense": 3928,
+        "health": 39290
+      },
+      {
+        "stars": 4,
+        "attack": 5257,
+        "defense": 5257,
+        "health": 52579
+      },
+      {
+        "stars": 5,
+        "attack": 7126,
+        "defense": 7126,
+        "health": 71262
+      }
+    ],
+    "Charles": [
+      {
+        "stars": 0,
+        "attack": 1402,
+        "defense": 1829,
+        "health": 27445
+      },
+      {
+        "stars": 1,
+        "attack": 1771,
+        "defense": 2311,
+        "health": 34667
+      },
+      {
+        "stars": 2,
+        "attack": 2288,
+        "defense": 2985,
+        "health": 44779
+      },
+      {
+        "stars": 3,
+        "attack": 3014,
+        "defense": 3928,
+        "health": 58935
+      },
+      {
+        "stars": 4,
+        "attack": 4031,
+        "defense": 5257,
+        "health": 78869
+      },
+      {
+        "stars": 5,
+        "attack": 5466,
+        "defense": 7126,
+        "health": 106892
+      }
+    ],
+    "Wee & Woo": [
+      {
+        "stars": 0,
+        "attack": 2217,
+        "defense": 1829,
+        "health": 13722
+      },
+      {
+        "stars": 1,
+        "attack": 2804,
+        "defense": 2311,
+        "health": 17333
+      },
+      {
+        "stars": 2,
+        "attack": 3623,
+        "defense": 2985,
+        "health": 22389
+      },
+      {
+        "stars": 3,
+        "attack": 4769,
+        "defense": 3928,
+        "health": 29467
+      },
+      {
+        "stars": 4,
+        "attack": 6383,
+        "defense": 5257,
+        "health": 39434
+      },
+      {
+        "stars": 5,
+        "attack": 8656,
+        "defense": 7126,
+        "health": 53446
+      }
+    ],
+    "Diego": [
+      {
+        "stars": 5,
+        "attack": 6573,
+        "defense": 8568,
+        "health": 128538
+      }
+    ],
+    "Liz": [
+      {
+        "stars": 5,
+        "attack": 8568,
+        "defense": 8568,
+        "health": 85692
+      }
+    ],
+    "Luna": [
+      {
+        "stars": 5,
+        "attack": 10410,
+        "defense": 8568,
+        "health": 64268
+      }
     ]
   },
   "sources": {
-    "Long Fei": "https://kingshot.cloud/heroes/long-fei",
+    "Amadeus": "https://kingshot.cloud/heroes/amadeus",
+    "Amane": "https://kingshot.cloud/heroes/amane",
+    "Chenko": "https://kingshot.cloud/heroes/chenko",
+    "Diana": "https://kingshot.cloud/heroes/diana",
+    "Edwin": "https://kingshot.cloud/heroes/edwin",
+    "Fahd": "https://kingshot.cloud/heroes/fahd",
+    "Forrest": "https://kingshot.cloud/heroes/forrest",
+    "Gordon": "https://kingshot.cloud/heroes/gordon",
+    "Helga": "https://kingshot.cloud/heroes/helga",
+    "Howard": "https://kingshot.cloud/heroes/howard",
+    "Jabel": "https://kingshot.cloud/heroes/jabel",
+    "Olive": "https://kingshot.cloud/heroes/olive",
+    "Quinn": "https://kingshot.cloud/heroes/quinn",
+    "Saul": "https://kingshot.cloud/heroes/saul",
+    "Seth": "https://kingshot.cloud/heroes/seth",
+    "Yeonwoo": "https://kingshot.cloud/heroes/yeonwoo",
+    "Hilde": "https://kingshot.cloud/heroes/hilde",
+    "Marlin": "https://kingshot.cloud/heroes/marlin",
+    "Zoe": "https://kingshot.cloud/heroes/zoe",
+    "Eric": "https://kingshot.cloud/heroes/eric",
+    "Jaeger": "https://kingshot.cloud/heroes/jaeger",
+    "Petra": "https://kingshot.cloud/heroes/petra",
+    "Alcar": "https://kingshot.cloud/heroes/alcar",
     "Margot": "https://kingshot.cloud/heroes/margot",
-    "Yang": "https://kingshot.cloud/heroes/yang"
+    "Rosa": "https://kingshot.cloud/heroes/rosa",
+    "Long Fei": "https://kingshot.cloud/heroes/long-fei",
+    "Thrud": "https://kingshot.cloud/heroes/thrud",
+    "Vivian": "https://kingshot.cloud/heroes/vivian",
+    "Sophia": "https://kingshot.cloud/heroes/sophia",
+    "Triton": "https://kingshot.cloud/heroes/triton",
+    "Yang": "https://kingshot.cloud/heroes/yang",
+    "Ava": "https://kingshot.cloud/heroes/ava",
+    "Charles": "https://kingshot.cloud/heroes/charles",
+    "Wee & Woo": "https://kingshot.cloud/heroes/wee-and-woo",
+    "Diego": "https://kingshot.cloud/heroes/diego",
+    "Liz": "https://kingshot.cloud/heroes/liz",
+    "Luna": "https://kingshot.cloud/heroes/luna"
   }
 }
