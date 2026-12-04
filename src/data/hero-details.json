@@ -3,7 +3,13 @@
     "dataset": "public-hero-details",
     "source": "Kingshot-Data heroes2.json",
     "retrieved_at": "2026-12-04",
-    "coverage": "28 heroes; generations 1–5. Skills are source-provided; heroes without entries remain explicitly unavailable."
+    "coverage": "37 heroes; generations 1–8. Skill details and exclusive gear skills sourced per hero; values shown by level where available.",
+    "sources": [
+      "https://github.com/g2384/Kingshot-Data",
+      "https://dashboard.kingshotcipher.com/gen/s6",
+      "https://dashboard.kingshotcipher.com/gen/s7",
+      "https://kingshottoolbox.com/database/heroes"
+    ]
   },
   "heroes": [
     {
@@ -3314,6 +3320,1164 @@
         }
       },
       "source": "https://github.com/g2384/Kingshot-Data"
+    },
+    {
+      "name": "Triton",
+      "generation": 6,
+      "rarity": "Mythic",
+      "troop": "infantry",
+      "description": "Mythic Generation 6 Infantry hero. Uses wave barriers, self-buffs and squad-wide defensive and skill-damage bonuses.",
+      "skills": [
+        {
+          "name": "Tidewill",
+          "description": "Gains invulnerability for 2 seconds before dealing area damage.",
+          "upgrade_preview": {
+            "area_of_effect_damage_up": [
+              "100%",
+              "110%",
+              "120%",
+              "130%",
+              "140%"
+            ]
+          }
+        },
+        {
+          "name": "Regal Wrath",
+          "description": "Increases Attack and Defense for 4 seconds.",
+          "upgrade_preview": {
+            "attack_up": [
+              "8%",
+              "12%",
+              "16%",
+              "20%",
+              "24%"
+            ],
+            "defense_up": [
+              "16%",
+              "24%",
+              "32%",
+              "40%",
+              "48%"
+            ]
+          }
+        },
+        {
+          "name": "Striking Hit",
+          "description": "Each normal attack deals damage to a random enemy.",
+          "upgrade_preview": {
+            "damage_up": [
+              "20%",
+              "22%",
+              "24%",
+              "26%",
+              "28%"
+            ]
+          }
+        },
+        {
+          "name": "Command of Power",
+          "description": "Increases total Squads' Defense.",
+          "upgrade_preview": {
+            "defense_up": [
+              "5%",
+              "10%",
+              "15%",
+              "20%",
+              "25%"
+            ]
+          }
+        },
+        {
+          "name": "Warfare of Power",
+          "description": "Increases total Squads' skill damage dealt.",
+          "upgrade_preview": {
+            "skill_damage_up": [
+              "6%",
+              "12%",
+              "18%",
+              "24%",
+              "30%"
+            ]
+          }
+        },
+        {
+          "name": "Oath of Power",
+          "description": "Increases Infantry Health and gives a larger Health bonus to Cavalry and Archers.",
+          "upgrade_preview": {
+            "infantry_health_up": [
+              "4%",
+              "8%",
+              "12%",
+              "16%",
+              "20%"
+            ],
+            "cavalry_archer_health_up": [
+              "6%",
+              "12%",
+              "18%",
+              "24%",
+              "30%"
+            ]
+          }
+        },
+        {
+          "name": "Magnetic Reformation",
+          "description": "Exclusive gear skill: increases Triton's damage.",
+          "upgrade_preview": {
+            "damage_up": [
+              "10%",
+              "15%",
+              "20%",
+              "25%",
+              "30%"
+            ]
+          }
+        },
+        {
+          "name": "Whale Call",
+          "description": "Exclusive gear skill: increases Defender Squad Defense.",
+          "upgrade_preview": {
+            "defender_defense_up": [
+              "5%",
+              "7.5%",
+              "10%",
+              "12.5%",
+              "15%"
+            ]
+          }
+        }
+      ],
+      "exclusiveWeapon": {
+        "name": "Tidal Scepter"
+      },
+      "source": "https://dashboard.kingshotcipher.com/gen/s6/triton"
+    },
+    {
+      "name": "Sophia",
+      "generation": 6,
+      "rarity": "Mythic",
+      "troop": "cavalry",
+      "description": "Mythic Generation 6 Cavalry hero. Specializes in confusion, damage amplification and Terror effects.",
+      "skills": [
+        {
+          "name": "Puppet Master",
+          "description": "Deals area damage and confuses enemies for 1 second.",
+          "upgrade_preview": {
+            "area_of_effect_damage_up": [
+              "100%",
+              "110%",
+              "120%",
+              "130%",
+              "140%"
+            ]
+          }
+        },
+        {
+          "name": "Scalding Mark",
+          "description": "Deals damage and increases the target's damage taken for 4 seconds.",
+          "upgrade_preview": {
+            "damage_up": [
+              "50%",
+              "55%",
+              "60%",
+              "65%",
+              "70%"
+            ],
+            "enemy_damage_taken_up": [
+              "2%",
+              "3%",
+              "4%",
+              "5%",
+              "6%"
+            ]
+          }
+        },
+        {
+          "name": "Scalding Mark - Lash",
+          "description": "Scalding Marks boost Sophia's Attack and increase damage against marked targets.",
+          "upgrade_preview": {
+            "attack_up": [
+              "8%",
+              "12%",
+              "16%",
+              "20%",
+              "24%"
+            ],
+            "damage_up": [
+              "4%",
+              "6%",
+              "8%",
+              "10%",
+              "12%"
+            ]
+          }
+        },
+        {
+          "name": "Arcane Pact",
+          "description": "Chance each turn to reduce Squad damage taken by 50%.",
+          "upgrade_preview": {
+            "probability_up": [
+              "8%",
+              "16%",
+              "24%",
+              "32%",
+              "40%"
+            ]
+          }
+        },
+        {
+          "name": "Terror - Deathblow",
+          "description": "Terror causes Cavalry to deal increased damage on the following turn.",
+          "upgrade_preview": {
+            "extra_damage_up": [
+              "40%",
+              "80%",
+              "120%",
+              "160%",
+              "200%"
+            ]
+          }
+        },
+        {
+          "name": "Terror - Annihilation",
+          "description": "All Squads deal increased damage to Terrified targets.",
+          "upgrade_preview": {
+            "damage_up": [
+              "15%",
+              "30%",
+              "45%",
+              "60%",
+              "75%"
+            ]
+          }
+        },
+        {
+          "name": "Eyes of Obedience",
+          "description": "Exclusive gear skill: Sophia's attacks can confuse the target for 1 second.",
+          "upgrade_preview": {
+            "chance_to_confuse": [
+              "2%",
+              "3.5%",
+              "5%",
+              "6.5%",
+              "8%"
+            ]
+          }
+        },
+        {
+          "name": "Queen of Night",
+          "description": "Exclusive gear skill: increases Defender Squad Lethality.",
+          "upgrade_preview": {
+            "defender_lethality_up": [
+              "5%",
+              "7.5%",
+              "10%",
+              "12.5%",
+              "15%"
+            ]
+          }
+        }
+      ],
+      "exclusiveWeapon": {
+        "name": "Scarlet Rose"
+      },
+      "source": "https://dashboard.kingshotcipher.com/gen/s6/sophia"
+    },
+    {
+      "name": "Yang",
+      "generation": 6,
+      "rarity": "Mythic",
+      "troop": "archers",
+      "description": "Mythic Generation 6 Archer hero. Focuses on repeated attacks, critical hits and rally lethality.",
+      "skills": [
+        {
+          "name": "Kin Throw",
+          "description": "Deals area damage on the outward and return paths.",
+          "upgrade_preview": {
+            "damage_up": [
+              "100%",
+              "110%",
+              "120%",
+              "130%",
+              "140%"
+            ]
+          }
+        },
+        {
+          "name": "Combo",
+          "description": "Chance to fire an additional damaging shot.",
+          "upgrade_preview": {
+            "extra_attack_chance": [
+              "15%",
+              "20%",
+              "25%",
+              "30%",
+              "35%"
+            ]
+          }
+        },
+        {
+          "name": "Deadshot",
+          "description": "Increases critical hit rate.",
+          "upgrade_preview": {
+            "crit_rate": [
+              "3%",
+              "6%",
+              "9%",
+              "12%",
+              "15%"
+            ]
+          }
+        },
+        {
+          "name": "Avalanche",
+          "description": "All Squads perform an additional strike every four turns.",
+          "upgrade_preview": {
+            "damage_up": [
+              "20%",
+              "40%",
+              "60%",
+              "80%",
+              "100%"
+            ]
+          }
+        },
+        {
+          "name": "Ice Zone",
+          "description": "Chance for Yang's Archers to deal extra damage with each attack.",
+          "upgrade_preview": {
+            "extra_damage_up": [
+              "20%",
+              "40%",
+              "60%",
+              "80%",
+              "100%"
+            ]
+          }
+        },
+        {
+          "name": "Ambush",
+          "description": "Chance to increase Squad damage dealt by 50%.",
+          "upgrade_preview": {
+            "probability_up": [
+              "8%",
+              "16%",
+              "24%",
+              "32%",
+              "40%"
+            ]
+          }
+        },
+        {
+          "name": "Quick Draw",
+          "description": "Exclusive gear skill: fires a five-shot barrage at a random enemy; can knock down Escorts.",
+          "upgrade_preview": {
+            "damage_up": [
+              "40%",
+              "44%",
+              "48%",
+              "52%",
+              "56%"
+            ],
+            "knockdown_chance": [
+              "40%",
+              "55%",
+              "70%",
+              "85%",
+              "100%"
+            ]
+          }
+        },
+        {
+          "name": "Offensive Defense",
+          "description": "Exclusive gear skill: increases Rally Squad Lethality when initiating a rally.",
+          "upgrade_preview": {
+            "rally_squad_lethality_up": [
+              "5%",
+              "7.5%",
+              "10%",
+              "12.5%",
+              "15%"
+            ]
+          }
+        }
+      ],
+      "exclusiveWeapon": {
+        "name": "Frostkin"
+      },
+      "source": "https://dashboard.kingshotcipher.com/gen/s6/yang"
+    },
+    {
+      "name": "Charles",
+      "generation": 7,
+      "rarity": "Mythic",
+      "troop": "infantry",
+      "description": "Mythic Generation 7 Infantry hero. Defensive specialist with a mech, damage mitigation and squad Health bonuses.",
+      "skills": [
+        {
+          "name": "Vengeance",
+          "description": "Deals fan-shaped damage, stuns targets for 1 second and increases Charles' Attack.",
+          "upgrade_preview": {
+            "damage_up": [
+              "100%",
+              "110%",
+              "120%",
+              "130%",
+              "140%"
+            ],
+            "attack_up": [
+              "20%",
+              "40%",
+              "60%",
+              "80%",
+              "100%"
+            ]
+          }
+        },
+        {
+          "name": "Parting Gift",
+          "description": "Deals area damage when Charles' mech is destroyed.",
+          "upgrade_preview": {
+            "damage_up": [
+              "200%",
+              "220%",
+              "240%",
+              "260%",
+              "280%"
+            ]
+          }
+        },
+        {
+          "name": "Nimble Soul",
+          "description": "Chance to reduce damage taken by 50%.",
+          "upgrade_preview": {
+            "probability_up": [
+              "10%",
+              "20%",
+              "30%",
+              "40%",
+              "50%"
+            ]
+          }
+        },
+        {
+          "name": "Intimidation",
+          "description": "Reduces enemy Squad total Lethality.",
+          "upgrade_preview": {
+            "enemy_lethality_down": [
+              "4%",
+              "8%",
+              "12%",
+              "16%",
+              "20%"
+            ]
+          }
+        },
+        {
+          "name": "Iron Bodies",
+          "description": "Reduces Squad damage taken.",
+          "upgrade_preview": {
+            "damage_taken_down": [
+              "4%",
+              "8%",
+              "12%",
+              "16%",
+              "20%"
+            ]
+          }
+        },
+        {
+          "name": "Great Justice",
+          "description": "Increases total Squad Health.",
+          "upgrade_preview": {
+            "health_up": [
+              "5%",
+              "10%",
+              "15%",
+              "20%",
+              "25%"
+            ]
+          }
+        },
+        {
+          "name": "Mechanic",
+          "description": "Exclusive gear skill: once per battle below 50% Health, restores Health and increases Defense.",
+          "upgrade_preview": {
+            "heal_up": [
+              "15%",
+              "20%",
+              "25%",
+              "30%",
+              "35%"
+            ],
+            "defense_up": [
+              "10%",
+              "15%",
+              "20%",
+              "25%",
+              "30%"
+            ]
+          }
+        },
+        {
+          "name": "Shock and Awe",
+          "description": "Exclusive gear skill: increases Defender Squad Health.",
+          "upgrade_preview": {
+            "defender_squad_health_up": [
+              "5%",
+              "7.5%",
+              "10%",
+              "12.5%",
+              "15%"
+            ]
+          }
+        }
+      ],
+      "exclusiveWeapon": {
+        "name": "Justice Fist"
+      },
+      "source": "https://dashboard.kingshotcipher.com/gen/s7/charles"
+    },
+    {
+      "name": "Ava",
+      "generation": 7,
+      "rarity": "Mythic",
+      "troop": "cavalry",
+      "description": "Mythic Generation 7 Cavalry hero. Offensive specialist focused on damage-over-time, enemy debuffs and Lethality.",
+      "skills": [
+        {
+          "name": "Color Bomb",
+          "description": "Deals area damage every 0.5 seconds for 3 seconds.",
+          "upgrade_preview": {
+            "area_of_effect_damage_up": [
+              "50%",
+              "55%",
+              "60%",
+              "65%",
+              "70%"
+            ]
+          }
+        },
+        {
+          "name": "Corruption Bomb",
+          "description": "Deals repeated damage and increases target damage taken.",
+          "upgrade_preview": {
+            "damage_up": [
+              "25%",
+              "27.5%",
+              "30%",
+              "32.5%",
+              "35%"
+            ],
+            "enemy_damage_taken_up": [
+              "5%",
+              "10%",
+              "15%",
+              "20%",
+              "25%"
+            ]
+          }
+        },
+        {
+          "name": "Disguise Pigment",
+          "description": "Increases Ava's Defense.",
+          "upgrade_preview": {
+            "defense_up": [
+              "25%",
+              "37.5%",
+              "50%",
+              "62.5%",
+              "75%"
+            ]
+          }
+        },
+        {
+          "name": "Dissolution",
+          "description": "Reduces total Enemy Squad Defense.",
+          "upgrade_preview": {
+            "enemy_defense_down": [
+              "5%",
+              "10%",
+              "15%",
+              "20%",
+              "25%"
+            ]
+          }
+        },
+        {
+          "name": "Chiaroscuro",
+          "description": "Periodically increases damage received by enemy soldiers.",
+          "upgrade_preview": {
+            "enemy_damage_taken_up": [
+              "10%",
+              "20%",
+              "30%",
+              "40%",
+              "50%"
+            ]
+          }
+        },
+        {
+          "name": "Light and Cold",
+          "description": "Increases total Squad Lethality.",
+          "upgrade_preview": {
+            "lethality_up": [
+              "5%",
+              "10%",
+              "15%",
+              "20%",
+              "25%"
+            ]
+          }
+        },
+        {
+          "name": "Irradiance",
+          "description": "Exclusive gear skill: increases Ava's damage dealt and reduces affected targets' Attack.",
+          "upgrade_preview": {
+            "attack_up": [
+              "5%",
+              "10%",
+              "15%",
+              "20%",
+              "25%"
+            ]
+          }
+        },
+        {
+          "name": "Color Storm",
+          "description": "Exclusive gear skill: increases Rally Squad Lethality when initiating a rally.",
+          "upgrade_preview": {
+            "rally_lethality_up": [
+              "5%",
+              "7.5%",
+              "10%",
+              "12.5%",
+              "15%"
+            ]
+          }
+        }
+      ],
+      "exclusiveWeapon": {
+        "name": "Chameleos"
+      },
+      "source": "https://dashboard.kingshotcipher.com/gen/s7/ava"
+    },
+    {
+      "name": "Wee & Woo",
+      "generation": 7,
+      "rarity": "Mythic",
+      "troop": "archers",
+      "description": "Mythic Generation 7 Archer duo. Artillery-focused damage dealer with squad Attack and matchup bonuses.",
+      "skills": [
+        {
+          "name": "High Ground",
+          "description": "Deals heavy area damage.",
+          "upgrade_preview": {
+            "damage_up": [
+              "300%",
+              "330%",
+              "360%",
+              "390%",
+              "420%"
+            ]
+          }
+        },
+        {
+          "name": "Incendiaries",
+          "description": "Deals area damage and leaves a burning crater that damages nearby enemies over time.",
+          "upgrade_preview": {
+            "damage_up": [
+              "60%",
+              "66%",
+              "72%",
+              "78%",
+              "84%"
+            ]
+          }
+        },
+        {
+          "name": "Frontal Support",
+          "description": "Increases Attack.",
+          "upgrade_preview": {
+            "attack_up": [
+              "10%",
+              "14%",
+              "18%",
+              "22%",
+              "26%"
+            ]
+          }
+        },
+        {
+          "name": "Artillerymen",
+          "description": "Increases Squad Attack and Lethality.",
+          "upgrade_preview": {
+            "attack_up": [
+              "3%",
+              "6%",
+              "9%",
+              "12%",
+              "15%"
+            ],
+            "lethality_up": [
+              "2%",
+              "4%",
+              "6%",
+              "8%",
+              "10%"
+            ]
+          }
+        },
+        {
+          "name": "Chain Shelling",
+          "description": "Increases Squad damage dealt to Archers and Infantry.",
+          "upgrade_preview": {
+            "damage_to_archer_up": [
+              "6%",
+              "12%",
+              "18%",
+              "24%",
+              "30%"
+            ],
+            "damage_to_infantry_up": [
+              "5%",
+              "10%",
+              "15%",
+              "20%",
+              "25%"
+            ]
+          }
+        },
+        {
+          "name": "Boom Boom",
+          "description": "Chance for Squad Attack to deal extra damage.",
+          "upgrade_preview": {
+            "probability_up": [
+              "10%",
+              "20%",
+              "30%",
+              "40%",
+              "50%"
+            ]
+          }
+        },
+        {
+          "name": "Zero Sympathy",
+          "description": "Exclusive gear skill: increases Attack Speed for Heroes and Escorts for 5 seconds.",
+          "upgrade_preview": {
+            "attack_speed_up": [
+              "6%",
+              "8%",
+              "10%",
+              "12%",
+              "14%"
+            ]
+          }
+        },
+        {
+          "name": "Landmines",
+          "description": "Exclusive gear skill: increases Defender Squad Attack.",
+          "upgrade_preview": {
+            "defender_squad_attack_up": [
+              "5%",
+              "7.5%",
+              "10%",
+              "12.5%",
+              "15%"
+            ]
+          }
+        }
+      ],
+      "exclusiveWeapon": {
+        "name": "Mortar"
+      },
+      "source": "https://dashboard.kingshotcipher.com/gen/s7/wee-woo"
+    },
+    {
+      "name": "Diego",
+      "generation": 8,
+      "rarity": "Mythic",
+      "troop": "infantry",
+      "description": "Mythic Generation 8 Infantry hero. Defensive Conquest kit with a shield, counter-damage and strong squad-wide Expedition buffs.",
+      "skills": [
+        {
+          "name": "Undefendable",
+          "description": "Creates a shield based on Attack for 5 seconds.",
+          "upgrade_preview": {
+            "shield_up": [
+              "220%",
+              "260%",
+              "300%",
+              "340%",
+              "380%"
+            ]
+          }
+        },
+        {
+          "name": "Blade Soul",
+          "description": "Reduces enemy Heroes' Attack and increases Diego's Attack for 3 seconds.",
+          "upgrade_preview": {
+            "enemy_attack_down": [
+              "1%",
+              "2%",
+              "3%",
+              "4%",
+              "5%"
+            ],
+            "attack_up": [
+              "1%",
+              "2%",
+              "3%",
+              "4%",
+              "5%"
+            ]
+          }
+        },
+        {
+          "name": "Shadow Flicker",
+          "description": "Chance to dodge normal attacks and increases Crit Rate.",
+          "upgrade_preview": {
+            "dodge_chance": [
+              "3%",
+              "6%",
+              "9%",
+              "12%",
+              "15%"
+            ],
+            "crit_rate": [
+              "4%",
+              "8%",
+              "12%",
+              "16%",
+              "20%"
+            ]
+          }
+        },
+        {
+          "name": "Defensive Guidance",
+          "description": "Increases total Squad Defense and Health.",
+          "upgrade_preview": {
+            "defense_up": [
+              "3%",
+              "6%",
+              "9%",
+              "12%",
+              "15%"
+            ],
+            "health_up": [
+              "2%",
+              "4%",
+              "6%",
+              "8%",
+              "10%"
+            ]
+          }
+        },
+        {
+          "name": "Piercing Aura",
+          "description": "Chance for Squad Attack to deal extra damage.",
+          "upgrade_preview": {
+            "extra_damage_up": [
+              "10%",
+              "20%",
+              "30%",
+              "40%",
+              "50%"
+            ]
+          }
+        },
+        {
+          "name": "Cold Frost",
+          "description": "Increases total Squad Lethality.",
+          "upgrade_preview": {
+            "lethality_up": [
+              "5%",
+              "10%",
+              "15%",
+              "20%",
+              "25%"
+            ]
+          }
+        },
+        {
+          "name": "Doomblade",
+          "description": "Exclusive gear skill: strengthens Undefendable's shield and reflects damage.",
+          "upgrade_preview": {
+            "shield_up": [
+              "55%",
+              "65%",
+              "75%",
+              "85%",
+              "95%"
+            ],
+            "damage_reflect_up": [
+              "10%",
+              "15%",
+              "20%",
+              "25%",
+              "30%"
+            ]
+          }
+        },
+        {
+          "name": "Extraordinary",
+          "description": "Exclusive gear skill: increases Defender Squad Defense.",
+          "upgrade_preview": {
+            "defender_squad_defense_up": [
+              "5%",
+              "7.5%",
+              "10%",
+              "12.5%",
+              "15%"
+            ]
+          }
+        }
+      ],
+      "exclusiveWeapon": {
+        "name": "Meteor Blade"
+      },
+      "source": "https://kingshottoolbox.com/database/heroes/diego"
+    },
+    {
+      "name": "Liz",
+      "generation": 8,
+      "rarity": "Mythic",
+      "troop": "cavalry",
+      "description": "Mythic Generation 8 Cavalry hero. Uses control effects, slowing debuffs and potion-based squad damage and sustain.",
+      "skills": [
+        {
+          "name": "Bubbletopia",
+          "description": "Disables the target for 1.5 seconds and deals area damage.",
+          "upgrade_preview": {
+            "area_of_effect_damage_up": [
+              "220%",
+              "240%",
+              "260%",
+              "280%",
+              "300%"
+            ]
+          }
+        },
+        {
+          "name": "Slow Medicine",
+          "description": "Deals damage and reduces surrounding enemies' Attack Speed for 3 seconds.",
+          "upgrade_preview": {
+            "damage_up": [
+              "100%",
+              "110%",
+              "120%",
+              "130%",
+              "140%"
+            ]
+          }
+        },
+        {
+          "name": "Quick Brew",
+          "description": "Increases Liz's Attack Speed.",
+          "upgrade_preview": {
+            "attack_speed_up": [
+              "10%",
+              "15%",
+              "20%",
+              "25%",
+              "30%"
+            ]
+          }
+        },
+        {
+          "name": "Alloyed Agent",
+          "description": "Chance to increase total Squad Lethality by 50% each turn.",
+          "upgrade_preview": {
+            "probability_up": [
+              "10%",
+              "20%",
+              "30%",
+              "40%",
+              "50%"
+            ]
+          }
+        },
+        {
+          "name": "Vitalis Potion",
+          "description": "Increases total Squad Health.",
+          "upgrade_preview": {
+            "health_up": [
+              "5%",
+              "10%",
+              "15%",
+              "20%",
+              "25%"
+            ]
+          }
+        },
+        {
+          "name": "Horsemaster",
+          "description": "Cavalry attacks have a chance to deal extra damage.",
+          "upgrade_preview": {
+            "extra_damage_up": [
+              "30%",
+              "60%",
+              "90%",
+              "120%",
+              "150%"
+            ]
+          }
+        },
+        {
+          "name": "Bubble Splash",
+          "description": "Exclusive gear skill: increases Attack and adds splash damage when Bubbletopia's control ends.",
+          "upgrade_preview": {
+            "attack_up": [
+              "8%",
+              "12%",
+              "16%",
+              "20%",
+              "24%"
+            ],
+            "area_of_effect_damage_up": [
+              "50%",
+              "55%",
+              "60%",
+              "65%",
+              "70%"
+            ]
+          }
+        },
+        {
+          "name": "Power Mix",
+          "description": "Exclusive gear skill: increases Defender Squad Lethality.",
+          "upgrade_preview": {
+            "defender_squad_lethality_up": [
+              "5%",
+              "7.5%",
+              "10%",
+              "12.5%",
+              "15%"
+            ]
+          }
+        }
+      ],
+      "exclusiveWeapon": {
+        "name": "Midas Staff"
+      },
+      "source": "https://kingshottoolbox.com/database/heroes/liz"
+    },
+    {
+      "name": "Luna",
+      "generation": 8,
+      "rarity": "Mythic",
+      "troop": "archers",
+      "description": "Mythic Generation 8 Archer hero. Focuses on burst damage, attack scaling from defeats and strong Archer Expedition damage.",
+      "skills": [
+        {
+          "name": "Starfall",
+          "description": "Deals area damage and stuns enemies for 1.5 seconds.",
+          "upgrade_preview": {
+            "damage_up": [
+              "220%",
+              "240%",
+              "260%",
+              "280%",
+              "300%"
+            ]
+          }
+        },
+        {
+          "name": "Arrow Storm",
+          "description": "Deals damage to enemies within range.",
+          "upgrade_preview": {
+            "damage_up": [
+              "100%",
+              "110%",
+              "120%",
+              "130%",
+              "140%"
+            ]
+          }
+        },
+        {
+          "name": "One Hunt",
+          "description": "Increases Luna's Attack for each enemy defeated, up to 15 stacks.",
+          "upgrade_preview": {
+            "attack_up_per_stack": [
+              "0.5%",
+              "1%",
+              "1.5%",
+              "2%",
+              "2.5%"
+            ]
+          }
+        },
+        {
+          "name": "Driving Light",
+          "description": "Increases total Squad Attack.",
+          "upgrade_preview": {
+            "attack_up": [
+              "5%",
+              "10%",
+              "15%",
+              "20%",
+              "25%"
+            ]
+          }
+        },
+        {
+          "name": "Woodland Vengeance",
+          "description": "Periodically reduces enemy Squad Attack.",
+          "upgrade_preview": {
+            "enemy_attack_down": [
+              "10%",
+              "20%",
+              "30%",
+              "40%",
+              "50%"
+            ]
+          }
+        },
+        {
+          "name": "Arrowflash",
+          "description": "Increases damage dealt by Archers with each attack.",
+          "upgrade_preview": {
+            "extra_damage_up": [
+              "10%",
+              "20%",
+              "30%",
+              "40%",
+              "50%"
+            ]
+          }
+        },
+        {
+          "name": "Stars' Glory",
+          "description": "Exclusive gear skill: summons a spirit with a portion of Luna's initial Health for 5 seconds.",
+          "upgrade_preview": {
+            "summon_health_up": [
+              "10%",
+              "15%",
+              "20%",
+              "25%",
+              "30%"
+            ]
+          }
+        },
+        {
+          "name": "Moonlit Splendor",
+          "description": "Exclusive gear skill: increases Rally Squad Attack when initiating a rally.",
+          "upgrade_preview": {
+            "rally_attack_up": [
+              "5%",
+              "7.5%",
+              "10%",
+              "12.5%",
+              "15%"
+            ]
+          }
+        }
+      ],
+      "exclusiveWeapon": {
+        "name": "Envoy of Ancients"
+      },
+      "source": "https://kingshottoolbox.com/database/heroes/luna"
     }
   ]
 }
