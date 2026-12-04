@@ -9,7 +9,8 @@ import {
   Package, Trophy, Camera, History, RefreshCw, Sparkles, Medal, TrendingUp, Dumbbell, UsersRound, ListChecks,
   Settings, LogOut, Languages, ChevronDown, Menu, X, CalendarDays, GraduationCap
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 
 const nav = [
   { to: "/", key: "dashboard", icon: LayoutDashboard },
@@ -38,10 +39,69 @@ const nav = [
   { to: "/settings", key: "settings", icon: Settings },
 ] as const;
 
+const autoSyncInFlight = new Set<string>();
+const autoSyncLastAttempt = new Map<string, number>();
+
 export function AppShell() {
   const { t, language, setLanguage, accounts, activeAccount, setActiveAccountId, user } = useAppContext();
   const location = useLocation();
+  const queryClient = useQueryClient();
   const [mobileMenu, setMobileMenu] = useState(false);
+
+  // Keep the selected account fresh without requiring the user to visit the Sync page.
+  // MightPulse only refreshes a full player profile every two hours, so do not spam it.
+  useEffect(() => {
+    const accountId = activeAccount?.id;
+    if (!user?.id || !accountId || !activeAccount.external_player_id) return;
+    let disposed = false;
+
+    const syncIfDue = async () => {
+      if (disposed || document.visibilityState !== "visible" || autoSyncInFlight.has(accountId)) return;
+      const lastAttempt = autoSyncLastAttempt.get(accountId) ?? 0;
+      if (Date.now() - lastAttempt < 10 * 60 * 1000) return;
+      autoSyncLastAttempt.set(accountId, Date.now());
+      autoSyncInFlight.add(accountId);
+      try {
+        const { data: runs, error: runsError } = await supabase
+          .from("account_sync_runs")
+          .select("started_at")
+          .eq("account_id", accountId)
+          .order("started_at", { ascending: false })
+          .limit(1);
+        if (runsError) throw runsError;
+        const lastSyncAt = runs?.[0]?.started_at ? Date.parse(runs[0].started_at) : 0;
+        if (lastSyncAt && Date.now() - lastSyncAt < 2 * 60 * 60 * 1000) return;
+
+        const { data, error } = await supabase.functions.invoke("sync-game-account", {
+          body: { account_id: accountId },
+        });
+        if (error) throw error;
+        if (!data?.ok) throw new Error(data?.message ?? data?.error ?? "Automatic game sync failed.");
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ["accounts", user.id] }),
+          queryClient.invalidateQueries({ predicate: query => query.queryKey.includes(accountId) }),
+        ]);
+      } catch (error) {
+        console.warn("Automatic game sync failed:", error instanceof Error ? error.message : error);
+      } finally {
+        autoSyncInFlight.delete(accountId);
+      }
+    };
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void syncIfDue();
+    };
+    void syncIfDue();
+    const interval = window.setInterval(() => void syncIfDue(), 10 * 60 * 1000);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      disposed = true;
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
+  }, [activeAccount?.id, activeAccount?.external_player_id, user?.id, queryClient]);
   const titleKey = nav.find(n => n.to === location.pathname)?.key ?? "dashboard";
   const switchLang = () => {
     const next = language === "en" ? "ar" : "en";
