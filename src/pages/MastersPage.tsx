@@ -86,14 +86,14 @@ export function MastersPage(){
  useEffect(()=>{setCalcSkill(active.skills[0]?.id??"");setFrom("0");setTo(String(active.skills[0]?.max??1));setManualCost("");},[selected]);
  const mutation=useMutation({mutationFn:async(master:MasterRef)=>{if(!activeAccount)throw Error("No active account");const d=drafts[master.id]??defaultData(master);const old=byName.get(master.name.toLowerCase());const payload={record_name:master.name,data:{...d,master_name:master.name,skills:{...(d.skills??{})},updated_at:new Date().toISOString()}};const res=old?await supabase.from("account_records").update({data:payload.data}).eq("id",old.id).eq("account_id",activeAccount.id).eq("category","masters").select("id").maybeSingle():await supabase.from("account_records").insert({account_id:activeAccount.id,category:"masters",...payload}).select("id").single();if(res.error)throw res.error;if(!res.data)throw new Error("No master record was saved");},onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"masters"]});toast.success(ar?"تم حفظ بيانات الماستر":"Master saved");},onError:e=>toast.error(e.message)});
  const affinityPointsNow=Math.max(0,Number(draft.affinity_points_current)||0);const affinityPointsTarget=Math.max(affinityPointsNow,Number(draft.affinity_points_target??0)||0);
- const researchNow=Math.max(0,Math.min(1000,Number(draft.research_level)||0));const researchTarget=Math.max(researchNow,Math.min(1000,Number(draft.target_research_level??1000)||1000));
+ const researchNow=Math.max(0,Math.min(1000,Number(draft.research_level)||0));const researchTarget=Math.max(researchNow,Math.min(1000,Number(draft.target_research_level??1000)));
  const researchCost=(level:number)=>level<=200?5:level<=400?10:level<=600?20:level<=800?30:60;
  let researchEmblems=0;for(let level=researchNow+1;level<=researchTarget;level++)researchEmblems+=researchCost(level);
  const skillFrom=Math.max(0,Math.min(skill.max,Number(from)||0));const skillTo=Math.max(skillFrom,Math.min(skill.max,Number(to)||0));
  const exactSkillCost=sumPath(skill.costs,skillFrom,skillTo);const enteredCost=manualCost===""?null:Math.max(0,Number(manualCost)||0);
  const calculatedSkillCost=exactSkillCost??(enteredCost===null?null:enteredCost*(skillTo-skillFrom));
  const skillPower=(Number(draft.skills?.[skill.id])||0);
- const classTarget=Math.max(Number(draft.relationship_stage)||0,Math.min(10,Number(draft.target_relationship_stage??10)||10));
+ const classTarget=Math.max(Number(draft.relationship_stage)||0,Math.min(10,Number(draft.target_relationship_stage??10)));
  const emblemPerClass=(masterId:string,index:number)=>masterId==="cassia"?[0,20,40,80,120,160,200,240,280,320,360][index]:masterId==="isnor"?[0,10,20,30,40,50,60,70,80,90,100][index]:masterId==="olander"?[0,20,40,60,80,100,120,140,160,180,200][index]:masterId==="pan"||masterId==="valora"?[0,5,10,15,20,25,30,35,40,45,50][index]:masterId==="wilson"?[0,6,12,18,24,30,36,42,48,54,60][index]:masterId==="guinevere"?[0,12,24,36,48,60,72,84,96,108,120][index]:[0,8,16,24,32,40,48,56,64,72,80][index];
  let classEmblems=0;for(let i=(Number(draft.relationship_stage)||0)+1;i<=classTarget;i++)classEmblems+=emblemPerClass(active.id,i);
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
