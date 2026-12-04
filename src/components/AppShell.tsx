@@ -48,15 +48,15 @@ export function AppShell() {
   const queryClient = useQueryClient();
   const [mobileMenu, setMobileMenu] = useState(false);
 
-  // Keep the selected account fresh without requiring the user to visit the Sync page.
-  // MightPulse only refreshes a full player profile every two hours, so do not spam it.
+  // Sync every linked account in the signed-in user's workspace, not only the selected one.
+  // Each account remains isolated by owner_id inside the Edge Function.
   useEffect(() => {
-    const accountId = activeAccount?.id;
-    if (!user?.id || !accountId || !activeAccount.external_player_id) return;
+    if (!user?.id || accounts.length === 0) return;
     let disposed = false;
 
-    const syncIfDue = async () => {
-      if (disposed || document.visibilityState !== "visible" || autoSyncInFlight.has(accountId)) return;
+    const syncAccountIfDue = async (account: typeof accounts[number]) => {
+      const accountId = account.id;
+      if (!account.external_player_id || disposed || document.visibilityState !== "visible" || autoSyncInFlight.has(accountId)) return;
       const lastAttempt = autoSyncLastAttempt.get(accountId) ?? 0;
       if (Date.now() - lastAttempt < 10 * 60 * 1000) return;
       autoSyncLastAttempt.set(accountId, Date.now());
@@ -82,17 +82,23 @@ export function AppShell() {
           queryClient.invalidateQueries({ predicate: query => query.queryKey.includes(accountId) }),
         ]);
       } catch (error) {
-        console.warn("Automatic game sync failed:", error instanceof Error ? error.message : error);
+        console.warn("Automatic game sync failed for account:", accountId, error instanceof Error ? error.message : error);
       } finally {
         autoSyncInFlight.delete(accountId);
       }
     };
 
-    const onVisible = () => {
-      if (document.visibilityState === "visible") void syncIfDue();
+    const syncAllLinkedAccounts = async () => {
+      for (const account of accounts) {
+        if (disposed || document.visibilityState !== "visible") break;
+        await syncAccountIfDue(account);
+      }
     };
-    void syncIfDue();
-    const interval = window.setInterval(() => void syncIfDue(), 10 * 60 * 1000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void syncAllLinkedAccounts();
+    };
+    void syncAllLinkedAccounts();
+    const interval = window.setInterval(() => void syncAllLinkedAccounts(), 10 * 60 * 1000);
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("focus", onVisible);
     return () => {
@@ -101,7 +107,7 @@ export function AppShell() {
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("focus", onVisible);
     };
-  }, [activeAccount?.id, activeAccount?.external_player_id, user?.id, queryClient]);
+  }, [accounts, user?.id, queryClient]);
   const titleKey = nav.find(n => n.to === location.pathname)?.key ?? "dashboard";
   const switchLang = () => {
     const next = language === "en" ? "ar" : "en";
