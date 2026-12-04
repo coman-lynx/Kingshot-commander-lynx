@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge, Button, Card, EmptyState, Field, Input } from "../components/ui";
 import { useAppContext } from "../lib/app-context";
@@ -85,7 +85,6 @@ export function MastersPage(){
  const skill=active.skills.find(s=>s.id===calcSkill)??active.skills[0];
  useEffect(()=>{setCalcSkill(active.skills[0]?.id??"");setFrom("0");setTo(String(active.skills[0]?.max??1));setManualCost("");},[selected]);
  const mutation=useMutation({mutationFn:async(master:MasterRef)=>{if(!activeAccount)throw Error("No active account");const d=drafts[master.id]??defaultData(master);const old=byName.get(master.name.toLowerCase());const payload={record_name:master.name,data:{...d,master_name:master.name,skills:{...(d.skills??{})},updated_at:new Date().toISOString()}};const res=old?await supabase.from("account_records").update({data:payload.data}).eq("id",old.id).eq("account_id",activeAccount.id).eq("category","masters").select("id").maybeSingle():await supabase.from("account_records").insert({account_id:activeAccount.id,category:"masters",...payload}).select("id").single();if(res.error)throw res.error;if(!res.data)throw new Error("No master record was saved");},onSuccess:async()=>{await qc.invalidateQueries({queryKey:["records",activeAccount?.id,"masters"]});toast.success(ar?"تم حفظ بيانات الماستر":"Master saved");},onError:e=>toast.error(e.message)});
- const affinityNow=Math.max(0,Math.min(100,Number(draft.affinity_level)||0));const affinityTarget=Math.max(affinityNow,Math.min(100,Number(draft.target_affinity_level??100)||100));
  const affinityPointsNow=Math.max(0,Number(draft.affinity_points_current)||0);const affinityPointsTarget=Math.max(affinityPointsNow,Number(draft.affinity_points_target??0)||0);
  const researchNow=Math.max(0,Math.min(1000,Number(draft.research_level)||0));const researchTarget=Math.max(researchNow,Math.min(1000,Number(draft.target_research_level??1000)||1000));
  const researchCost=(level:number)=>level<=200?5:level<=400?10:level<=600?20:level<=800?30:60;
