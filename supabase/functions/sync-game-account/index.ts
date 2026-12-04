@@ -46,12 +46,19 @@ function mergeArenaHeroData(existingValue: unknown, providerHero: Record<string,
   const stars = finiteNumber(providerHero.stars ?? providerHero.star);
   const weaponLevel = finiteNumber(providerHero.exclusive_gear_level ?? providerHero.exclusive_gear?.level);
 
-  if (level !== null) next.hero_level = Math.max(0, Math.min(80, level));
-  if (stars !== null && stars >= 0 && stars <= 5) {
-    next.stars = stars;
-    next.star_stage = Math.round(stars) * 6;
+  if (level !== null && Number.isInteger(level) && level >= 0 && level <= 80) next.hero_level = level;
+  if (stars !== null && Number.isInteger(stars) && stars >= 0 && stars <= 5) {
+    const existingStage = finiteNumber(existing.star_stage);
+    if (existingStage === null || existingStage % 6 === 0) {
+      next.stars = stars;
+      next.star_stage = stars * 6;
+    } else {
+      // MightPulse reports whole stars, not the six in-star ascension tiers.
+      // Keep a manually recorded partial tier rather than silently erasing it.
+      next.provider_stars = stars;
+    }
   }
-  if (weaponLevel !== null) next.weapon_level = Math.max(0, Math.min(10, weaponLevel));
+  if (weaponLevel !== null && Number.isInteger(weaponLevel) && weaponLevel >= 0 && weaponLevel <= 10) next.weapon_level = weaponLevel;
 
   if (Array.isArray(providerHero.skill_levels) && providerHero.skill_levels.length > 0) {
     const oldSkills = Array.isArray(existing.skills)
@@ -59,7 +66,8 @@ function mergeArenaHeroData(existingValue: unknown, providerHero: Record<string,
       : [existing.skills?.skill_1, existing.skills?.skill_2, existing.skills?.skill_3, existing.skills?.skill_4];
     const skillValues = [0, 1, 2, 3].map((index) => {
       const providerLevel = finiteNumber(providerHero.skill_levels[index]?.level);
-      return providerLevel !== null ? providerLevel : (oldSkills[index] ?? null);
+      return providerLevel !== null && Number.isInteger(providerLevel) && providerLevel >= 1 && providerLevel <= 5
+        ? providerLevel : (oldSkills[index] ?? null);
     });
     next.skills = {
       skill_1: skillValues[0], skill_2: skillValues[1],
@@ -74,8 +82,10 @@ function mergeArenaHeroData(existingValue: unknown, providerHero: Record<string,
       if (!slot) continue;
       const index = currentGear.findIndex((piece: any) => normalizedGearSlot(piece?.slot) === slot);
       const oldPiece = index >= 0 ? currentGear[index] : {};
-      const enhancement = finiteNumber(providerPiece?.enhancement_level ?? providerPiece?.gear_level);
-      const mastery = finiteNumber(providerPiece?.refine_level);
+      const rawEnhancement = finiteNumber(providerPiece?.enhancement_level ?? providerPiece?.gear_level);
+      const rawMastery = finiteNumber(providerPiece?.refine_level);
+      const enhancement = rawEnhancement !== null && Number.isInteger(rawEnhancement) && rawEnhancement >= 0 && rawEnhancement <= 200 ? rawEnhancement : null;
+      const mastery = rawMastery !== null && Number.isInteger(rawMastery) && rawMastery >= 0 && rawMastery <= 20 ? rawMastery : null;
       const quality = normalizedGearQuality(providerPiece?.quality_key ?? providerPiece?.quality_label, providerPiece?.red);
       if (enhancement === null && mastery === null && quality === null) continue;
       const mergedPiece = {
