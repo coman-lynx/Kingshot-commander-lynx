@@ -528,81 +528,83 @@ Deno.serve(async (req: Request) => {
     }, { onConflict: "account_id,category,record_name" });
     if (recordError) throw new Error("Could not save the provider profile.");
 
-    // Pet Power is a kingdom leaderboard, not per-pet ownership/level data.
-    // Keep this as a separate provider snapshot and never touch manual pet records.
-    let petPowerSync: Record<string, unknown> = { status: "unavailable" };
+    // Kingdom boards expose aggregate power rankings, not individual progression levels.
+    // Fetch all supported boards in one request to avoid multiplying provider API usage per account.
     const petKingdom = finiteNumber(player?.kid ?? account.kingdom);
+    const progressionBoardSync: Record<string, any> = {};
+    let petPowerSync: Record<string, unknown> = { status: "unavailable" };
     if (petKingdom !== null && Number.isInteger(petKingdom) && petKingdom > 0) {
       try {
-        const petBoardUrl = new URL("https://api.mightpulse.com/v1/kingdoms/" + petKingdom + "/ranks");
-        petBoardUrl.searchParams.set("board", "pet_power");
-        petBoardUrl.searchParams.set("limit", "100");
-        const petBoardResponse = await fetch(petBoardUrl, {
+        const boardsUrl = new URL("https://api.mightpulse.com/v1/kingdoms/" + petKingdom);
+        boardsUrl.searchParams.set("include", "boards");
+        boardsUrl.searchParams.set("limit", "100");
+        const boardsResponse = await fetch(boardsUrl, {
           headers: { "Authorization": "Bearer " + normalizedMightPulseKey, "Accept": "application/json" },
-          signal: AbortSignal.timeout(15000),
+          signal: AbortSignal.timeout(20000),
         });
-        const petBoardPayload = await petBoardResponse.json().catch(() => ({}));
-        const boardList = Array.isArray(petBoardPayload?.boards) ? petBoardPayload.boards
-          : Array.isArray(petBoardPayload?.data?.boards) ? petBoardPayload.data.boards : [];
-        const petBoard = boardList.find((board: Record<string, any>) =>
-          String(board?.key ?? board?.slug ?? board?.name ?? "").toLowerCase().replace(/[^a-z]/g, "") === "petpower"
-        );
-        const rowCandidates = [
-          petBoardPayload?.rows,
-          petBoardPayload?.data?.rows,
-          petBoardPayload?.board?.rows,
-          petBoardPayload?.leaderboard?.rows,
-          petBoardPayload?.data?.leaderboard?.rows,
-          petBoard?.rows,
-          Array.isArray(petBoardPayload?.data) ? petBoardPayload.data : null,
-          Array.isArray(petBoardPayload?.leaderboard) ? petBoardPayload.leaderboard : null,
-          Array.isArray(petBoardPayload) ? petBoardPayload : null,
+        const boardsPayload = await boardsResponse.json().catch(() => ({}));
+        const rawBoards = boardsPayload?.boards ?? boardsPayload?.data?.boards ?? boardsPayload?.kingdom?.boards ?? [];
+        const boardEntries: Array<[string, any]> = Array.isArray(rawBoards)
+          ? rawBoards.map((board: any) => [String(board?.key ?? board?.slug ?? board?.name ?? board?.type ?? ""), board])
+          : rawBoards && typeof rawBoards === "object" ? Object.entries(rawBoards) : [];
+        const requestedBoards = [
+          { key: "pet_power", label: "Pet" },
+          { key: "master_power", label: "Master" },
+          { key: "building_power", label: "Building" },
+          { key: "research_power", label: "Research" },
+          { key: "troop_power", label: "Troop" },
         ];
-        const rowsValue = rowCandidates.find((candidate) => Array.isArray(candidate));
-        if (petBoardResponse.ok && petBoardPayload?.ok !== false && rowsValue) {
-          const rows = rowsValue as Record<string, any>[];
-          const ownRow = rows.find((row) =>
+        for (const spec of requestedBoards) {
+          const found = boardEntries.find(([key, board]) => {
+            const normalized = String(board?.key ?? board?.slug ?? board?.name ?? board?.type ?? key)
+              .toLowerCase().replace(/[^a-z]/g, "");
+            return normalized === spec.key.replace(/_/g, "");
+          });
+          const board = found?.[1] ?? null;
+          const rows = Array.isArray(board?.rows) ? board.rows
+            : Array.isArray(board?.leaderboard?.rows) ? board.leaderboard.rows
+            : Array.isArray(board?.data?.rows) ? board.data.rows : [];
+          const ownRow = rows.find((row: any) =>
             String(row?.governor_id ?? row?.fid ?? row?.player_id ?? "") === String(account.external_player_id)
           );
-          const petPowerData = {
-            provider: "MightPulse",
-            kingdom: petKingdom,
-            governor_id: account.external_player_id,
-            status: ownRow ? "ranked" : "not_in_top_100",
+          const boardStatus = !boardsResponse.ok || boardsPayload?.ok === false
+            ? (boardsResponse.status === 404 ? "board_unavailable" : "provider_error")
+            : !board ? "board_unavailable"
+            : ownRow ? "ranked" : "not_in_top_100";
+          const snapshot = {
+            provider: "MightPulse", board: spec.key, kingdom: petKingdom,
+            governor_id: account.external_player_id, status: boardStatus,
             score: ownRow ? finiteNumber(ownRow.score ?? ownRow.value) : null,
             rank: ownRow ? finiteNumber(ownRow.rank ?? ownRow.kingdom_rank) : null,
-            listed: !!ownRow,
-            board: "pet_power",
-            limit: finiteNumber(petBoardPayload.limit ?? petBoard?.limit) ?? 100,
-            count: finiteNumber(petBoardPayload.count ?? petBoard?.count) ?? rows.length,
-            updated_at: petBoardPayload.updated_at ?? petBoard?.updated_at ?? null,
-            cached_at: petBoardPayload.cached_at ?? null,
-            synced_at: new Date().toISOString(),
+            count: finiteNumber(board?.count ?? board?.total ?? rows.length) ?? rows.length,
+            updated_at: board?.updated_at ?? boardsPayload?.updated_at ?? null,
+            cached_at: boardsPayload?.cached_at ?? null, synced_at: new Date().toISOString(),
           };
-          const { error: petPowerError } = await admin.from("account_records").upsert({
+          progressionBoardSync[spec.key] = snapshot;
+          const { error: boardSaveError } = await admin.from("account_records").upsert({
             account_id: account.id, category: "game_sync",
-            record_name: "MightPulse Pet Power", data: petPowerData,
+            record_name: "MightPulse " + spec.label + " Power", data: snapshot,
           }, { onConflict: "account_id,category,record_name" });
-          if (petPowerError) throw new Error("Could not save the Pet Power leaderboard snapshot.");
-          petPowerSync = {
-            status: petPowerData.status, score: petPowerData.score,
-            rank: petPowerData.rank, kingdom: petKingdom,
-          };
-        } else {
-          petPowerSync = {
-            status: petBoardResponse.status === 404 ? "board_unavailable" : "provider_error",
-            http_status: petBoardResponse.status,
-            error: petBoardPayload?.error ?? (petBoardResponse.ok ? "unexpected_response_shape" : null),
-            response_keys: petBoardPayload && typeof petBoardPayload === "object" && !Array.isArray(petBoardPayload)
-              ? Object.keys(petBoardPayload).slice(0, 20) : [],
+          if (boardSaveError) throw new Error("Could not save the " + spec.label + " Power board snapshot.");
+          if (spec.key === "pet_power") petPowerSync = {
+            status: snapshot.status, score: snapshot.score, rank: snapshot.rank, kingdom: petKingdom,
           };
         }
-      } catch (petPowerError) {
-        // A Pet Power board failure must not fail an otherwise valid account sync.
-        petPowerSync = {
-          status: "provider_error",
-          message: petPowerError instanceof Error ? petPowerError.message : "Pet Power lookup failed.",
-        };
+        const { error: boardsSaveError } = await admin.from("account_records").upsert({
+          account_id: account.id, category: "game_sync", record_name: "MightPulse Progression Boards",
+          data: { provider: "MightPulse", kingdom: petKingdom, boards: progressionBoardSync, synced_at: new Date().toISOString() },
+        }, { onConflict: "account_id,category,record_name" });
+        if (boardsSaveError) throw new Error("Could not save progression board status.");
+      } catch (boardError) {
+        const message = boardError instanceof Error ? boardError.message : "Kingdom board lookup failed.";
+        for (const spec of ["pet_power", "master_power", "building_power", "research_power", "troop_power"]) {
+          progressionBoardSync[spec] = { status: "provider_error", message };
+        }
+        petPowerSync = { status: "provider_error", message };
+        await admin.from("account_records").upsert({
+          account_id: account.id, category: "game_sync", record_name: "MightPulse Progression Boards",
+          data: { provider: "MightPulse", kingdom: petKingdom, boards: progressionBoardSync, synced_at: new Date().toISOString() },
+        }, { onConflict: "account_id,category,record_name" });
       }
     }
 
@@ -717,18 +719,34 @@ Deno.serve(async (req: Request) => {
       gear_pieces_updated: arenaGearPiecesUpdated,
       mastery_pieces_updated: arenaMasteryPiecesUpdated,
     };
-    const sections = { base: hasBase, heroes: heroes.length > 0, ranks: !!ranks, governor_gear: !!governorGear };
-    const complete = Object.values(sections).every(Boolean) && canApplyArenaData;
+    const sections = {
+      base: hasBase, heroes: heroes.length > 0, ranks: !!ranks, governor_gear: !!governorGear,
+      pet_power: progressionBoardSync.pet_power?.status === "ranked",
+      master_power: progressionBoardSync.master_power?.status === "ranked",
+      building_power: progressionBoardSync.building_power?.status === "ranked",
+      research_power: progressionBoardSync.research_power?.status === "ranked",
+      troop_power: progressionBoardSync.troop_power?.status === "ranked",
+    };
+    const capabilities = {
+      pet_details: providerPets !== null ? "provider_payload_received" : "unsupported_by_provider",
+      master_details: "unsupported_by_provider",
+      building_levels: "unsupported_by_provider",
+      research_levels: "unsupported_by_provider",
+      troop_counts: "unsupported_by_provider",
+      aggregate_boards: Object.fromEntries(Object.entries(progressionBoardSync).map(([key, value]: [string, any]) => [key, value?.status ?? "unavailable"])),
+    };
+    const complete = Object.values({ base: hasBase, heroes: heroes.length > 0, ranks: !!ranks, governor_gear: !!governorGear }).every(Boolean) && canApplyArenaData;
     await finish(complete ? "success" : "partial", canApplyArenaData ? null : "provider_stale_cache", canApplyArenaData ? null : "MightPulse returned cached data; Arena hero sync was skipped.", {
       provider: "MightPulse", sections, fresh: payload?.fresh ?? null,
       cached_at: payload?.cached_at ?? null, age_seconds: payload?.age_seconds ?? null,
       refresh: payload?.refresh ?? null, heroes_received: heroes.length,
       arena_sync: arenaSync, governor_gear_sync: governorGearSync, governor_gear_hidden: governorGear?.hidden === true,
-      pet_power_sync: petPowerSync, pet_sync: petSync,
+      pet_power_sync: petPowerSync, pet_sync: petSync, progression_boards: progressionBoardSync, capabilities,
     }, received);
     return json({
       ok: true, status: complete ? "success" : "partial", sections,
       heroes_received: heroes.length, arena_sync: arenaSync, governor_gear_sync: governorGearSync, pet_power_sync: petPowerSync, pet_sync: petSync,
+      progression_boards: progressionBoardSync, capabilities,
       fresh: payload?.fresh ?? null, cached_at: payload?.cached_at ?? null,
       age_seconds: payload?.age_seconds ?? null, refresh: payload?.refresh ?? null,
       records_received: received,
