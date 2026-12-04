@@ -517,7 +517,7 @@ export function GovernorCharmCalculatorPage(){
   <Card className="space-y-3">
    <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">{ar?"الخانات الست لتمائم الحاكم":"Six Governor Gear charm slots"}</h3><Badge>{rows.reduce((n:number,x:any)=>n+x.charms.length,0)} / 18</Badge></div>
    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-    {rows.map((slot:any)=>{const keys=slot.charms.map((c:any)=>c.key);const selectedTarget=pieceTargets[slot.key]??Math.max(...slot.charms.map((c:any)=>c.target));const troopName=troopLabel[slot.troop];const groupTargetLabel=labels.find(x=>x.value===selectedTarget)?.label??String(selectedTarget);return <section key={slot.key} className="min-w-0 space-y-3 rounded-2xl border border-line bg-panel2 p-3">
+    {rows.map((slot:any)=>{const keys=slot.charms.map((c:any)=>c.key);const selectedTarget=pieceTargets[slot.key]??Math.max(...slot.charms.map((c:any)=>c.target));const troopName=troopLabel[slot.troop];return <section key={slot.key} className="min-w-0 space-y-3 rounded-2xl border border-line bg-panel2 p-3">
      <div className="flex items-center gap-3">
       <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-panel"><img src={governorCharmImage(slot.troop,slot.charms[0]?.current??0)} alt="" className="h-10 w-10 object-contain"/></div>
       <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h4 className="font-semibold">{ar?slot.arPiece:slot.piece}</h4><Badge>{ar?slot.arType:slot.type}</Badge></div><p className={`mt-1 text-xs ${troopColor[slot.troop]}`}>{troopName} · {ar?"صحة + فتك":"Health + Lethality"}</p></div>
