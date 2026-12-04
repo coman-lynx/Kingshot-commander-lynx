@@ -1009,7 +1009,7 @@ export function BuildingsUpgradeCalculatorPage({modeOnly}:{modeOnly?:"normal"|"t
   const rows=stageRows.filter((r:any)=>r.stage_index>currentIndex&&r.stage_index<=targetIndex);
   const out:any={};for(const key of resourceKeys){const values=rows.map((r:any)=>r[key]);out[key]={value:values.reduce((sum:number,v:any)=>sum+(typeof v==="number"?v:0),0),incomplete:values.some((v:any)=>typeof v!=="number")};}
   out.from=current;out.to=target;out.steps=rows.length;out.note=name==="Command Center"&&sharedBuildingSteps.validation?.command_center_tempered_conflict?.resolved!==true?(ar?"اختلاف غير محسوم بين مراجع تكلفة الذهب المعالج؛ راجع معاينة اللعبة قبل الصرف.":"Unresolved reference conflict for Tempered Truegold; confirm the in-game preview before spending."): "";
-  applyBonuses(out);out.time.value=rows.reduce((sum:number,r:any)=>sum+Math.max(0,(Number(r.time)||0)/(1+totalSpeed/100)-panArchitectHours*3600),0);return out;
+  applyBonuses(out);out.time.value=rows.reduce((sum:number,r:any)=>sum+Math.max(0,(Number(r.time)||0)/(1+totalSpeed/100)*doubleTimeMultiplier-panArchitectHours*3600),0);return out;
  };
  const normalResults=BUILDING_ORDER.map(name=>({name,result:calculateNormal(name)})).filter(x=>x.result);
  const truegoldResults=TRUEGOLD_BUILDINGS.map(name=>({name,result:calculateTruegold(name)})).filter(x=>x.result);
