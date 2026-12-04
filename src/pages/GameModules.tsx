@@ -604,7 +604,7 @@ const GOVERNOR_CHARM_STEPS:any[]=[
  ...GOVERNOR_CHARM_BASE_STEPS.slice(5).flatMap((x:any,i:number)=>Array.from({length:5},(_,n)=>[x[0]/5,x[1]/5,x[2]/5,x[3]/5,x[4]/5,n===4?"Level "+(i+6):"Level "+(i+5)+" · "+(n+1)+"/5"]))
 ];
 const CHARM_EVENT_MULTIPLIERS={hog:3500,kvk:70,sg:70,brawl:45,officer:70};
-function governorCharmDisplayLevel(stepIndex:number){if(stepIndex<=0)return 0;if(stepIndex<=5)return stepIndex;return 5+Math.ceil((stepIndex-5)/5);}
+function governorCharmDisplayLevel(stepIndex:number){if(stepIndex<=0)return 0;if(stepIndex<=5)return stepIndex;return 5+Math.floor((stepIndex-5)/5);}
 function governorCharmImage(troop:string,stepIndex:number){const level=Math.max(1,Math.min(22,governorCharmDisplayLevel(stepIndex)||1));const family=troop==="Infantry"?"infantry":troop==="Archers"?"archery":"cavalry";return `https://kingshotoptimizer.com/images/charms-cards/${family}_lvl${level}.webp`; }
 function governorCharmQuality(stepIndex:number,ar:boolean){const level=governorCharmDisplayLevel(stepIndex);const q=level<=2?{en:"Uncommon",ar:"غير شائع",cls:"text-slate-300"}:level<=4?{en:"Rare",ar:"نادر",cls:"text-sky-400"}:level<=7?{en:"Epic",ar:"ملحمي",cls:"text-violet-400"}:{en:"Mythic",ar:"أسطوري",cls:"text-amber-300"};return {...q,label:ar?q.ar:q.en};}
 const GOVERNOR_CHARM_SLOTS=[
