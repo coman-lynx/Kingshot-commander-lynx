@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Badge, Button } from "./ui";
 import {
   LayoutDashboard, Users, Swords, Shield, Gem, Coins, PawPrint, Building2, FlaskConical,
-  Package, Trophy, Camera, History, RefreshCw, Link2, Sparkles, Medal, Dumbbell, UsersRound, ListChecks,
+  Trophy, Camera, History, RefreshCw, Link2, Sparkles, Medal, Dumbbell, UsersRound, ListChecks,
   Settings, LogOut, Languages, ChevronDown, Menu, X, CalendarDays, GraduationCap
 } from "lucide-react";
 import { useEffect, useState } from "react";
