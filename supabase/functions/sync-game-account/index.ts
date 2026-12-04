@@ -467,6 +467,64 @@ Deno.serve(async (req: Request) => {
     }, { onConflict: "account_id,category,record_name" });
     if (recordError) throw new Error("Could not save the provider profile.");
 
+    // Pet Power is a kingdom leaderboard, not per-pet ownership/level data.
+    // Keep this as a separate provider snapshot and never touch manual pet records.
+    let petPowerSync: Record<string, unknown> = { status: "unavailable" };
+    const petKingdom = finiteNumber(player?.kid ?? account.kingdom);
+    if (petKingdom !== null && Number.isInteger(petKingdom) && petKingdom > 0) {
+      try {
+        const petBoardUrl = new URL("https://api.mightpulse.com/v1/kingdoms/" + petKingdom + "/ranks");
+        petBoardUrl.searchParams.set("board", "pet_power");
+        petBoardUrl.searchParams.set("limit", "100");
+        const petBoardResponse = await fetch(petBoardUrl, {
+          headers: { "Authorization": "Bearer " + normalizedMightPulseKey, "Accept": "application/json" },
+          signal: AbortSignal.timeout(15000),
+        });
+        const petBoardPayload = await petBoardResponse.json().catch(() => ({}));
+        if (petBoardResponse.ok && petBoardPayload?.ok !== false && Array.isArray(petBoardPayload?.rows)) {
+          const rows = petBoardPayload.rows as Record<string, any>[];
+          const ownRow = rows.find((row) =>
+            String(row?.governor_id ?? "") === String(account.external_player_id)
+          );
+          const petPowerData = {
+            provider: "MightPulse",
+            kingdom: petKingdom,
+            governor_id: account.external_player_id,
+            status: ownRow ? "ranked" : "not_in_top_100",
+            score: ownRow ? finiteNumber(ownRow.score) : null,
+            rank: ownRow ? finiteNumber(ownRow.rank) : null,
+            listed: !!ownRow,
+            board: "pet_power",
+            limit: finiteNumber(petBoardPayload.limit) ?? 100,
+            count: finiteNumber(petBoardPayload.count) ?? rows.length,
+            updated_at: petBoardPayload.updated_at ?? null,
+            cached_at: petBoardPayload.cached_at ?? null,
+            synced_at: new Date().toISOString(),
+          };
+          const { error: petPowerError } = await admin.from("account_records").upsert({
+            account_id: account.id, category: "game_sync",
+            record_name: "MightPulse Pet Power", data: petPowerData,
+          }, { onConflict: "account_id,category,record_name" });
+          if (petPowerError) throw new Error("Could not save the Pet Power leaderboard snapshot.");
+          petPowerSync = {
+            status: petPowerData.status, score: petPowerData.score,
+            rank: petPowerData.rank, kingdom: petKingdom,
+          };
+        } else {
+          petPowerSync = {
+            status: petBoardResponse.status === 404 ? "board_unavailable" : "provider_error",
+            http_status: petBoardResponse.status,
+          };
+        }
+      } catch (petPowerError) {
+        // A Pet Power board failure must not fail an otherwise valid account sync.
+        petPowerSync = {
+          status: "provider_error",
+          message: petPowerError instanceof Error ? petPowerError.message : "Pet Power lookup failed.",
+        };
+      }
+    }
+
     let received = 1;
     const canApplyArenaData = payload?.fresh !== false;
     const governorGearSync = canApplyArenaData && governorGear?.hidden !== true && Array.isArray(governorGear?.items)
@@ -564,11 +622,11 @@ Deno.serve(async (req: Request) => {
       provider: "MightPulse", sections, fresh: payload?.fresh ?? null,
       cached_at: payload?.cached_at ?? null, age_seconds: payload?.age_seconds ?? null,
       refresh: payload?.refresh ?? null, heroes_received: heroes.length,
-      arena_sync: arenaSync, governor_gear_sync: governorGearSync, governor_gear_hidden: governorGear?.hidden === true,
+      arena_sync: arenaSync, governor_gear_sync: governorGearSync, governor_gear_hidden: governorGear?.hidden === true,\n      pet_power_sync: petPowerSync,
     }, received);
     return json({
       ok: true, status: complete ? "success" : "partial", sections,
-      heroes_received: heroes.length, arena_sync: arenaSync, governor_gear_sync: governorGearSync,
+      heroes_received: heroes.length, arena_sync: arenaSync, governor_gear_sync: governorGearSync, pet_power_sync: petPowerSync,
       fresh: payload?.fresh ?? null, cached_at: payload?.cached_at ?? null,
       age_seconds: payload?.age_seconds ?? null, refresh: payload?.refresh ?? null,
       records_received: received,
