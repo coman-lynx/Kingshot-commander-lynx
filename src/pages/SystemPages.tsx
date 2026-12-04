@@ -79,6 +79,7 @@ export function SyncPage() {
    if(error)throw error;
    return data as {data:Record<string,any>;updated_at:string}|null;
   },
+  refetchInterval:30_000,
  });
  const gameSync=useMutation({
   mutationFn:async()=>{
@@ -135,6 +136,14 @@ export function SyncPage() {
  });
  if(!activeAccount)return <EmptyState title={t("selectAccountFirst")}/>;
  const latest=q.data?.[0];
+ const syncedProfile=importedProfile.data?.data;
+ const providerAgeSeconds=syncedProfile?.age_seconds!=null
+  ?Number(syncedProfile.age_seconds)+(syncedProfile.synced_at?Math.max(0,(Date.now()-new Date(syncedProfile.synced_at).getTime())/1000):0)
+  :null;
+ const cooldownRemainingSeconds=syncedProfile?.fresh===false&&syncedProfile?.refresh==="cooldown"&&providerAgeSeconds!==null
+  ?Math.max(0,7200-providerAgeSeconds):0;
+ const cooldownActive=cooldownRemainingSeconds>0;
+ const cooldownMinutes=Math.ceil(cooldownRemainingSeconds/60);
  const state=gameSync.isPending
   ?(language==="ar"?"جاري المزامنة…":"Syncing…")
   :latest?.status==="success"
@@ -154,10 +163,14 @@ export function SyncPage() {
     </div>
     <Badge className={latest?.status==="success"?"border-emerald-500/30 bg-emerald-500/10 text-emerald-300":latest?.status==="failed"?"border-red-500/30 bg-red-500/10 text-red-300":latest?.status==="partial"?"border-amber-500/30 bg-amber-500/10 text-amber-200":""}>{state}</Badge>
    </div>
-   <Button className="h-14 w-full justify-center gap-3 whitespace-normal px-4 text-base font-semibold" variant="primary" disabled={gameSync.isPending||!activeAccount.external_player_id} onClick={()=>gameSync.mutate()}>
+   <Button className="h-14 w-full justify-center gap-3 whitespace-normal px-4 text-base font-semibold" variant="primary" disabled={gameSync.isPending||!activeAccount.external_player_id||cooldownActive} onClick={()=>gameSync.mutate()}>
     <RefreshCw size={19} className={gameSync.isPending?"shrink-0 animate-spin":"shrink-0"}/>
     <span>{gameSync.isPending?(language==="ar"?"جاري مزامنة بيانات اللعبة…":"Syncing game data…"):(language==="ar"?"مزامنة بيانات اللعبة":"Sync Game Data")}</span>
    </Button>
+   {cooldownActive&&<div role="status" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm leading-6 text-amber-200">
+    <b>{language==="ar"?"المصدر في فترة تهدئة مؤقتة":"Provider refresh cooldown"}</b>
+    <p className="mt-1">{language==="ar"?`MightPulse حدّث بيانات الأبطال وعتاد الحاكم مؤخرًا، ولا يسمح بتحديث الملف الكامل أكثر من مرة كل ساعتين. المزامنة الأخيرة استلمت نسخة مخزنة؛ لذلك لم نغيّر بيانات أبطالك. يمكنك المحاولة بعد حوالي ${cooldownMinutes} دقيقة.`:`MightPulse recently refreshed the full profile and allows a full refresh only once every two hours. The last sync received a cached snapshot, so your saved heroes and gear were left untouched. You can retry in about ${cooldownMinutes} minutes.`}</p>
+   </div>}
    {!activeAccount.external_player_id&&<p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm leading-6 text-amber-200">{language==="ar"?"أضف رقم Governor ID للحساب أولًا.":"Add the account Governor ID first."}</p>}
    {errorMessage&&<div role="alert" className="break-words rounded-xl border border-red-500/40 bg-red-950/50 p-3 text-sm leading-6 text-red-200">{errorMessage}</div>}
    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-sm">
