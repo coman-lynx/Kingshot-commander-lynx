@@ -62,14 +62,14 @@ const SKILL_EFFECTS_AR: Record<string,string> = {
  "wilson.publicity":"تحسين مكافآت بطولة التحالف.",
  "wilson.bounty":"زيادة نقاط ومكافآت انتقام الفايكنج.",
  "wilson.sponsorship":"تحسين مكافآت شجار التحالف.",
- "aena.shortcuts":"تقليل وقت رحلات القوافل وزيادة مرات التحديث المجانية.",
- "aena.keepers":"زيادة فرصة العثور على بضائع إضافية.",
- "aena.delivery":"استعادة البضائع بعد التعرض للنهب والحصول على صناديق النخبة.",
- "aena.trading":"ضمان ظهور قافلة أسطورية بوتيرة أعلى وإضافة محاولة قافلة يومية.",
- "isnor.frontier":"زيادة خبرة ترقية مهارات الحدود عند هزيمة حراس القيصر في أرض الخلود.",
- "isnor.survival":"زيادة سعة انتشار الفرق في أرض الخلود وتقليل وقت تعافي الأبطال بعد الهزيمة.",
- "isnor.unexpected":"الحصول على تصاميم تعويذات إضافية عند جمع خام النحاس في فعالية أرض الخلود.",
- "isnor.backchannels":"إنتاج خام النحاس باستمرار والحصول على أدلة تعويذات إضافية عند جمع خام النحاس.",
+ "aena.shortcuts":"تقليل مدة رحلات القوافل بنسبة تصل إلى 20%، مع 3 تحديثات مجانية إضافية لكل قافلة.",
+ "aena.keepers":"ضمان العثور على قطعة بضائع إضافية واحدة عند نجاح غارة القوافل.",
+ "aena.delivery":"فرصة تصل إلى 50% لاستعادة قطعة بضائع عند تعرض القافلة للنهب، مع صناديق نخبة إضافية غير قابلة للنهب ابتداءً من المستوى 6.",
+ "aena.trading":"بعد كل 4 مهام مرافقة مكتملة، تصبح القافلة التالية أسطورية ولا تنخفض جودتها عند التحديث؛ ويُضاف مرافقة قافلة يومية عند المستوى 10.",
+ "isnor.frontier":"زيادة خبرة تطوير مهارات الحدود بنسبة تصل إلى 50% عند هزيمة حراس القيصر في أرض الخلود.",
+ "isnor.survival":"زيادة سعة انتشار الفرقة في أرض الخلود حتى 50,000 جندي، وتقليل وقت تعافي الأبطال بعد الهزيمة حتى 60%.",
+ "isnor.unexpected":"الحصول على ما يصل إلى 60 تصميم تعويذة عند جمع 200,000 من خام النحاس في فعالية أرض الخلود.",
+ "isnor.backchannels":"إنتاج خام النحاس تلقائيًا بمعدل يصل إلى 5,000 في الدقيقة، والحصول على 100 دليل تعويذة إضافي عند جمع 200,000 خام نحاس.",
  "olander.oration":"زيادة نقاط مرحلة الاستعداد ومكافآت النقاط الشخصية اليومية.",
  "olander.meritocracy":"زيادة عملات المملكة وتحسين عناصر متجر مملكة القوة.",
  "olander.combat":"زيادة الفتك والصحة لفرقك خلال مرحلة المعركة.",
@@ -124,13 +124,13 @@ const MASTERS: MasterRef[] = [
   {id:"bounty",name:"Viking Bounty",max:10,unlock:"Acquaintance 3",effect:"Viking event rewards"},
   {id:"sponsorship",name:"Duel Sponsorship",max:10,unlock:"Casual 1",effect:"Alliance Brawl rewards"}
  ]},
- {id:"aena",name:"Aena",title:"Caravan Queen",role:"Merchant Empire",expertise:"Beneficent Mogul",arrival:"Kingdom day 281+",image:"https://cacle.kingshotguide.org/cdn-cgi/image/width%3D1920%2Cquality%3D75%2Cformat%3Dauto/guideImage/kingshot-aena-isnor-master-guide/aena-master-profile.webp",source:"https://ks-toolkit.com/data/masters/aena/",skills:[
+ {id:"aena",name:"Aena",title:"Caravan Queen",role:"Merchant Empire",expertise:"Beneficent Mogul",arrival:"Kingdom day 281+",image:"https://cdn.kingshotmastery.com/images/masters/kingshot-master-aena.webp",source:"https://ks-toolkit.com/data/masters/aena/",skills:[
   {id:"shortcuts",name:"Shortcuts",max:10,unlock:"Acquaintance 1",effect:"Caravan journey time and free refreshes",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
   {id:"keepers",name:"Finder's Keepers",max:10,unlock:"Acquaintance 2",effect:"Chance to find extra cargo",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
   {id:"delivery",name:"Delivery Drive",max:10,unlock:"Acquaintance 3",effect:"Recover cargo after raids and Elite Strongboxes",costs:[0,600,1200,1800,2400,3000,3600,4200,4800,5400]},
   {id:"trading",name:"Trading Ace",max:10,unlock:"Casual 1",effect:"Legendary caravan guarantee and extra daily caravan",costs:[0,1200,2400,3600,4800,6000,7200,8400,9600,10800]}
  ]},
- {id:"isnor",name:"Isnor",title:"Legendary Explorer",role:"Eternity's Reach",expertise:"Old Hand",arrival:"Kingdom day 281+",image:"https://cacle.kingshotguide.org/cdn-cgi/image/width%3D1920%2Cquality%3D75%2Cformat%3Dauto/guideImage/kingshot-aena-isnor-master-guide/isnor-master-profile.webp",source:"https://ks-toolkit.com/data/masters/isnor/",skills:[
+ {id:"isnor",name:"Isnor",title:"Legendary Explorer",role:"Eternity's Reach",expertise:"Old Hand",arrival:"Kingdom day 281+",image:"https://cdn.kingshotmastery.com/images/masters/kingshot-master-isnor.webp",source:"https://ks-toolkit.com/data/masters/isnor/",skills:[
   {id:"frontier",name:"Frontier Master",max:10,unlock:"Acquaintance 1",effect:"Frontier Skill upgrade XP",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
   {id:"survival",name:"Survival Skills",max:10,unlock:"Acquaintance 2",effect:"Deployment capacity and recovery time",costs:[0,300,600,900,1200,1500,1800,2100,2400,2700]},
   {id:"unexpected",name:"Unexpected Benefits",max:10,unlock:"Acquaintance 3",effect:"Charm Designs from Copper Ore",costs:[0,1000,2000,3000,4000,5000,6000,7000,8000,9000]},
