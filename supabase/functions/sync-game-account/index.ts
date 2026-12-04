@@ -259,7 +259,8 @@ Deno.serve(async (req: Request) => {
       .eq("category", "heroes");
     if (savedHeroesError) throw new Error("Could not load saved hero records.");
 
-    const savedHeroesByName = new Map((savedHeroes ?? []).map((record: any) => [heroKey(record.record_name), record]));
+    const savedHeroesByName = new Map<string, any>();
+    for (const record of savedHeroes ?? []) savedHeroesByName.set(heroKey(record.record_name), record);
     let arenaHeroesUpdated = 0;
     let arenaHeroesUnmatched = 0;
     let arenaGearPiecesUpdated = 0;
@@ -296,6 +297,11 @@ Deno.serve(async (req: Request) => {
             (before?.enhancement !== piece?.enhancement || before?.mastery !== piece?.mastery || before?.rarity !== piece?.rarity);
         })
         .map((piece: any) => normalizedGearSlot(piece.slot)));
+      const previousComparable = { ...(savedHero.data ?? {}) };
+      const nextComparable = { ...nextData };
+      delete previousComparable.synced_from_arena;
+      delete nextComparable.synced_from_arena;
+      if (JSON.stringify(previousComparable) === JSON.stringify(nextComparable)) continue;
 
       const { error: heroUpdateError } = await admin.from("account_records")
         .update({ data: nextData })
