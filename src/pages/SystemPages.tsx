@@ -118,9 +118,15 @@ export function SyncPage() {
      :arena&&arena.heroes_unmatched>0
       ?(language==="ar"?` لم يتم العثور على سجل في أبطالي لـ ${arena.heroes_unmatched} من أبطال الساحة؛ لم تتم إضافتهم تلقائيًا.`:` ${arena.heroes_unmatched} Arena heroes have no matching My Heroes record, so they were not added automatically.`)
       :"";
-   toast.success(language==="ar"
-    ? `تم تحديث بيانات الحساب. الأبطال المستوردون: ${data.heroes_received}.${arenaMessage}`
-    : `Account data updated. Imported heroes: ${data.heroes_received}.${arenaMessage}`);
+   const syncMessage=language==="ar"
+    ? (arena?.skipped_stale
+      ? `تم استلام نسخة قديمة من المصدر (الأبطال: ${data.heroes_received})، لكن لم يتم تحديث أبطالك أو عتادهم. أعد المحاولة بعد تحديث بيانات MightPulse.`
+      : `تم تحديث بيانات الحساب. الأبطال المستوردون: ${data.heroes_received}.${arenaMessage}`)
+    : (arena?.skipped_stale
+      ? `Received a cached snapshot (${data.heroes_received} heroes), but My Heroes and gear were NOT updated. Retry after MightPulse refreshes the data.`
+      : `Account data updated. Imported heroes: ${data.heroes_received}.${arenaMessage}`);
+   if(arena?.skipped_stale) toast.warning(syncMessage);
+   else toast.success(syncMessage);
   },
   onError:async error=>{
    await q.refetch();
