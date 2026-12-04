@@ -133,7 +133,7 @@ export function HeroGearPlannerPage(){
  const gearReference=useQuery({queryKey:["game-reference","hero-gear-calculator"],queryFn:async()=>{const {data,error}=await supabase.from("game_reference_datasets").select("dataset_key,data").in("dataset_key",["hero_gear_xp","hero_gear_mastery","hero_gear_imbuement","heroes_roster","heroes_progression"]);if(error)throw error;return Object.fromEntries((data??[]).map((row:any)=>[row.dataset_key,row.data]));}});
  const gearXPReference=gearReference.data?.hero_gear_xp;const masteryReference=gearReference.data?.hero_gear_mastery;const imbuementReference=gearReference.data?.hero_gear_imbuement;const heroRoster=(gearReference.data?.heroes_roster?.heroes??[]) as any[];const heroProgression=(gearReference.data?.heroes_progression?.heroes??[]) as any[];
  const [heroName,H]=useState("");const [slot,S]=useState("Helmet");
- const heroReferenceRecord=heroRoster.find((h:any)=>h.name.toLowerCase()===heroName.toLowerCase());const heroBaseStats=heroReferenceRecord?.conquest??{};const heroProgressionRecord=heroProgression.find((h:any)=>h.name.toLowerCase()===heroName.toLowerCase());
+ const heroReferenceRecord=heroRoster.find((h:any)=>h.name.toLowerCase()===heroName.toLowerCase());const heroProgressionRecord=heroProgression.find((h:any)=>h.name.toLowerCase()===heroName.toLowerCase());
  const [enhancement,E]=useState("0");const [mastery,M]=useState("0");const [gearQuality,GQ]=useState("Unknown");
  const [targetEnhancement,TE]=useState("0");const [targetMastery,TM]=useState("0");
  const [weapon,W]=useState("0");const [targetWeapon,TW]=useState("0");const [event,setEvent]=useState<"hog"|"kvk"|"sg"|"brawl">("hog");
