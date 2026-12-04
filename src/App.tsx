@@ -14,6 +14,7 @@ import DashboardPage from "./pages/DashboardPage";
 import AccountsPage from "./pages/AccountsPage";
 import { HeroesManagerPage, HeroGearPlannerPage, PetsManagerPage, TroopTrainingCalculatorPage, GovernorCharmCalculatorPage, GovernorGearCalculatorPage, BuildingsUpgradeCalculatorPage, KingdomTimelinePage, SimpleTrackerPage } from "./pages/GameModules";
 import { ChangeLogPage, SettingsPage, SnapshotsPage, SyncPage } from "./pages/SystemPages";
+import { KingshotCommandPage, KingshotCommandCallbackPage } from "./pages/KingshotCommandPage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { ResearchPlannerPage } from "./pages/ResearchPlannerPage";
 import { PetAdvancementPlannerPage } from "./pages/PetAdvancementPlannerPage";
@@ -48,6 +49,8 @@ const routeTree = rootRoute.addChildren([
  createRoute({getParentRoute:()=>rootRoute,path:"/snapshots",component:SnapshotsPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/change-log",component:ChangeLogPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/sync",component:SyncPage}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/kingshotcommand",component:KingshotCommandPage}),
+ createRoute({getParentRoute:()=>rootRoute,path:"/oauth/kingshotcommand/callback",component:KingshotCommandCallbackPage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/timeline",component:KingdomTimelinePage}),
  createRoute({getParentRoute:()=>rootRoute,path:"/settings",component:SettingsRoute}),
  createRoute({getParentRoute:()=>rootRoute,path:"/reset-password",component:ResetPasswordPage}),

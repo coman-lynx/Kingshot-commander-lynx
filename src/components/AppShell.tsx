@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Badge, Button } from "./ui";
 import {
   LayoutDashboard, Users, Swords, Shield, Gem, Coins, PawPrint, Building2, FlaskConical,
-  Package, Trophy, Camera, History, RefreshCw, Sparkles, Medal, TrendingUp, Dumbbell, UsersRound, ListChecks,
+  Package, Trophy, Camera, History, RefreshCw, Link2, Sparkles, Medal, TrendingUp, Dumbbell, UsersRound, ListChecks,
   Settings, LogOut, Languages, ChevronDown, Menu, X, CalendarDays, GraduationCap
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -36,6 +36,7 @@ const nav = [
   { to: "/snapshots", key: "snapshots", icon: Camera },
   { to: "/change-log", key: "changeLog", icon: History },
   { to: "/sync", key: "sync", icon: RefreshCw },
+  { to: "/kingshotcommand", key: "kingshotCommand", icon: Link2 },
   { to: "/settings", key: "settings", icon: Settings },
 ] as const;
 
