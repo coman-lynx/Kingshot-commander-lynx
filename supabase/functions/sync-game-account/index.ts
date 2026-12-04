@@ -194,6 +194,115 @@ function mergeArenaHeroData(existingValue: unknown, providerHero: Record<string,
   return next;
 }
 
+
+const GOVERNOR_GEAR_PLAN_SLOTS: Record<string, string> = {
+  helmet: "cap", hood: "cap", cap: "cap",
+  charm: "watch", charmstone: "watch", watch: "watch",
+  chest: "coat", cloak: "coat", coat: "coat",
+  legs: "pants", breeches: "pants", pants: "pants",
+  accessory: "belt", ring: "belt", belt: "belt",
+  weapon: "weapon", staff: "weapon",
+};
+const GOVERNOR_CHARM_TROOP_CODES: Record<string, number> = {
+  cap: 2, watch: 2, coat: 1, pants: 1, belt: 3, weapon: 3,
+};
+
+function governorCharmStepFromProviderId(value: unknown, expectedTroopCode: number): number | null {
+  const match = String(value ?? "").trim().match(/^([123])(\d{2})([1-4])?$/);
+  if (!match || Number(match[1]) !== expectedTroopCode) return null;
+  const level = Number(match[2]);
+  const status = Number(match[3] ?? 0);
+  if (!Number.isInteger(level) || level < 1 || level > 22) return null;
+  const step = level <= 5 ? level : 5 + (level - 5) * 5 + status;
+  return step >= 1 && step <= 90 ? step : null;
+}
+
+async function applyGovernorGearAndCharms(
+  admin: ReturnType<typeof createClient>,
+  accountId: string,
+  governorGear: Record<string, any>,
+  syncedAt: string,
+) {
+  const items = Array.isArray(governorGear?.items) ? governorGear.items : [];
+  if (governorGear?.hidden === true || items.length === 0) {
+    return { applied: false, gear_pieces_updated: 0, charms_updated: 0, charms_unmapped: 0 };
+  }
+
+  const { data: gearRecord, error: gearReadError } = await admin.from("account_records")
+    .select("id,data").eq("account_id", accountId).eq("category", "governor_gear")
+    .eq("record_name", "Governor Gear Plan").maybeSingle();
+  if (gearReadError) throw new Error("Could not load the Governor Gear plan.");
+  const { data: charmRecord, error: charmReadError } = await admin.from("account_records")
+    .select("id,data").eq("account_id", accountId).eq("category", "charms")
+    .eq("record_name", "Governor Charms Plan").maybeSingle();
+  if (charmReadError) throw new Error("Could not load the Governor Charms plan.");
+
+  const gearData = gearRecord?.data && typeof gearRecord.data === "object" ? gearRecord.data as Record<string, any> : {};
+  const gearPieces = { ...(gearData.pieces ?? {}) };
+  let gearUpdated = 0;
+  let charmsUpdated = 0;
+  let charmsUnmapped = 0;
+
+  const charmData = charmRecord?.data && typeof charmRecord.data === "object" ? charmRecord.data as Record<string, any> : {};
+  const charmPieces = { ...(charmData.pieces ?? {}) };
+
+  for (const item of items) {
+    const rawSlot = String(item?.slot ?? "").trim().toLowerCase();
+    const slotKey = GOVERNOR_GEAR_PLAN_SLOTS[rawSlot];
+    if (!slotKey) continue;
+
+    const strengthLevel = finiteNumber(item?.strength_level);
+    if (strengthLevel !== null && Number.isInteger(strengthLevel) && strengthLevel >= 0 && strengthLevel <= 186) {
+      const previous = gearPieces[slotKey] && typeof gearPieces[slotKey] === "object" ? gearPieces[slotKey] : {};
+      const current = strengthLevel;
+      const target = Math.max(current, Math.min(186, finiteNumber(previous.target) ?? current));
+      if (previous.current !== current || previous.target !== target) gearUpdated++;
+      gearPieces[slotKey] = { ...previous, current, target };
+    }
+
+    const gems = Array.isArray(item?.gems) ? item.gems : [];
+    for (const gem of gems) {
+      const gemSlot = finiteNumber(gem?.slot);
+      if (gemSlot === null || !Number.isInteger(gemSlot) || gemSlot < 1 || gemSlot > 3) {
+        charmsUnmapped++;
+        continue;
+      }
+      const current = governorCharmStepFromProviderId(gem?.id, GOVERNOR_CHARM_TROOP_CODES[slotKey]);
+      if (current === null) {
+        charmsUnmapped++;
+        continue;
+      }
+      const key = slotKey + "_" + gemSlot;
+      const previous = charmPieces[key] && typeof charmPieces[key] === "object" ? charmPieces[key] : {};
+      const target = Math.max(current, Math.min(90, finiteNumber(previous.target) ?? current));
+      if (previous.current !== current || previous.target !== target) charmsUpdated++;
+      charmPieces[key] = { ...previous, current, target };
+    }
+  }
+
+  if (gearUpdated > 0) {
+    const nextData = { ...gearData, pieces: gearPieces, updated_at: syncedAt };
+    const { error } = await admin.from("account_records").upsert({
+      account_id: accountId, category: "governor_gear", record_name: "Governor Gear Plan", data: nextData,
+    }, { onConflict: "account_id,category,record_name" });
+    if (error) throw new Error("Could not apply MightPulse Governor Gear to its planner.");
+  }
+  if (charmsUpdated > 0) {
+    const nextData = { ...charmData, pieces: charmPieces, updated_at: syncedAt };
+    const { error } = await admin.from("account_records").upsert({
+      account_id: accountId, category: "charms", record_name: "Governor Charms Plan", data: nextData,
+    }, { onConflict: "account_id,category,record_name" });
+    if (error) throw new Error("Could not apply MightPulse Governor Charms to their planner.");
+  }
+
+  return {
+    applied: gearUpdated > 0 || charmsUpdated > 0,
+    gear_pieces_updated: gearUpdated,
+    charms_updated: charmsUpdated,
+    charms_unmapped: charmsUnmapped,
+  };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
@@ -337,6 +446,9 @@ Deno.serve(async (req: Request) => {
 
     let received = 1;
     const canApplyArenaData = payload?.fresh !== false;
+    const governorGearSync = canApplyArenaData && governorGear?.hidden !== true && Array.isArray(governorGear?.items)
+      ? await applyGovernorGearAndCharms(admin, account.id, governorGear, profileData.synced_at)
+      : { applied: false, gear_pieces_updated: 0, charms_updated: 0, charms_unmapped: 0, skipped_stale: !canApplyArenaData, hidden: governorGear?.hidden === true };
     const { data: savedHeroes, error: savedHeroesError } = await admin
       .from("account_records")
       .select("id,record_name,data")
@@ -429,11 +541,11 @@ Deno.serve(async (req: Request) => {
       provider: "MightPulse", sections, fresh: payload?.fresh ?? null,
       cached_at: payload?.cached_at ?? null, age_seconds: payload?.age_seconds ?? null,
       refresh: payload?.refresh ?? null, heroes_received: heroes.length,
-      arena_sync: arenaSync, governor_gear_hidden: governorGear?.hidden === true,
+      arena_sync: arenaSync, governor_gear_sync: governorGearSync, governor_gear_hidden: governorGear?.hidden === true,
     }, received);
     return json({
       ok: true, status: complete ? "success" : "partial", sections,
-      heroes_received: heroes.length, arena_sync: arenaSync,
+      heroes_received: heroes.length, arena_sync: arenaSync, governor_gear_sync: governorGearSync,
       fresh: payload?.fresh ?? null, cached_at: payload?.cached_at ?? null,
       age_seconds: payload?.age_seconds ?? null, refresh: payload?.refresh ?? null,
       records_received: received,
