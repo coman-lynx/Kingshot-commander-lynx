@@ -5,6 +5,7 @@ import { useAppContext } from "../lib/app-context";
 import { supabase } from "../lib/supabase";
 import { toast } from "sonner";
 import type { AccountRecord } from "../lib/types";
+import { sumMasterSkillCost } from "../lib/master-costs.js";
 
 type SkillRef = { id: string; name: string; max: number; unlock: string; effect: string; costs: number[] };
 type MasterRef = { id: string; name: string; title: string; role: string; expertise: string; arrival: string; skills: SkillRef[]; source: string; image?: string };
@@ -153,7 +154,6 @@ const CLASS_NAMES=["Stranger","Acquaintance 1","Acquaintance 2","Acquaintance 3"
 const AFFINITY_LEVELS=[0,1,...Array.from({length:10},(_,i)=>(i+1)*10)];
 const RESEARCH_LEVELS=Array.from({length:101},(_,i)=>i*10);
 const nf=(v:number)=>Math.round(v).toLocaleString();
-const sumPath=(costs:number[],from:number,to:number)=>costs.slice(Math.max(0,from),Math.max(0,to)).reduce((a,b)=>a+(Number(b)||0),0);
 const affinityTotalAtMilestone=(masterData:any,level:number):number|null=>{const costs=masterData?.affinity_level_costs;if(!Array.isArray(costs)||costs.length<10||!Number.isInteger(level)||level<0||level>100||(level!==1&&level%10!==0))return null;if(level===0)return 0;if(level===1)return Number(masterData.affinity_settlement_cost??1000);if(level%10!==0)return null;const bands=costs.slice(0,level/10);if(bands.some((v:any)=>!Number.isFinite(Number(v))))return null;return Number(masterData.affinity_settlement_cost??1000)+bands.reduce((a:number,b:any)=>a+Number(b),0)};
 const defaultData=(master:MasterRef)=>({master_name:master.name,affinity_level:0,relationship_stage:0,expertise_level:1,skills:Object.fromEntries(master.skills.map(s=>[s.id,0])),research_level:0});
 export function MastersPage(){
@@ -175,10 +175,10 @@ export function MastersPage(){
  const researchCost=(level:number):number|null=>{const band=(masterReference.data as any)?.research_cost_bands?.find((x:any)=>level>=Number(x.from_level)&&level<=Number(x.to_level));const value=Number(band?.cost_per_level);return Number.isFinite(value)&&value>0?value:null;};
  let researchEmblems=0;let researchCostIncomplete=false;for(let level=researchNow+1;level<=researchTarget;level++){const cost=researchCost(level);if(cost===null)researchCostIncomplete=true;else researchEmblems+=cost;}
  const skillPower=Math.max(0,Math.min(skill.max,Number(draft.skills?.[skill.id])||0));const skillFrom=skillPower;const skillTo=Math.max(skillFrom,Math.min(skill.max,Number(to)||0));
- const exactSkillCost=sumPath(skill.costs,skillFrom,skillTo);
+ const exactSkillCost=sumMasterSkillCost(skill.costs,skillFrom,skillTo,skill.max);
  const calculatedSkillCost=exactSkillCost;
  const learningXpCosts=masterCostData?.learning_xp_costs?.[skill.id];
- const calculatedLearningXp=Array.isArray(learningXpCosts)&&learningXpCosts.length>=skill.max+1?sumPath(learningXpCosts,skillFrom,skillTo):null;
+ const calculatedLearningXp=sumMasterSkillCost(learningXpCosts,skillFrom,skillTo,skill.max);
 
  const relationshipTargetCap=Math.max(relationshipNow,Math.floor(affinityLevelTarget/10));const classTarget=Math.max(relationshipNow,Math.min(relationshipTargetCap,Number(draft.target_relationship_stage??relationshipNow)));const skillUnlockIndex=CLASS_NAMES.indexOf(skill.unlock);const skillUnlockMet=skillUnlockIndex<0||classTarget>=skillUnlockIndex;const researchPrerequisiteMet=affinityLevelTarget>=100&&classTarget>=10;
  const emblemPerClass=(masterId:string,index:number)=>masterId==="cassia"?[0,20,40,80,120,160,200,240,280,320,360][index]:masterId==="isnor"?[0,10,20,30,40,50,60,70,80,90,100][index]:masterId==="olander"?[0,20,40,60,80,100,120,140,160,180,200][index]:masterId==="pan"||masterId==="valora"?[0,5,10,15,20,25,30,35,40,45,50][index]:masterId==="wilson"?[0,6,12,18,24,30,36,42,48,54,60][index]:masterId==="guinevere"?[0,12,24,36,48,60,72,84,96,108,120][index]:[0,8,16,24,32,40,48,56,64,72,80][index];
